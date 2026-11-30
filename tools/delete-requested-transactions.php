@@ -9,16 +9,24 @@ if ($config === '' || !is_file($config)) {
 }
 require $config;
 
-$ids = ['DNTVTL5W7RQ6', 'DNTVTL7W7SFN'];
+$codes = ['DNTVTL5W7RQ6', 'DNTVTL7W7SFN'];
 $db = db();
 $db->beginTransaction();
 try {
-    $placeholders = implode(',', array_fill(0, count($ids), '?'));
-    $s = $db->prepare("SELECT tx_id, donation_id FROM payment_transactions WHERE tx_id IN ($placeholders) FOR UPDATE");
-    $s->execute($ids);
-    $payments = $s->fetchAll(PDO::FETCH_ASSOC);
-    $donationIds = array_values(array_filter(array_map(static fn(array $row): ?int =>
-        $row['donation_id'] === null ? null : (int)$row['donation_id'], $payments), static fn(?int $id): bool => $id !== null));
+    $placeholders = implode(',', array_fill(0, count($codes), '?'));
+    $s = $db->prepare("SELECT id, tx_id FROM donations WHERE code IN ($placeholders) FOR UPDATE");
+    $s->execute($codes);
+    $donations = $s->fetchAll(PDO::FETCH_ASSOC);
+    $donationIds = array_map(static fn(array $row): int => (int)$row['id'], $donations);
+    $txIds = array_values(array_filter(array_map(static fn(array $row): ?string =>
+        $row['tx_id'] === null ? null : (string)$row['tx_id'], $donations)));
+    $payments = [];
+    if ($txIds) {
+        $tp = implode(',', array_fill(0, count($txIds), '?'));
+        $t = $db->prepare("SELECT tx_id FROM payment_transactions WHERE tx_id IN ($tp) FOR UPDATE");
+        $t->execute($txIds);
+        $payments = $t->fetchAll(PDO::FETCH_ASSOC);
+    }
 
     $deletedDonations = 0;
     if ($donationIds) {
@@ -27,12 +35,17 @@ try {
         $d->execute($donationIds);
         $deletedDonations = $d->rowCount();
     }
-    $p = $db->prepare("DELETE FROM payment_transactions WHERE tx_id IN ($placeholders)");
-    $p->execute($ids);
-    $deletedPayments = $p->rowCount();
+    $deletedPayments = 0;
+    if ($txIds) {
+        $tp = implode(',', array_fill(0, count($txIds), '?'));
+        $p = $db->prepare("DELETE FROM payment_transactions WHERE tx_id IN ($tp)");
+        $p->execute($txIds);
+        $deletedPayments = $p->rowCount();
+    }
     $db->commit();
     $result = [
-        'requested' => $ids,
+        'requested_codes' => $codes,
+        'matched_donations' => count($donations),
         'matched_payments' => count($payments),
         'deleted_payments' => $deletedPayments,
         'deleted_donations' => $deletedDonations,
