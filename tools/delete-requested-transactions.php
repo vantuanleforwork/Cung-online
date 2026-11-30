@@ -31,12 +31,15 @@ try {
     $p->execute($ids);
     $deletedPayments = $p->rowCount();
     $db->commit();
-    echo json_encode([
+    $result = [
         'requested' => $ids,
         'matched_payments' => count($payments),
         'deleted_payments' => $deletedPayments,
         'deleted_donations' => $deletedDonations,
-    ], JSON_UNESCAPED_SLASHES) . PHP_EOL;
+    ];
+    $resultPath = dirname($config) . DIRECTORY_SEPARATOR . 'transaction-delete-result.json';
+    file_put_contents($resultPath, json_encode($result, JSON_UNESCAPED_SLASHES) . PHP_EOL, LOCK_EX);
+    echo json_encode($result, JSON_UNESCAPED_SLASHES) . PHP_EOL;
 } catch (Throwable $e) {
     if ($db->inTransaction()) $db->rollBack();
     fwrite(STDERR, $e->getMessage() . PHP_EOL);
