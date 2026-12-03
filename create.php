@@ -231,9 +231,21 @@ try {
                     $db->commit();
                     send_payment_code($order['code'], $order['status_token'], $amount);
                 }
+                $lastPaidStmt = $db->prepare("SELECT COALESCE(MAX(id), 0) AS last_paid_id,
+                    SUM(CASE WHEN created_at > NOW() - INTERVAL 15 MINUTE THEN 1 ELSE 0 END) AS recent_paid
+                    FROM donations WHERE user_id=? AND status='paid' AND is_test=0");
+                $lastPaidStmt->execute([$user['id']]);
+                $paidStats = $lastPaidStmt->fetch(PDO::FETCH_ASSOC);
+                $lastPaidId = (int)($paidStats['last_paid_id'] ?? 0);
+                $recentPaidCount = (int)($paidStats['recent_paid'] ?? 0);
+                $unpaidSinceLastPaid = 0;
+                foreach ($orders as $order) {
+                    if ((int)$order['id'] > $lastPaidId) $unpaidSinceLastPaid++;
+                }
+                $maxPending = $recentPaidCount > 0 ? 10 : 3;
                 $network = $db->prepare("SELECT COUNT(*) FROM donations WHERE ip=? AND status='pending' AND created_at > NOW() - INTERVAL 5 MINUTE");
                 $network->execute([$ip]);
-                if (count($orders) >= 3 || $network->fetchColumn() >= 30) {
+                if ($unpaidSinceLastPaid >= $maxPending || $network->fetchColumn() >= 30) {
                     $db->rollBack();
                     fail(429, 'Bạn đã tạo nhiều mã đang chờ. Hãy dùng mã hiện có hoặc thử lại sau vài phút.');
                 }
