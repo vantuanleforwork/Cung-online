@@ -1,0 +1,31 @@
+BẢN 023 — OBS 1920 × 1080, VỊ TRÍ THÔNG ĐIỆP VÀ RỒNG 8 GIÂY
+
+Upload toàn bộ nội dung gói Cung-online-OBS-Layout-023.zip vào thư mục web hiện tại, giữ nguyên các thư mục. Không ghi đè config.php.
+Mở admin và đăng nhập một lần để tự bổ sung ba cột vị trí. Không cần nhập lại SQL. Giữ nguyên dữ liệu donate và cấu hình giọng đọc.
+Sau khi upload, tải lại Browser Source trong OBS. Đặt Width = 1920, Height = 1080.
+
+ADMIN → GIỌNG ĐỌC & HIỂN THỊ → VỊ TRÍ THÔNG ĐIỆP TRÊN OBS
+- Kéo trực tiếp khung thông điệp trong preview.
+- Hoặc nhập tâm ngang X, cách mép trên Y và chiều rộng, đơn vị pixel trên khung 1920 × 1080.
+- Preview thay đổi ngay. Bấm Lưu vị trí thông điệp để áp dụng cho các lượt OBS tiếp theo.
+- Nút Đặt lại giữa phía trên đưa về X = 960, Y = 64, rộng = 760. Bấm lưu nếu muốn dùng giá trị mặc định này.
+- Vị trí được lưu riêng với cấu hình giọng đọc. Thông điệp được giữ trong giới hạn khung hình.
+
+HIỆU ỨNG RỒNG
+- Chuyển sang một mô hình 3D chạy liên tục qua toàn bộ cảnh: vuốt vồ, đầu tiến qua khói, hàm mở/gầm, khạc lửa, quay đầu và thân dài lượn ra ngoài.
+- Thời gian hiệu ứng là 8 giây. Sau đó mới hiện khung thông điệp và đọc lời nhắn.
+- Bản này là rồng 3D dựng bằng hình học và WebGL, chưa phải clip VFX chân thực được dựng bằng công cụ video.
+- Không tải lại các ảnh móng, đầu và thân tách rời của bản 022.
+- Thư viện Three.js được đóng gói cục bộ trong vendor, kèm giấy phép MIT. Không cần CDN khi chạy.
+- Browser Source cần bật tăng tốc phần cứng/WebGL để dùng cảnh 3D; nếu không có WebGL thì dùng cảnh canvas dự phòng.
+
+Xem thử: overlay.html?preview=1&tier=2&motion=1
+Âm lượng hiệu ứng: thêm &sfxvol=0.5; tắt tiếng: thêm &sfx=0.
+
+KIỂM THỬ
+node tests/dragon.cjs
+python tests/overlay-layout.py
+node tests/admin-voice.cjs
+
+TẠO VIDEO RỒNG ĐIỆN ẢNH
+Brief liền cảnh 8 giây nằm trong DRAGON-VIDEO-BRIEF.md. Cần công cụ tạo video được kết nối, hoặc clip/model VFX phù hợp, để nâng chất hình lên mức điện ảnh.

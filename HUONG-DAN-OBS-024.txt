@@ -1,0 +1,29 @@
+BẢN 024 — VIDEO RỒNG VÀ TIÊN NỮ CHO OBS 1920 × 1080
+
+Đã tích hợp hai video Veo liền cảnh, mỗi video 7,85 giây, có âm thanh stereo đi cùng hình. Rồng: vuốt/đầu tiến tới, gầm, khạc lửa, cuộn thân bay đi. Tiên nữ: người thật theo ảnh tham chiếu, lụa chuyển động, cử chỉ ban phước và xoay người giữa mây.
+
+Bản tải về 1920 × 1080 được Veo nâng từ nguồn 720p. Giữ dấu Veo trên video gốc. Đây là cảnh video phủ toàn màn hình trong khoảng 8 giây; sau đó nền overlay trở lại trong suốt và hiện thông điệp donate. Không dùng chroma key.
+
+CÀI ĐẶT
+1. Giải nén Cung-online-Cinematic-024.zip vào thư mục website hiện tại, giữ đúng cấu trúc và cho ghi đè các tệp cùng tên. Phải upload cả assets/cinematic-v024/dragon.mp4 và celestial.mp4.
+2. Đăng nhập admin một lần để tự bổ sung cấu hình vị trí nếu chưa có. Không cần nhập SQL, không thay config.php.
+3. Tải lại Browser Source trong OBS. Đặt Width=1920, Height=1080. Nếu muốn chỉnh tiếng trong mixer OBS, bật Control audio via OBS và chọn monitoring phù hợp.
+4. Mở trang preview và bấm thử Rồng hoặc Tiên nữ. Bản mới tải trước video rồi phát, hình và tiếng dùng chung đồng hồ video. Lượt đầu cần chờ tải xong tệp.
+
+Xem rồng: overlay.html?preview=1&tier=2&motion=1
+Xem tiên nữ: overlay.html?preview=1&tier=3&motion=1
+Âm lượng hiệu ứng: thêm &sfxvol=0.5; tắt tiếng hiệu ứng: thêm &sfx=0. Âm lượng giọng đọc vẫn chỉnh trong admin. Trình duyệt thường có thể cần bấm Bật tiếng / nghe thử để cho phép âm thanh.
+
+VỊ TRÍ THÔNG ĐIỆP
+Admin → Giọng đọc & hiển thị → Vị trí thông điệp trên OBS.
+Kéo khung trong preview hoặc nhập X/Y/chiều rộng rồi bấm Lưu vị trí thông điệp.
+Mặc định: tâm ngang X=960, mép trên Y=64, rộng=760 pixel. Vị trí lưu riêng với cấu hình giọng đọc.
+Thông điệp hiện sau video, rồi mới đọc lời nhắn; thời gian hiển thị lời nhắn được tính riêng.
+
+ĐÃ KIỂM TRA
+- Phát hai clip thật ở 1920 × 1080, thời lượng 7,85 giây, có âm thanh; kết thúc và hủy lượt dọn sạch hình/tiếng.
+- Luồng hiện thông điệp sau intro, vị trí mặc định phía trên chính giữa.
+- Admin preview kéo thả, nhập số, đặt lại, lưu và tải lại; nâng schema 7→8, CSRF và kiểm tra dữ liệu.
+- Cấu hình giọng đọc và lựa chọn nền tảng.
+
+Bản này thay phần mở đầu bậc 2 và 3 bằng video; không còn tải mô hình 3D cũ trong overlay.

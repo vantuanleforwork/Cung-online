@@ -1,0 +1,17 @@
+BẢN 026 — HAI VIDEO DO BẠN CUNG CẤP
+
+Giải nén toàn bộ gói vào thư mục website và ghi đè các tệp cùng tên. Giữ đúng cấu trúc assets/cinematic-v026/rong.mp4 và gai.mp4. Sau đó refresh Browser Source trong OBS. Nếu cần, thêm &refresh=26 vào URL overlay đã có dấu ?.
+
+Bỏ bộ lọc Chroma Key của OBS khỏi nguồn Browser Source này. Overlay tự tách nền xanh dương trên riêng phần video, rồi hiện thông điệp. Đặt Browser Source 1920 × 1080.
+
+Rồng dùng đúng rong.mp4 bạn gửi, dài 4,757 giây. Tiên nữ dùng đúng gai.mp4 bạn gửi, dài 9,963 giây. Giữ âm thanh gốc, không kéo chậm hoặc cắt video. Các tệp MP4 vẫn có phông xanh khi mở trực tiếp, phông được xử lý lúc phát trong overlay.
+
+Đường dẫn video và mã được đổi sang phiên bản 026 để tránh trùng cache cũ. Lúc mở overlay, trình duyệt kiểm tra lại tệp với host.
+
+Bộ tách nền được chỉnh cho hai video phông xanh dương này. Khói và mây bán trong suốt đã hòa màu nền trong tệp gốc nên có thể còn sai khác ở mép mờ. Tách phông dùng xử lý pixel trên canvas, hiệu năng phụ thuộc máy.
+
+Xem thử rồng bằng overlay.html?preview=1&tier=2&motion=1
+Xem thử tiên nữ bằng overlay.html?preview=1&tier=3&motion=1
+Âm lượng thêm &sfxvol=0.5 hoặc tắt bằng &sfx=0.
+
+Thông điệp vẫn mặc định tâm ngang X=960, Y=64, rộng 760. Chỉnh và lưu ở admin, phần Vị trí thông điệp trên OBS. Đăng nhập admin để tự nâng cấu hình vị trí nếu website chưa dùng bản 023 trở lên.

@@ -1,0 +1,14 @@
+BẢN 036 - DONATE NHẠC, THÊM BÀI THỦ CÔNG VÀ KHUNG CHỜ OBS
+
+1. Sao lưu các file cùng tên trên host. Giải nén và upload ghi đè các file PHP/HTML/JS/CSS trong ZIP vào thư mục website hiện tại.
+2. Đăng nhập admin một lần để hệ thống tự nâng cấp dữ liệu lên phiên bản 13. Đợi trang admin tải xong rồi Ctrl+F5.
+3. Trong OBS, làm mới Browser Source overlay để tải các script phiên bản 36.
+4. Vào Admin > Cài đặt donate > Phát nhạc > Khung nhạc chờ. Bật Luôn hiển thị khung nhạc chờ khi chưa có bài, nhập nội dung mời order và lưu.
+5. Chọn Xem trước > Chờ order nhạc để kiểm tra nội dung, vị trí, kích thước. Donate phát nhạc cần được bật để khung chờ xuất hiện. Tùy chọn khung chờ mặc định tắt.
+6. Vào Admin > Hàng đợi nhạc để dán link YouTube vào ô Thêm bài thủ công. Bài thủ công dùng cùng thứ tự và thời lượng phát đã cài đặt, hiển thị người thêm là Quản trị viên.
+
+Thông báo donate nhạc trên OBS hiện bài vừa order cùng lời nhắn. Hàng đợi tự lấy và lưu tên bài. Khi YouTube chưa trả tên, hệ thống hiện Đang lấy tên bài… rồi thử lại sau 60 giây. Danh sách tên bài trong admin cập nhật mỗi 10 giây.
+
+Bài thủ công được lưu trực tiếp trong hàng đợi nhạc, có thể dừng, chuyển bài hoặc gỡ trong admin.
+
+Các file trong ZIP đã được kiểm tra quyền 0644. Nếu chỉnh Permissions bằng cPanel, chỉ áp dụng cho các file cập nhật trong ZIP. Giữ tệp hướng dẫn trên máy quản trị.

@@ -1,0 +1,51 @@
+{
+  "dragon": {
+    "clip": {
+      "width": 1920,
+      "height": 1080,
+      "duration": 7.85,
+      "embedded": true
+    },
+    "audio": {
+      "channels": 2,
+      "duration": 7.85,
+      "peak": 1.0260120630264282,
+      "rms": 0.12438128876608799
+    },
+    "run": {
+      "elapsed": 7928.700000047684,
+      "visible": true,
+      "sound": true,
+      "hidden": true,
+      "opacity": "0"
+    }
+  },
+  "celestial": {
+    "clip": {
+      "width": 1920,
+      "height": 1080,
+      "duration": 7.85,
+      "embedded": true
+    },
+    "audio": {
+      "channels": 2,
+      "duration": 7.85,
+      "peak": 0.22759360074996948,
+      "rms": 0.02838938833605163
+    },
+    "run": {
+      "elapsed": 7926.099999964237,
+      "visible": true,
+      "sound": true,
+      "hidden": true,
+      "opacity": "0"
+    }
+  },
+  "card": {
+    "visible": true,
+    "hidden": true,
+    "x": 960,
+    "y": 64,
+    "width": 760
+  }
+}

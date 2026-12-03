@@ -1,0 +1,23 @@
+BẢN 035 FIX - DOANH THU THEO KHOẢNG NGÀY
+
+Đã sửa quyền file trong ZIP thành 0644 để CSS/JavaScript tải được sau khi giải nén trên cPanel. Nếu đã giải nén bản 035 cũ, có thể đặt Permissions = 0644 cho đúng 5 file web dưới đây trong File Manager. Trang admin trên host hiện tại đã được sửa trực tiếp.
+
+Chỉ tải 5 file web dưới đây vào thư mục website. Giữ tệp hướng dẫn trên máy quản trị.
+
+1. Giải nén ZIP trên máy. Sao lưu 5 file cùng tên trên host trước khi ghi đè.
+2. Upload 5 file sau vào thư mục website hiện tại.
+   admin.php
+   admin-theme.css
+   revenue-data.php
+   revenue-view.php
+   revenue-chart.js
+3. Đăng nhập admin, nhấn Ctrl+F5, chọn Doanh thu > Khoảng ngày.
+4. Chọn Từ ngày và Đến ngày rồi nhấn Xem thống kê. Ngày kết thúc được tính trọn ngày theo giờ Việt Nam.
+5. Rê chuột hoặc chạm vào cột để xem ngày, số tiền và số lượt donate. Có thể dùng Tab và phím mũi tên trên bàn phím.
+
+Khoảng đến 366 ngày hiển thị từng ngày. Khoảng dài hơn được gộp theo tháng để biểu đồ dễ đọc. Các chế độ Ngày/Tháng/Năm vẫn có sẵn. Ngày không có doanh thu hiển thị 0. Lượt test và đơn chưa thanh toán được loại khỏi doanh thu.
+
+Bản này dùng database hiện tại của bản 034, không cần migration mới.
+
+CLOUDFLARE
+Đã hoàn tác rate limit theo yêu cầu của chủ website. Rule Donate public endpoints đã được xóa và mục Rate limiting rules hiển thị 0/1 rules.
