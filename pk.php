@@ -12,7 +12,7 @@ function pk_options(PDO $db, bool $activeOnly = true): array {
 function pk_current(PDO $db): ?array {
     ensure_pk_schema($db);
     $db->exec("UPDATE pk_battles SET status='finished' WHERE status='active' AND ends_at<=NOW()");
-    $battle = $db->query("SELECT * FROM pk_battles WHERE status='active' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $battle = $db->query("SELECT *, GREATEST(0, TIMESTAMPDIFF(SECOND, NOW(), ends_at)) AS remaining_seconds FROM pk_battles WHERE status='active' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
     if (!$battle) return null;
     $rows = $db->prepare("SELECT o.id,o.name,o.image_path,COALESCE(SUM(d.paid_amount),0) total FROM pk_options o LEFT JOIN donations d ON d.pk_option_id=o.id AND d.pk_battle_id=? AND d.status='paid' WHERE o.active=1 OR EXISTS (SELECT 1 FROM donations old_d WHERE old_d.pk_option_id=o.id AND old_d.pk_battle_id=?) GROUP BY o.id ORDER BY o.sort_order,o.id");
     $rows->execute([(int)$battle['id'], (int)$battle['id']]);
@@ -24,7 +24,7 @@ function pk_current(PDO $db): ?array {
     $recent->execute([(int)$battle['id']]);
     $last = $recent->fetch(PDO::FETCH_ASSOC) ?: null;
     $settings = donation_settings($db);
-    return ['id'=>(int)$battle['id'],'started_at'=>$battle['started_at'],'ends_at'=>$battle['ends_at'],'total'=>$total,'options'=>$options,'last_donation'=>$last,'layout'=>['x'=>(int)$settings['pk_x'],'y'=>(int)$settings['pk_y'],'width'=>(int)$settings['pk_width'],'height'=>(int)$settings['pk_height']]];
+    return ['id'=>(int)$battle['id'],'started_at'=>$battle['started_at'],'ends_at'=>$battle['ends_at'],'remaining_seconds'=>(int)$battle['remaining_seconds'],'total'=>$total,'options'=>$options,'last_donation'=>$last,'layout'=>['x'=>(int)$settings['pk_x'],'y'=>(int)$settings['pk_y'],'width'=>(int)$settings['pk_width'],'height'=>(int)$settings['pk_height']]];
 }
 
 function pk_assign_paid(PDO $db, array $donation, int $paid): void {
