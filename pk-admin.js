@@ -155,10 +155,15 @@
       stage.style.width = layout.pk_compact_width + 'px';
       stage.style.height = 'auto';
     } else {
+      const count = Math.max(2, stage.querySelectorAll('.side').length || 2);
+      const availW = (layout.pk_width - 48 - (count - 1) * 18) / count;
+      const availH = layout.pk_height - 140;
+      const avatarSize = Math.max(40, Math.floor(Math.min(availW, availH)));
       stage.style.left = layout.pk_x + 'px';
       stage.style.top = layout.pk_y + 'px';
       stage.style.width = layout.pk_width + 'px';
       stage.style.height = layout.pk_height + 'px';
+      stage.style.setProperty('--pk-avatar-size', avatarSize + 'px');
     }
   }
 

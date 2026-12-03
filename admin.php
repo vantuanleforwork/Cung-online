@@ -444,5 +444,5 @@ action_form('skip',['id'=>$row['id']],'Bỏ qua'); endif ?>
 <?php if ($loggedIn && $view==='roulette'): ?><script src="roulette-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='revenue'): ?><script src="revenue-chart.js?v=35"></script><?php endif ?>
 <?php if ($loggedIn && $view==='music'): ?><script src="music-queue-admin.js?v=36"></script><?php endif ?>
-<?php if ($loggedIn && $view==='pk'): ?><script src="pk-admin.js?v=1"></script><?php endif ?>
+<?php if ($loggedIn && $view==='pk'): ?><script src="pk-admin.js?v=2"></script><?php endif ?>
 </body></html>

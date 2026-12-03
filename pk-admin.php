@@ -4,7 +4,7 @@ $donate = donation_settings($db);
 $options = pk_options($db, false);
 $initialMode = (($_GET['mode'] ?? '') === 'compact') ? 'compact' : 'full';
 $previewQuery = http_build_query([
-    'v' => 4,
+    'v' => 5,
     'mode' => $initialMode,
     'x' => (int)($donate['pk_x'] ?? 510),
     'y' => (int)($donate['pk_y'] ?? 70),
@@ -57,7 +57,7 @@ $previewQuery = http_build_query([
       <label>Thứ tự<input name="sort_order" type="number" min="0" max="999" value="<?=h($option['sort_order'])?>"></label>
     </div>
     <label>Ảnh option (JPG, PNG, GIF, WebP · tối đa 2 MB)<input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp"></label>
-    <?php if ($option['image_path']): ?><img src="<?=h($option['image_path'])?>" alt="<?=h($option['name'])?>" width="120" height="90" style="object-fit:cover;border-radius:12px" loading="lazy"><?php endif ?>
+    <?php if ($option['image_path']): ?><img src="<?=h($option['image_path'])?>" alt="<?=h($option['name'])?>" width="96" height="96" style="width:96px;height:96px;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:12px" loading="lazy"><?php endif ?>
     <label><input type="checkbox" name="active" <?=$option['active']?'checked':''?>> Đang mở cho người xem</label>
     <button type="submit"><?=$option['id'] ? 'Lưu option' : '＋ Thêm option'?></button>
     <?php if ($option['id']): ?><button type="submit" name="delete" value="1" formnovalidate>Xóa option</button><?php endif ?>

@@ -15,10 +15,17 @@
       box.style.width = (currentLayout.compact_width ?? 520) + 'px';
       box.style.height = 'auto';
     } else {
+      const w = currentLayout.width ?? 900;
+      const h = currentLayout.height ?? 340;
+      const count = Math.max(2, box.querySelectorAll('.pk-side').length || 2);
+      const availW = (w - 48 - (count - 1) * 18) / count;
+      const availH = h - 140;
+      const avatarSize = Math.max(40, Math.floor(Math.min(availW, availH)));
       box.style.left = (currentLayout.x ?? 510) + 'px';
       box.style.top = (currentLayout.y ?? 70) + 'px';
-      box.style.width = (currentLayout.width ?? 900) + 'px';
-      box.style.height = (currentLayout.height ?? 340) + 'px';
+      box.style.width = w + 'px';
+      box.style.height = h + 'px';
+      box.style.setProperty('--pk-avatar-size', avatarSize + 'px');
     }
     box.style.transform = 'none';
   }
