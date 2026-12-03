@@ -9,6 +9,11 @@ function pk_options(PDO $db, bool $activeOnly = true): array {
     return $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 }
 
+function pk_layout(PDO $db): array {
+    $settings = donation_settings($db);
+    return ['x'=>(int)$settings['pk_x'],'y'=>(int)$settings['pk_y'],'width'=>(int)$settings['pk_width'],'height'=>(int)$settings['pk_height']];
+}
+
 function pk_current(PDO $db): ?array {
     ensure_pk_schema($db);
     $db->exec("UPDATE pk_battles SET status='finished' WHERE status='active' AND ends_at<=NOW()");

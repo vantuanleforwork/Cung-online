@@ -12,7 +12,7 @@ $options = pk_options($db, false);
   <form method="post" id="pkPositionForm"><input type="hidden" name="action" value="save_pk_layout"><?php csrf_field(); ?><div class="speech-grid">
     <?php foreach (['pk_x'=>['Cách trái X',0,1680],'pk_y'=>['Cách trên Y',0,740],'pk_width'=>['Chiều rộng',320,1400],'pk_height'=>['Chiều cao',180,800]] as $key=>[$label,$min,$max]): ?><label><?=h($label)?> (px)<input type="number" name="<?=h($key)?>" min="<?=$min?>" max="<?=$max?>" step="1" required value="<?=h($donate[$key] ?? 0)?>"></label><?php endforeach; ?>
   </div>
-  <div class="preview-iframe-wrapper" style="touch-action:none"><iframe id="pkPositionPreview" src="pk-preview.html?v=2" title="Kéo và đổi kích thước khung PK OBS"></iframe></div>
+  <div class="preview-iframe-wrapper" style="touch-action:none"><iframe id="pkPositionPreview" src="pk-preview.html?v=3&amp;x=<?= (int)($donate['pk_x'] ?? 510) ?>&amp;y=<?= (int)($donate['pk_y'] ?? 70) ?>&amp;w=<?= (int)($donate['pk_width'] ?? 900) ?>&amp;h=<?= (int)($donate['pk_height'] ?? 340) ?>" title="Kéo và đổi kích thước khung PK OBS"></iframe></div>
   <p id="pkPositionStatus" class="muted" role="status" aria-live="polite">Preview hiển thị thay đổi ngay; bấm lưu để áp dụng cho OBS.</p>
   <div class="bar"><button type="submit">Lưu vị trí PK</button><button type="button" id="pkPositionReset">Đặt lại mặc định</button></div>
   </form>
@@ -31,6 +31,7 @@ $options = pk_options($db, false);
     };
     keys.forEach(k=>fields[k]?.addEventListener('input',()=>send(true)));
     frame.addEventListener('load',()=>send(false));
+    if(frame.contentDocument?.readyState==='complete')send(false);
     window.addEventListener('message',e=>{
       if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
       if(e.data?.type==='pk:ready'){send(false);return}
