@@ -9,5 +9,15 @@ BEFORE_PULL=$(/usr/bin/git rev-parse HEAD)
 AFTER_PULL=$(/usr/bin/git rev-parse HEAD)
 
 if [ "$BEFORE_PULL" != "$AFTER_PULL" ]; then
-  /usr/bin/uapi VersionControlDeployment create repository_root="$REPOSITORY"
+  TASKS=$(/usr/bin/awk '
+    /^[[:space:]]*tasks:[[:space:]]*$/ { in_tasks=1; next }
+    in_tasks && /^[[:space:]]*-[[:space:]]+/ {
+      sub(/^[[:space:]]*-[[:space:]]+/, "")
+      gsub(/\r$/, "")
+      print
+      next
+    }
+    in_tasks && /^[^[:space:]]/ { exit }
+  ' .cpanel.yml)
+  eval "$TASKS"
 fi
