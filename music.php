@@ -10,13 +10,13 @@ function donation_settings(?PDO $db = null): array {
     try {
         $settings = ($db ?? db())->query('SELECT * FROM donation_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
         if (!$settings) throw new RuntimeException('Missing donation settings.');
-        return $settings + ['music_require_approval'=>1, 'music_idle_enabled'=>0, 'music_idle_message'=>'Bạn muốn nghe bài gì? Donate phát nhạc để order ngay!'];
+        return $settings + ['music_require_approval'=>1, 'music_idle_enabled'=>0, 'music_idle_message'=>'Bạn muốn nghe bài gì? Donate phát nhạc để order ngay!', 'pk_x'=>510, 'pk_y'=>70, 'pk_width'=>900, 'pk_height'=>340, 'pk_compact_x'=>700, 'pk_compact_y'=>28, 'pk_compact_width'=>520];
     } catch (PDOException $error) {
         // Keep legacy bank notifications working while the administrator installs the migration.
         if ((int)($error->errorInfo[1] ?? 0) !== 1146) throw $error;
         return ['message_min'=>MIN_AMOUNT,'tier2_min'=>50000,'tier3_min'=>200000,
             'music_min'=>50000,'music_seconds'=>180,'music_order'=>'time','music_volume'=>50,'music_require_approval'=>1,
-            'music_opacity'=>90,'music_x'=>48,'music_y'=>740,'music_width'=>360,'music_height'=>160,'music_enabled'=>1,'music_idle_enabled'=>0,'music_idle_message'=>'Bạn muốn nghe bài gì? Donate phát nhạc để order ngay!'];
+            'music_opacity'=>90,'music_x'=>48,'music_y'=>740,'music_width'=>360,'music_height'=>160,'music_enabled'=>1,'music_idle_enabled'=>0,'music_idle_message'=>'Bạn muốn nghe bài gì? Donate phát nhạc để order ngay!','pk_x'=>510,'pk_y'=>70,'pk_width'=>900,'pk_height'=>340,'pk_compact_x'=>700,'pk_compact_y'=>28,'pk_compact_width'=>520];
     }
 }
 

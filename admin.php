@@ -179,10 +179,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 $_SESSION['flash'] = !empty($_POST['delete']) ? 'Đã xóa option PK.' : 'Đã lưu option PK.';
                 redirect_admin('pk');
             } elseif ($action === 'save_pk_layout') {
-                ensure_pk_schema(db());
-                $values=[]; foreach (['pk_x'=>[0,1680],'pk_y'=>[0,740],'pk_width'=>[320,1400],'pk_height'=>[180,800]] as $key=>$range) { $value=filter_var($_POST[$key]??null,FILTER_VALIDATE_INT); if ($value===false||$value<$range[0]||$value>$range[1]) throw new InvalidArgumentException('Thông số vị trí PK không hợp lệ.'); $values[$key]=$value; }
-                if ($values['pk_x']+$values['pk_width']>1920||$values['pk_y']+$values['pk_height']>1080) throw new InvalidArgumentException('Khung PK phải nằm trong khung OBS.');
-                db()->prepare('UPDATE donation_settings SET pk_x=?,pk_y=?,pk_width=?,pk_height=? WHERE id=1')->execute(array_values($values)); $_SESSION['flash']='Đã lưu vị trí và kích thước PK.'; redirect_admin('pk');
+                $db = db();
+                ensure_pk_schema($db);
+                $ranges = [
+                    'pk_x'=>[0,1680],'pk_y'=>[0,740],'pk_width'=>[320,1400],'pk_height'=>[180,800],
+                    'pk_compact_x'=>[0,1660],'pk_compact_y'=>[0,1000],'pk_compact_width'=>[260,1200],
+                ];
+                $values = [];
+                foreach ($ranges as $key=>$range) {
+                    $default = ['pk_compact_x'=>700,'pk_compact_y'=>28,'pk_compact_width'=>520][$key] ?? null;
+                    $value = filter_var($_POST[$key] ?? $default, FILTER_VALIDATE_INT);
+                    if ($value === false || $value < $range[0] || $value > $range[1]) throw new InvalidArgumentException('Thông số vị trí PK không hợp lệ.');
+                    $values[$key] = $value;
+                }
+                if ($values['pk_x'] + $values['pk_width'] > 1920 || $values['pk_y'] + $values['pk_height'] > 1080
+                    || $values['pk_compact_x'] + $values['pk_compact_width'] > 1920) {
+                    throw new InvalidArgumentException('Khung PK phải nằm trong khung OBS.');
+                }
+                $cols = array_column($db->query('SHOW COLUMNS FROM donation_settings')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+                if (in_array('pk_compact_x', $cols, true)) {
+                    $db->prepare('UPDATE donation_settings SET pk_x=?,pk_y=?,pk_width=?,pk_height=?,pk_compact_x=?,pk_compact_y=?,pk_compact_width=? WHERE id=1')
+                       ->execute([$values['pk_x'],$values['pk_y'],$values['pk_width'],$values['pk_height'],$values['pk_compact_x'],$values['pk_compact_y'],$values['pk_compact_width']]);
+                } else {
+                    $db->prepare('UPDATE donation_settings SET pk_x=?,pk_y=?,pk_width=?,pk_height=? WHERE id=1')
+                       ->execute([$values['pk_x'],$values['pk_y'],$values['pk_width'],$values['pk_height']]);
+                }
+                $_SESSION['flash'] = 'Đã lưu vị trí và kích thước PK.';
+                $mode = ($_POST['pk_preview_mode'] ?? '') === 'compact' ? '&mode=compact' : '';
+                header('Location: admin.php?view=pk' . $mode, true, 303);
+                exit;
             } elseif (in_array($action, ['save_donation_settings','save_music_approval','music_pause','music_resume','music_next','music_remove','music_add','music_approve'], true)) {
                 music_admin_action(db(), $_POST);
                 $_SESSION['flash'] = 'Đã cập nhật cài đặt / hàng đợi nhạc.';
@@ -237,7 +262,7 @@ if ($loggedIn) {
         if ($view === 'roulette') {
             ensure_roulette_schema($db);
             $wheels = $db->query('SELECT * FROM roulette_wheels ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
-        } elseif (in_array($view, ['donate','music'], true)) {
+        } elseif (in_array($view, ['donate','music','pk'], true)) {
             // These workspaces render their own settings and queue.
         } elseif ($view === 'revenue') {
             require __DIR__ . '/revenue-data.php';
@@ -419,4 +444,5 @@ action_form('skip',['id'=>$row['id']],'Bỏ qua'); endif ?>
 <?php if ($loggedIn && $view==='roulette'): ?><script src="roulette-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='revenue'): ?><script src="revenue-chart.js?v=35"></script><?php endif ?>
 <?php if ($loggedIn && $view==='music'): ?><script src="music-queue-admin.js?v=36"></script><?php endif ?>
+<?php if ($loggedIn && $view==='pk'): ?><script src="pk-admin.js?v=1"></script><?php endif ?>
 </body></html>

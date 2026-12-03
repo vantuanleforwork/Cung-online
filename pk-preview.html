@@ -63,7 +63,7 @@
       justify-content: space-between;
       align-items: center;
       color: #b8e34d;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 2px;
       flex: 0 0 auto;
@@ -127,6 +127,36 @@
       background: #b8e34d;
       border-radius: inherit;
     }
+    #stage.is-compact {
+      height: auto !important;
+      padding: 12px 18px;
+      border-radius: 16px;
+    }
+    #stage.is-compact .head {
+      font-size: 11px;
+    }
+    #stage.is-compact .sides {
+      margin-top: 8px;
+      gap: 12px;
+      flex: 0 0 auto;
+    }
+    #stage.is-compact .side-thumb,
+    #stage.is-compact .bar {
+      display: none;
+    }
+    #stage.is-compact .side strong {
+      font-size: 14px;
+      margin-top: 0;
+    }
+    #stage.is-compact .side small {
+      font-size: 15px;
+      margin-top: 3px;
+    }
+    #stage.is-compact .handle {
+      cursor: ew-resize;
+      bottom: 50%;
+      transform: translateY(50%);
+    }
     .handle {
       position: absolute;
       right: -9px;
@@ -163,101 +193,6 @@
       <i class="handle" title="Kéo để đổi kích thước"></i>
     </div>
   </div>
-  <script>
-    (function () {
-      'use strict';
-      const frame = document.getElementById('obsFrame');
-      const stage = document.getElementById('stage');
-      const handle = stage.querySelector('.handle');
-      const qs = new URLSearchParams(location.search);
-      let layout = clamp({
-        pk_x: qs.has('x') ? qs.get('x') : 510,
-        pk_y: qs.has('y') ? qs.get('y') : 70,
-        pk_width: qs.has('w') ? qs.get('w') : 900,
-        pk_height: qs.has('h') ? qs.get('h') : 340
-      });
-      let scale = 1;
-      let rafId = 0;
-      let drag = null;
-
-      function clamp(next) {
-        const width = Math.max(320, Math.min(1400, Math.round(Number(next.pk_width) || 900)));
-        const height = Math.max(180, Math.min(800, Math.round(Number(next.pk_height) || 340)));
-        const maxX = Math.min(1680, 1920 - width);
-        const maxY = Math.min(740, 1080 - height);
-        const x = Math.max(0, Math.min(maxX, Math.round(Number(next.pk_x) || 0)));
-        const y = Math.max(0, Math.min(maxY, Math.round(Number(next.pk_y) || 0)));
-        return { pk_x: x, pk_y: y, pk_width: width, pk_height: height };
-      }
-
-      function render() {
-        rafId = 0;
-        stage.style.left = layout.pk_x + 'px';
-        stage.style.top = layout.pk_y + 'px';
-        stage.style.width = layout.pk_width + 'px';
-        stage.style.height = layout.pk_height + 'px';
-      }
-
-      function apply(next, notify) {
-        layout = clamp({ ...layout, ...next });
-        if (!rafId) rafId = requestAnimationFrame(render);
-        if (notify) parent.postMessage({ type: 'pk:changed', layout }, location.origin);
-      }
-
-      function fit() {
-        scale = Math.max(0.1, Math.min(innerWidth / 1920, innerHeight / 1080));
-        frame.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
-      }
-
-      fit();
-      render();
-      window.addEventListener('resize', fit);
-      window.addEventListener('message', function (e) {
-        if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'pk:layout') return;
-        apply(e.data.layout || {}, false);
-      });
-
-      stage.addEventListener('pointerdown', function (e) {
-        if (e.button !== 0 || e.target === handle) return;
-        e.preventDefault();
-        stage.setPointerCapture(e.pointerId);
-        stage.classList.add('is-dragging');
-        drag = { mode: 'move', id: e.pointerId, x: e.clientX, y: e.clientY, l: layout.pk_x, t: layout.pk_y };
-      });
-
-      handle.addEventListener('pointerdown', function (e) {
-        if (e.button !== 0) return;
-        e.preventDefault();
-        e.stopPropagation();
-        handle.setPointerCapture(e.pointerId);
-        stage.classList.add('is-dragging');
-        drag = { mode: 'resize', id: e.pointerId, x: e.clientX, y: e.clientY, w: layout.pk_width, h: layout.pk_height };
-      });
-
-      function onMove(e) {
-        if (!drag || e.pointerId !== drag.id) return;
-        const dx = (e.clientX - drag.x) / scale;
-        const dy = (e.clientY - drag.y) / scale;
-        if (drag.mode === 'move') apply({ pk_x: drag.l + dx, pk_y: drag.t + dy }, true);
-        else apply({ pk_width: drag.w + dx, pk_height: drag.h + dy }, true);
-      }
-
-      function onEnd(e) {
-        if (!drag || e.pointerId !== drag.id) return;
-        drag = null;
-        stage.classList.remove('is-dragging');
-      }
-
-      stage.addEventListener('pointermove', onMove);
-      handle.addEventListener('pointermove', onMove);
-      stage.addEventListener('pointerup', onEnd);
-      stage.addEventListener('pointercancel', onEnd);
-      handle.addEventListener('pointerup', onEnd);
-      handle.addEventListener('pointercancel', onEnd);
-      window.addEventListener('load', function () {
-        parent.postMessage({ type: 'pk:ready' }, location.origin);
-      });
-    })();
-  </script>
+  <script src="pk-admin.js?v=1"></script>
 </body>
 </html>

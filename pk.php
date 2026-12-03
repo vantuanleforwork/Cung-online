@@ -11,7 +11,15 @@ function pk_options(PDO $db, bool $activeOnly = true): array {
 
 function pk_layout(PDO $db): array {
     $settings = donation_settings($db);
-    return ['x'=>(int)$settings['pk_x'],'y'=>(int)$settings['pk_y'],'width'=>(int)$settings['pk_width'],'height'=>(int)$settings['pk_height']];
+    return [
+        'x'=>(int)$settings['pk_x'],
+        'y'=>(int)$settings['pk_y'],
+        'width'=>(int)$settings['pk_width'],
+        'height'=>(int)$settings['pk_height'],
+        'compact_x'=>(int)($settings['pk_compact_x'] ?? 700),
+        'compact_y'=>(int)($settings['pk_compact_y'] ?? 28),
+        'compact_width'=>(int)($settings['pk_compact_width'] ?? 520),
+    ];
 }
 
 function pk_current(PDO $db): ?array {
@@ -28,8 +36,7 @@ function pk_current(PDO $db): ?array {
     $recent = $db->prepare("SELECT id,pk_option_id,paid_amount FROM donations WHERE pk_battle_id=? AND status='paid' ORDER BY id DESC LIMIT 1");
     $recent->execute([(int)$battle['id']]);
     $last = $recent->fetch(PDO::FETCH_ASSOC) ?: null;
-    $settings = donation_settings($db);
-    return ['id'=>(int)$battle['id'],'started_at'=>$battle['started_at'],'ends_at'=>$battle['ends_at'],'remaining_seconds'=>(int)$battle['remaining_seconds'],'total'=>$total,'options'=>$options,'last_donation'=>$last,'layout'=>['x'=>(int)$settings['pk_x'],'y'=>(int)$settings['pk_y'],'width'=>(int)$settings['pk_width'],'height'=>(int)$settings['pk_height']]];
+    return ['id'=>(int)$battle['id'],'started_at'=>$battle['started_at'],'ends_at'=>$battle['ends_at'],'remaining_seconds'=>(int)$battle['remaining_seconds'],'total'=>$total,'options'=>$options,'last_donation'=>$last,'layout'=>pk_layout($db)];
 }
 
 function pk_assign_paid(PDO $db, array $donation, int $paid): void {
