@@ -1,2 +1,257 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview PK</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07131e;color:#f5ffe7;font:16px Arial}#stage{position:absolute;left:510px;top:70px;width:900px;height:340px;border:2px solid #b8e34d;border-radius:22px;background:#07131ceb;box-sizing:border-box;padding:18px;cursor:move;user-select:none}.head{display:flex;justify-content:space-between;color:#b8e34d;font-size:12px;letter-spacing:2px}.sides{display:flex;gap:18px;height:270px;align-items:end}.side{flex:1;text-align:center}.side img{width:100%;height:190px;object-fit:cover;border-radius:16px;border:2px solid #b8e34d88}.side strong,.side small{display:block;margin-top:6px}.compact .side img{display:none}.compact{width:520px!important;height:180px!important}.handle{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;border-radius:50%;background:#b8e34d;border:2px solid #07131e;cursor:nwse-resize}</style><div id="stage"><div class="head"><b>PK DONATE</b><span>CÒN 04:12</span></div><div class="sides"><div class="side"><img src="assets/van-tuan-le-logo.png"><strong>Đội Rồng</strong><small>180.000đ</small></div><div class="side"><img src="assets/van-tuan-le-logo.png"><strong>Đội Hổ</strong><small>95.000đ</small></div></div><i class="handle"></i></div><script>(function(){const stage=document.getElementById('stage'),handle=document.querySelector('.handle');let layout={pk_x:510,pk_y:70,pk_width:900,pk_height:340},scale=1,drag=null;function apply(v){layout={...layout,...v};layout.pk_width=Math.max(320,Math.min(1400,layout.pk_width));layout.pk_height=Math.max(180,Math.min(800,layout.pk_height));layout.pk_x=Math.max(0,Math.min(1920-layout.pk_width,layout.pk_x));layout.pk_y=Math.max(0,Math.min(1080-layout.pk_height,layout.pk_y));stage.style.cssText+=';left:'+layout.pk_x+'px;top:'+layout.pk_y+'px;width:'+layout.pk_width+'px;height:'+layout.pk_height+'px';parent.postMessage({type:'pk:changed',layout},location.origin)}function fit(){scale=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+scale+')';stage.style.transformOrigin='top left'}addEventListener('resize',fit);fit();setTimeout(()=>stage.classList.add('compact'),5000);addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='pk:layout')apply(e.data.layout)});stage.addEventListener('pointerdown',e=>{if(e.target===handle)return;drag={x:e.clientX,y:e.clientY,l:layout.pk_x,t:layout.pk_y};stage.setPointerCapture(e.pointerId)});stage.addEventListener('pointermove',e=>{if(!drag)return;apply({pk_x:drag.l+(e.clientX-drag.x)/scale,pk_y:drag.t+(e.clientY-drag.y)/scale})});stage.addEventListener('pointerup',()=>drag=null);handle.addEventListener('pointerdown',e=>{e.stopPropagation();drag={x:e.clientX,y:e.clientY,w:layout.pk_width,h:layout.pk_height};handle.setPointerCapture(e.pointerId)});handle.addEventListener('pointermove',e=>{if(!drag)return;apply({pk_width:drag.w+(e.clientX-drag.x)/scale,pk_height:drag.h+(e.clientY-drag.y)/scale})});handle.addEventListener('pointerup',()=>drag=null)})();</script></html>
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Preview PK OBS</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04090f;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      color: #f5ffe7;
+      user-select: none;
+    }
+    #obsFrame {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: center center;
+      background:
+        linear-gradient(to right, rgba(184, 227, 77, 0.05) 1px, transparent 1px) 0 0 / 120px 120px,
+        linear-gradient(to bottom, rgba(184, 227, 77, 0.05) 1px, transparent 1px) 0 0 / 120px 120px,
+        radial-gradient(circle at 50% 35%, #0c1d2b, #050b12 75%);
+      border: 2px solid rgba(184, 227, 77, 0.28);
+      overflow: hidden;
+    }
+    #obsFrame::after {
+      content: "OBS 1920 × 1080";
+      position: absolute;
+      right: 24px;
+      bottom: 18px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: rgba(184, 227, 77, 0.35);
+      pointer-events: none;
+    }
+    #stage {
+      position: absolute;
+      left: 510px;
+      top: 70px;
+      width: 900px;
+      height: 340px;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 22px;
+      border: 2px solid rgba(184, 227, 77, 0.65);
+      border-radius: 22px;
+      background: rgba(7, 19, 28, 0.94);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+      touch-action: none;
+    }
+    #stage.is-dragging { cursor: grabbing; border-color: #b8e34d; }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #b8e34d;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      flex: 0 0 auto;
+    }
+    .sides {
+      display: flex;
+      gap: 18px;
+      flex: 1 1 auto;
+      min-height: 0;
+      margin-top: 12px;
+      align-items: stretch;
+    }
+    .side {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+    .side-thumb {
+      flex: 1 1 auto;
+      min-height: 40px;
+      border-radius: 14px;
+      border: 2px solid rgba(184, 227, 77, 0.5);
+      overflow: hidden;
+      background: #0d1f2d;
+    }
+    .side-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .side strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .side small {
+      display: block;
+      margin-top: 4px;
+      color: #efffdc;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .bar {
+      height: 8px;
+      margin-top: 8px;
+      background: #17261b;
+      border-radius: 99px;
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      background: #b8e34d;
+      border-radius: inherit;
+    }
+    .handle {
+      position: absolute;
+      right: -9px;
+      bottom: -9px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #b8e34d;
+      border: 3px solid #07131e;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      cursor: nwse-resize;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="obsFrame">
+    <div id="stage">
+      <div class="head"><b>PK DONATE</b><span>CÒN 04:12</span></div>
+      <div class="sides">
+        <div class="side">
+          <div class="side-thumb"><img src="assets/van-tuan-le-logo.png" alt=""></div>
+          <strong>Đội Rồng</strong>
+          <small>180.000đ</small>
+          <div class="bar"><i style="width:65%"></i></div>
+        </div>
+        <div class="side">
+          <div class="side-thumb"><img src="assets/van-tuan-le-logo.png" alt=""></div>
+          <strong>Đội Hổ</strong>
+          <small>95.000đ</small>
+          <div class="bar"><i style="width:35%"></i></div>
+        </div>
+      </div>
+      <i class="handle" title="Kéo để đổi kích thước"></i>
+    </div>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      const frame = document.getElementById('obsFrame');
+      const stage = document.getElementById('stage');
+      const handle = stage.querySelector('.handle');
+      let layout = { pk_x: 510, pk_y: 70, pk_width: 900, pk_height: 340 };
+      let scale = 1;
+      let rafId = 0;
+      let drag = null;
 
+      function clamp(next) {
+        const width = Math.max(320, Math.min(1400, Math.round(Number(next.pk_width) || 900)));
+        const height = Math.max(180, Math.min(800, Math.round(Number(next.pk_height) || 340)));
+        const maxX = Math.min(1680, 1920 - width);
+        const maxY = Math.min(740, 1080 - height);
+        const x = Math.max(0, Math.min(maxX, Math.round(Number(next.pk_x) || 0)));
+        const y = Math.max(0, Math.min(maxY, Math.round(Number(next.pk_y) || 0)));
+        return { pk_x: x, pk_y: y, pk_width: width, pk_height: height };
+      }
+
+      function render() {
+        rafId = 0;
+        stage.style.left = layout.pk_x + 'px';
+        stage.style.top = layout.pk_y + 'px';
+        stage.style.width = layout.pk_width + 'px';
+        stage.style.height = layout.pk_height + 'px';
+      }
+
+      function apply(next, notify) {
+        layout = clamp({ ...layout, ...next });
+        if (!rafId) rafId = requestAnimationFrame(render);
+        if (notify) parent.postMessage({ type: 'pk:changed', layout }, location.origin);
+      }
+
+      function fit() {
+        scale = Math.max(0.1, Math.min(innerWidth / 1920, innerHeight / 1080));
+        frame.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+      }
+
+      fit();
+      render();
+      window.addEventListener('resize', fit);
+      window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'pk:layout') return;
+        apply(e.data.layout || {}, false);
+      });
+
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0 || e.target === handle) return;
+        e.preventDefault();
+        stage.setPointerCapture(e.pointerId);
+        stage.classList.add('is-dragging');
+        drag = { mode: 'move', id: e.pointerId, x: e.clientX, y: e.clientY, l: layout.pk_x, t: layout.pk_y };
+      });
+
+      handle.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        handle.setPointerCapture(e.pointerId);
+        stage.classList.add('is-dragging');
+        drag = { mode: 'resize', id: e.pointerId, x: e.clientX, y: e.clientY, w: layout.pk_width, h: layout.pk_height };
+      });
+
+      function onMove(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = (e.clientX - drag.x) / scale;
+        const dy = (e.clientY - drag.y) / scale;
+        if (drag.mode === 'move') apply({ pk_x: drag.l + dx, pk_y: drag.t + dy }, true);
+        else apply({ pk_width: drag.w + dx, pk_height: drag.h + dy }, true);
+      }
+
+      function onEnd(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag = null;
+        stage.classList.remove('is-dragging');
+      }
+
+      stage.addEventListener('pointermove', onMove);
+      handle.addEventListener('pointermove', onMove);
+      stage.addEventListener('pointerup', onEnd);
+      stage.addEventListener('pointercancel', onEnd);
+      handle.addEventListener('pointerup', onEnd);
+      handle.addEventListener('pointercancel', onEnd);
+      window.addEventListener('load', function () {
+        parent.postMessage({ type: 'pk:ready' }, location.origin);
+      });
+    })();
+  </script>
+</body>
+</html>

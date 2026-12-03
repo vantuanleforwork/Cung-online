@@ -8,12 +8,41 @@ $options = pk_options($db, false);
   <p class="muted">Mỗi option là một bên thi đấu. Tải ảnh đại diện, đặt thứ tự hiển thị và bật những option đang nhận donate.</p>
   <p><a href="overlay.html?preview=1&amp;pk=1&amp;autoplay=1" target="_blank" rel="noopener">Xem thử khung PK lớn và khung PK nhỏ ↗</a></p>
   <h3>Vị trí và kích thước trong OBS</h3>
-  <form method="post"><input type="hidden" name="action" value="save_pk_layout"><?php csrf_field(); ?><div class="speech-grid">
-    <?php foreach (['pk_x'=>['Cách trái X',0,1680],'pk_y'=>['Cách trên Y',0,740],'pk_width'=>['Chiều rộng',320,1400],'pk_height'=>['Chiều cao',180,800]] as $key=>[$label,$min,$max]): ?><label><?=h($label)?> (px)<input type="number" name="<?=h($key)?>" min="<?=$min?>" max="<?=$max?>" required value="<?=h($donate[$key] ?? 0)?>"></label><?php endforeach; ?>
-  </div><button type="submit">Lưu vị trí PK</button></form>
-  <div class="preview-iframe-wrapper"><iframe id="pkPositionPreview" src="pk-preview.html?v=1" title="Kéo và đổi kích thước khung PK OBS"></iframe></div>
+  <p class="muted">Khung ngang 1920 × 1080. Kéo khung PK để đổi vị trí hoặc kéo chấm xanh ở góc dưới phải để đổi kích thước.</p>
+  <form method="post" id="pkPositionForm"><input type="hidden" name="action" value="save_pk_layout"><?php csrf_field(); ?><div class="speech-grid">
+    <?php foreach (['pk_x'=>['Cách trái X',0,1680],'pk_y'=>['Cách trên Y',0,740],'pk_width'=>['Chiều rộng',320,1400],'pk_height'=>['Chiều cao',180,800]] as $key=>[$label,$min,$max]): ?><label><?=h($label)?> (px)<input type="number" name="<?=h($key)?>" min="<?=$min?>" max="<?=$max?>" step="1" required value="<?=h($donate[$key] ?? 0)?>"></label><?php endforeach; ?>
+  </div>
+  <div class="preview-iframe-wrapper" style="touch-action:none"><iframe id="pkPositionPreview" src="pk-preview.html?v=2" title="Kéo và đổi kích thước khung PK OBS"></iframe></div>
+  <p id="pkPositionStatus" class="muted" role="status" aria-live="polite">Preview hiển thị thay đổi ngay; bấm lưu để áp dụng cho OBS.</p>
+  <div class="bar"><button type="submit">Lưu vị trí PK</button><button type="button" id="pkPositionReset">Đặt lại mặc định</button></div>
+  </form>
   <script>
-  (function(){const frame=document.getElementById('pkPositionPreview'),form=frame.previousElementSibling,fields={};['pk_x','pk_y','pk_width','pk_height'].forEach(k=>fields[k]=form.querySelector('[name="'+k+'"]'));const send=()=>frame.contentWindow?.postMessage({type:'pk:layout',layout:Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,Number(f.value)]))},location.origin);window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='pk:changed')return;Object.entries(e.data.layout).forEach(([k,v])=>{if(fields[k])fields[k].value=Math.round(v)})});frame.addEventListener('load',send)})();
+  (function(){
+    const form=document.getElementById('pkPositionForm'),frame=document.getElementById('pkPositionPreview'),status=document.getElementById('pkPositionStatus');
+    if(!form||!frame)return;
+    const keys=['pk_x','pk_y','pk_width','pk_height'],fields=Object.fromEntries(keys.map(k=>[k,form.elements.namedItem(k)]));
+    let dirty=false;
+    const describe=()=>{if(status)status.textContent=dirty?'Thay đổi chưa lưu. Bấm “Lưu vị trí PK” để áp dụng cho OBS.':'Vị trí đã lưu trên khung OBS 1920 × 1080. Kéo khung PK để chỉnh.'};
+    const send=(markDirty=false)=>{
+      if(markDirty)dirty=true;
+      if(!keys.every(k=>fields[k]?.validity.valid))return;
+      frame.contentWindow?.postMessage({type:'pk:layout',layout:Object.fromEntries(keys.map(k=>[k,Number(fields[k].value)]))},location.origin);
+      describe();
+    };
+    keys.forEach(k=>fields[k]?.addEventListener('input',()=>send(true)));
+    frame.addEventListener('load',()=>send(false));
+    window.addEventListener('message',e=>{
+      if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
+      if(e.data?.type==='pk:ready'){send(false);return}
+      if(e.data?.type!=='pk:changed'||!e.data.layout)return;
+      if(keys.some(k=>Number(fields[k].value)!==Math.round(e.data.layout[k])))dirty=true;
+      keys.forEach(k=>{if(fields[k]&&Number.isFinite(Number(e.data.layout[k])))fields[k].value=String(Math.round(e.data.layout[k]))});
+      describe();
+    });
+    document.getElementById('pkPositionReset')?.addEventListener('click',()=>{
+      fields.pk_x.value='510';fields.pk_y.value='70';fields.pk_width.value='900';fields.pk_height.value='340';send(true);
+    });
+  })();
   </script>
   <?php foreach (array_merge($options, [['id'=>0,'name'=>'','image_path'=>'','active'=>1,'sort_order'=>count($options)]]) as $option): ?>
   <form method="post" enctype="multipart/form-data" class="pk-option-editor">
