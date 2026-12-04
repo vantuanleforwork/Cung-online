@@ -20,24 +20,6 @@ function voice_note_detect_ext(string $head): ?string {
     return null;
 }
 
-function voice_note_cleanup_orphans(PDO $db, string $dir): void {
-    $cutoff = time() - 86400;
-    $files = @glob($dir . '/vn-*.*') ?: [];
-    if (!$files) return;
-    $check = $db->prepare('SELECT 1 FROM donations WHERE voice_note_path=? LIMIT 1');
-    $checked = 0;
-    foreach ($files as $fullPath) {
-        if ($checked >= 20) break;
-        if (!is_file($fullPath) || @filemtime($fullPath) > $cutoff) continue;
-        $base = basename($fullPath);
-        if (!preg_match('/^vn-[a-f0-9]{32}\.(?:webm|ogg|m4a|mp3|wav)$/D', $base)) continue;
-        $checked++;
-        $rel = 'uploads/voice-notes/' . $base;
-        $check->execute([$rel]);
-        if (!$check->fetchColumn()) @unlink($fullPath);
-    }
-}
-
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET' || $method === 'HEAD') {
@@ -193,9 +175,7 @@ try {
     $uploads[] = $now;
     $_SESSION['voice_upload_times'] = $uploads;
 
-    if (random_int(1, 20) === 1) {
-        try { voice_note_cleanup_orphans($db, $dir); } catch (Throwable $ignore) {}
-    }
+    cleanup_expired_voice_notes($db);
 
     respond(200, ['voice_token' => $token, 'seconds' => $seconds]);
 } catch (Throwable $e) {

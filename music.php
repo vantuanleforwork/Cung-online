@@ -45,6 +45,43 @@ function donation_tier(int $amount): int {
 }
 function donation_message_limit(int $amount): int { return donation_tier($amount) === 1 ? 100 : 225; }
 
+function cleanup_expired_voice_notes(PDO $db, bool $force = false): void {
+    $dir = __DIR__ . '/uploads/voice-notes';
+    if (!is_dir($dir)) return;
+    $marker = $dir . '/.last-cleanup';
+    $now = time();
+    if (!$force && is_file($marker) && ($now - (int)@filemtime($marker)) < 600) return;
+    @touch($marker, $now);
+    try {
+        $cols = array_column($db->query('SHOW COLUMNS FROM donations')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+        if (in_array('voice_note_path', $cols, true)) {
+            $expired = $db->query("SELECT id, voice_note_path FROM donations
+                WHERE voice_note_path IS NOT NULL AND voice_note_path <> ''
+                  AND created_at < NOW() - INTERVAL 8 HOUR LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
+            if ($expired) {
+                $clear = $db->prepare('UPDATE donations SET voice_note_path=NULL WHERE id=?');
+                foreach ($expired as $row) {
+                    $rel = (string)$row['voice_note_path'];
+                    if (preg_match('~^uploads/voice-notes/vn-[a-f0-9]{32}\.(?:webm|ogg|m4a|mp3|wav)$~D', $rel)) {
+                        @unlink(__DIR__ . '/' . $rel);
+                    }
+                    $clear->execute([(int)$row['id']]);
+                }
+            }
+        }
+        $cutoff = $now - 28800; // 8 hours
+        foreach (@glob($dir . '/vn-*.*') ?: [] as $fullPath) {
+            if (!is_file($fullPath) || @filemtime($fullPath) >= $cutoff) continue;
+            $base = basename($fullPath);
+            if (preg_match('/^vn-[a-f0-9]{32}\.(?:webm|ogg|m4a|mp3|wav)$/D', $base)) {
+                @unlink($fullPath);
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('Voice note 8h cleanup: ' . $e->getMessage());
+    }
+}
+
 function enqueue_paid_music(PDO $db, array $donation, int $paid): void {
     if (($donation['donation_kind'] ?? '') !== 'music' || !empty($donation['is_test']) || !$donation['youtube_id'] || $paid < (int)$donation['music_min_amount']) return;
     $db->prepare('INSERT IGNORE INTO music_requests(donation_id,video_id) VALUES(?,?)')->execute([$donation['id'], $donation['youtube_id']]);

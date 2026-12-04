@@ -297,6 +297,7 @@ if ($loggedIn) {
         } else {
         $params = [];
         if ($view === 'queue') {
+            cleanup_expired_voice_notes($db);
             $table = 'donations';
             $where = 'is_test=0 AND (code LIKE ? OR EXISTS (SELECT 1 FROM payment_transactions p WHERE p.tx_id=donations.tx_id AND UPPER(p.content) LIKE ?))';
             $params = [PREFIX . '%', '%' . PREFIX . '%'];
@@ -412,7 +413,7 @@ foreach ($options as $key=>$label): ?><option value="<?=h($key)?>" <?=$filter===
 <?php foreach ($rows as $row): ?>
 <tr><td>#<?=h($row['id'])?> · <code><?=h($row['code'] ?: 'Giấu tên')?></code><br><span class="muted"><?=h($row['created_at'])?></span></td>
 <td>Đăng ký: <?=number_format((int)$row['expected_amount'])?>đ<br>Nhận: <?=number_format((int)$row['paid_amount'])?>đ<br><code><?=h($row['tx_id'])?></code></td>
-<td class="message"><strong><?=h($row['name'])?></strong><?php if(!empty($row['voice_name'])): ?><span class="muted" style="color:var(--accent);font-weight:600"> · 🎙 <?=h($row['voice_name'])?></span><?php endif ?><?php if(!empty($row['voice_note_path'])): ?><p class="muted" style="color:var(--accent);font-weight:600;margin:6px 0">🎙 Tin nhắn ghi âm (<?=h((int)($row['voice_note_seconds'] ?? 0))?>s)</p><audio controls preload="none" src="voice-note.php?id=<?=h($row['id'])?>" style="max-width:100%;height:36px"></audio><?php else: ?><p><?=nl2br(h($row['message']))?></p><?php endif ?>
+<td class="message"><strong><?=h($row['name'])?></strong><?php if(!empty($row['voice_name'])): ?><span class="muted" style="color:var(--accent);font-weight:600"> · 🎙 <?=h($row['voice_name'])?></span><?php endif ?><?php if(!empty($row['voice_note_path'])): ?><p class="muted" style="color:var(--accent);font-weight:600;margin:6px 0">🎙 Tin nhắn ghi âm (<?=h((int)($row['voice_note_seconds'] ?? 0))?>s)</p><audio controls preload="none" src="voice-note.php?id=<?=h($row['id'])?>" style="max-width:100%;height:36px"></audio><?php elseif((int)($row['voice_note_seconds'] ?? 0) > 0): ?><p class="muted" style="margin:6px 0">🎙 Tin nhắn ghi âm (<?=h((int)$row['voice_note_seconds'])?>s · đã xóa tệp sau 8 giờ)</p><?php else: ?><p><?=nl2br(h($row['message']))?></p><?php endif ?>
 <?php if ($row['status']==='paid' && !$row['shown'] && !$row['playing'] && $row['queue_state']!=='skipped'): ?>
 <details><summary>Sửa tên / lời nhắn</summary><form method="post"><?php csrf_field() ?><input type="hidden" name="action" value="edit"><input type="hidden" name="id" value="<?=h($row['id'])?>">
 <label>Tên <input name="name" value="<?=h($row['name'])?>" maxlength="40"></label>

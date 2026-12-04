@@ -38,7 +38,7 @@
 
 <link rel="stylesheet" href="ui-tokens.css?v=32">
 <link rel="stylesheet" href="leaderboard.css?v=29">
-<link rel="stylesheet" href="site.css?v=49">
+<link rel="stylesheet" href="site.css?v=50">
 <link rel="stylesheet" href="kpi.css?v=2">
 <script src="kpi.js?v=4" defer></script>
 <script>
@@ -63,72 +63,6 @@ if (location.pathname.endsWith('/index.html')) {
 </header>
 
 <div class="site-shell">
-  <aside class="intro">
-    <div class="brand">TIẾP THÊM ĐỘNG LỰC LIVESTREAM</div>
-    <h1>Donate cho<br><em>Van Tuan Le</em></h1>
-    <p class="sub intro-copy">Ủng hộ Van Tuan Le bằng mã QR ngân hàng. Bạn có thể gửi lời nhắn, order nhạc hoặc tham gia vòng quay khi livestream.</p>
-
-    <section class="account" id="account">
-      <div id="signedOut">
-        <strong>Donate nhanh, không cần đăng nhập</strong>
-        <p class="sub">Donate giấu tên ngay bên cạnh. Đăng nhập Google để lưu tên, avatar và tích lũy cấp độ.</p>
-        <a class="account-button" href="google-auth.php?action=login">Tiếp tục với Google</a>
-      </div>
-      <div id="signedIn" hidden>
-        <div class="account-head">
-          <img id="profileAvatar" alt="" referrerpolicy="no-referrer">
-          <div><strong id="profileName"></strong><br><span id="profileEmail" class="sub"></span></div>
-          <span id="profileLevel" class="level">VIP0</span>
-        </div>
-        <div class="level-progress" aria-label="Tiến trình cấp donate">
-          <div class="level-progress-copy"><span id="profileProgressText">Tiến trình lên cấp tiếp theo</span><span id="profileProgressAmount"></span></div>
-          <div id="profileProgressTrack" class="level-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="profileProgressBar" class="level-progress-bar"></span></div>
-          <p id="profileProgressNote" class="level-progress-note"></p>
-        </div>
-        <details class="profile-editor">
-          <summary>Chỉnh sửa hồ sơ <span aria-hidden="true">↗</span></summary>
-          <form id="profileForm" enctype="multipart/form-data">
-            <label>Tên hiển thị <input name="display_name" id="profileNameInput" maxlength="40" required></label>
-            <label>Ảnh đại diện <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG hoặc WebP · tối đa 2 MB. Để trống để giữ ảnh hiện tại.</small></label>
-            <label><input type="checkbox" name="use_google_avatar" value="1" style="width:auto"> Dùng lại ảnh Google</label>
-            <button type="submit">Lưu hồ sơ</button><span id="profileError" role="alert"></span>
-          </form>
-        </details>
-        <section class="profile-skins" aria-labelledby="profileSkinTitle">
-          <h2 id="profileSkinTitle">Skin hiển thị</h2>
-          <div class="profile-skin-grid" id="profileSkinGrid"></div>
-          <div id="profileSkinMoreWrap" hidden><button type="button" class="history-more" id="profileSkinMore" aria-controls="profileSkinGrid" aria-expanded="false">Hiển thị thêm</button></div>
-          <p class="sub" id="profileSkinHint"></p>
-          <span class="profile-skin-status" id="profileSkinStatus" role="status"></span>
-        </section>
-        <form action="google-auth.php?action=logout" method="post"><input type="hidden" name="csrf" id="logoutCsrf"><button class="logout" type="submit">Đăng xuất</button></form>
-      </div>
-    </section>
-
-    <section class="leaderboard" aria-labelledby="leaderboardTitle">
-      <h2 id="leaderboardTitle">Top donate</h2>
-      <div class="leaderboard-tabs" role="tablist" aria-label="Thời gian xếp hạng">
-        <button id="leaderboard-day" class="leaderboard-tab" type="button" role="tab" data-period="day" aria-selected="true" aria-controls="leaderboardPanel">Ngày</button>
-        <button id="leaderboard-month" class="leaderboard-tab" type="button" role="tab" data-period="month" aria-selected="false" aria-controls="leaderboardPanel" tabindex="-1">Tháng</button>
-        <button id="leaderboard-all" class="leaderboard-tab" type="button" role="tab" data-period="all" aria-selected="false" aria-controls="leaderboardPanel" tabindex="-1">Tổng</button>
-      </div>
-      <div id="leaderboardPanel" hidden role="tabpanel" aria-labelledby="leaderboard-day">
-        <ol id="leaderboardList" class="leaderboard-list"></ol>
-        <p id="leaderboardStatus" class="leaderboard-status" role="status"></p>
-      </div>
-      <button id="leaderboardToggle" class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="leaderboardPanel">Hiển thị</button>
-    </section>
-    <section id="musicQueueSection" class="history music-queue" aria-labelledby="musicQueueTitle">
-      <h2 id="musicQueueTitle">Hàng đợi nhạc</h2>
-      <p id="musicQueueStatus" class="sub" role="status">Đang tải hàng đợi…</p>
-      <ol id="musicQueueList" class="music-queue-list"></ol>
-    </section>
-    <section id="pkProgressSection" class="history pk-progress" hidden aria-labelledby="pkProgressTitle">
-      <h2 id="pkProgressTitle">Tiến trình PK</h2><p id="pkProgressStatus" class="sub"></p><div id="pkProgressSides"></div>
-    </section>
-    <section class="daily-kpi" data-daily-kpi hidden></section>
-  </aside>
-
   <div class="donation-column">
   <main class="donation-panel" id="donate" aria-label="Gửi donate">
 
@@ -145,9 +79,6 @@ if (location.pathname.endsWith('/index.html')) {
         <button type="button" role="tab" id="donation-tab-pk" data-donation-kind="pk" aria-controls="donationFields" aria-selected="false" hidden>PK</button>
       </div>
       <div id="donationFields" role="tabpanel" aria-labelledby="donation-tab-message">
-      <div class="card-header">
-        <p class="sub">Nhập số tiền và viết lời nhắn gửi đến buổi livestream.</p>
-      </div>
 
       <label for="amt"><span class="step">01</span><span id="amountLabel">Số tiền ủng hộ (VNĐ)</span></label>
       <div class="amount-field">
@@ -204,7 +135,7 @@ if (location.pathname.endsWith('/index.html')) {
           <button type="button" id="voiceRecordBtn" class="voice-record-btn">🎙 Bắt đầu ghi âm</button>
           <span id="voiceTimer" class="voice-timer">00:00 / 00:15</span>
         </div>
-        <div id="voiceProgressTrack" class="voice-progress-track" aria-hidden="true"><span id="voiceProgressBar" class="voice-progress-bar"></span></div>
+        <canvas id="voiceWaveform" class="voice-waveform" width="520" height="56" aria-hidden="true"></canvas>
         <div id="voicePreviewBox" class="voice-preview-box" hidden>
           <audio id="voicePreviewAudio" controls preload="metadata"></audio>
           <button type="button" id="voiceClearBtn" class="voice-clear-btn">Xóa ghi âm</button>
@@ -286,9 +217,73 @@ if (location.pathname.endsWith('/index.html')) {
       </div>
       <div id="historyList" class="history-list"></div>
       <p id="historyEmpty" class="history-empty" hidden>Chưa có lượt donate thành công nào.</p>
-      <button type="button" id="historyMore" class="history-more" hidden>Xem thêm</button>
+      <button id="historyMore" type="button" class="history-more" hidden>Xem thêm</button>
     </section>
   </div>
+
+  <aside class="intro">
+    <h1>Donate cho<br><em>Van Tuan Le</em></h1>
+
+    <section class="account" id="account">
+      <div id="signedOut">
+        <strong>Donate nhanh, không cần đăng nhập</strong>
+        <p class="sub">Donate giấu tên ngay bên cạnh. Đăng nhập Google để lưu tên, avatar và tích lũy cấp độ.</p>
+        <a class="account-button" href="google-auth.php?action=login">Tiếp tục với Google</a>
+      </div>
+      <div id="signedIn" hidden>
+        <div class="account-head">
+          <img id="profileAvatar" alt="" referrerpolicy="no-referrer">
+          <div><strong id="profileName"></strong><br><span id="profileEmail" class="sub"></span></div>
+          <span id="profileLevel" class="level">VIP0</span>
+        </div>
+        <div class="level-progress" aria-label="Tiến trình cấp donate">
+          <div class="level-progress-copy"><span id="profileProgressText">Tiến trình lên cấp tiếp theo</span><span id="profileProgressAmount"></span></div>
+          <div id="profileProgressTrack" class="level-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="profileProgressBar" class="level-progress-bar"></span></div>
+          <p id="profileProgressNote" class="level-progress-note"></p>
+        </div>
+        <details class="profile-editor">
+          <summary>Chỉnh sửa hồ sơ <span aria-hidden="true">↗</span></summary>
+          <form id="profileForm" enctype="multipart/form-data">
+            <label>Tên hiển thị <input name="display_name" id="profileNameInput" maxlength="40" required></label>
+            <label>Ảnh đại diện <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG hoặc WebP · tối đa 2 MB. Để trống để giữ ảnh hiện tại.</small></label>
+            <label><input type="checkbox" name="use_google_avatar" value="1" style="width:auto"> Dùng lại ảnh Google</label>
+            <button type="submit">Lưu hồ sơ</button><span id="profileError" role="alert"></span>
+          </form>
+        </details>
+        <section class="profile-skins" aria-labelledby="profileSkinTitle">
+          <h2 id="profileSkinTitle">Skin hiển thị</h2>
+          <div class="profile-skin-grid" id="profileSkinGrid"></div>
+          <div id="profileSkinMoreWrap" hidden><button type="button" class="history-more" id="profileSkinMore" aria-controls="profileSkinGrid" aria-expanded="false">Hiển thị thêm</button></div>
+          <p class="sub" id="profileSkinHint"></p>
+          <span class="profile-skin-status" id="profileSkinStatus" role="status"></span>
+        </section>
+        <form action="google-auth.php?action=logout" method="post"><input type="hidden" name="csrf" id="logoutCsrf"><button class="logout" type="submit">Đăng xuất</button></form>
+      </div>
+    </section>
+
+    <section class="leaderboard" aria-labelledby="leaderboardTitle">
+      <h2 id="leaderboardTitle">Top donate</h2>
+      <div class="leaderboard-tabs" role="tablist" aria-label="Thời gian xếp hạng">
+        <button id="leaderboard-day" class="leaderboard-tab" type="button" role="tab" data-period="day" aria-selected="true" aria-controls="leaderboardPanel">Ngày</button>
+        <button id="leaderboard-month" class="leaderboard-tab" type="button" role="tab" data-period="month" aria-selected="false" aria-controls="leaderboardPanel" tabindex="-1">Tháng</button>
+        <button id="leaderboard-all" class="leaderboard-tab" type="button" role="tab" data-period="all" aria-selected="false" aria-controls="leaderboardPanel" tabindex="-1">Tổng</button>
+      </div>
+      <div id="leaderboardPanel" hidden role="tabpanel" aria-labelledby="leaderboard-day">
+        <ol id="leaderboardList" class="leaderboard-list"></ol>
+        <p id="leaderboardStatus" class="leaderboard-status" role="status"></p>
+      </div>
+      <button id="leaderboardToggle" class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="leaderboardPanel">Hiển thị</button>
+    </section>
+    <section id="musicQueueSection" class="history music-queue" aria-labelledby="musicQueueTitle">
+      <h2 id="musicQueueTitle">Hàng đợi nhạc</h2>
+      <p id="musicQueueStatus" class="sub" role="status">Đang tải hàng đợi…</p>
+      <ol id="musicQueueList" class="music-queue-list"></ol>
+    </section>
+    <section id="pkProgressSection" class="history pk-progress" hidden aria-labelledby="pkProgressTitle">
+      <h2 id="pkProgressTitle">Tiến trình PK</h2><p id="pkProgressStatus" class="sub"></p><div id="pkProgressSides"></div>
+    </section>
+    <section class="daily-kpi" data-daily-kpi hidden></section>
+  </aside>
 </div>
 
 <footer class="site-footer" id="site-contact">
@@ -309,8 +304,8 @@ if (location.pathname.endsWith('/index.html')) {
   <div class="site-footer-bottom"><small>© Van Tuan Le</small><a href="#donate">Về phần donate ↑</a></div>
 </footer>
 
-<script src="donation-site.js?v=44"></script>
-<script src="voice-recorder.js?v=1"></script>
+<script src="donation-site.js?v=45"></script>
+<script src="voice-recorder.js?v=2"></script>
 <script>
 const $=i=>document.getElementById(i);
 let order=null,statusTimer=null,statusGeneration=0,csrfToken='',profile=null,loggedIn=false,paymentMethodMessage='';
@@ -785,7 +780,7 @@ $('go').onclick=async()=>{
       const uploaded=await window.CungVoiceRecorder.upload(csrfToken);
       voiceToken=uploaded.voice_token||'';
     }
-    const r=await fetch('create.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify({amount:cryptoMode?rawAmount:amount,message:voiceMode?'':$('msg').value,message_mode:voiceMode?'voice':'text',voice_token:voiceToken,kind:CungDonate.kind,payment_method:paymentMethod,payment_network:paymentNetwork,music_url:$('musicUrl').value,wheel_id:$('rouletteWheel').value,pk_option_id:$('pkOption')?.value||'',voice_id:['message','pk'].includes(CungDonate.kind)?($('voiceSelect')?.value||''):''})});
+    const r=await fetch('create.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify({amount:cryptoMode?rawAmount:amount,message:voiceMode?'':$('msg').value,message_mode:voiceMode?'voice':'text',voice_token:voiceToken,kind:CungDonate.kind,payment_method:paymentMethod,payment_network:paymentNetwork,music_url:$('musicUrl').value,wheel_id:$('rouletteWheel').value,pk_option_id:$('pkOption')?.value||'',voice_id:(CungDonate.kind==='message'&&!voiceMode)?($('voiceSelect')?.value||''):''})});
     const text=await r.text();
     let d;
     try{

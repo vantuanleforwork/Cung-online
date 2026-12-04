@@ -16,6 +16,7 @@ try {
     $offset = max(0, min(10000, (int)$offset));
 
     $db = db();
+    cleanup_expired_voice_notes($db);
 
     $personal = $scope === 'me' && $donorId > 0;
     $donorFilter = $personal ? 'AND d.user_id = :uid' : '';
@@ -88,7 +89,7 @@ try {
             'roulette_result' => $winner,
             'avatar' => (string)($row['donor_avatar'] ?? ''),
             'status' => $state,
-            'has_voice_note' => !empty($row['voice_note_path']),
+            'has_voice_note' => !empty($row['voice_note_path']) || (int)($row['voice_note_seconds'] ?? 0) > 0,
             'voice_note_seconds' => (int)($row['voice_note_seconds'] ?? 0),
             'is_me' => $isMe
         ];

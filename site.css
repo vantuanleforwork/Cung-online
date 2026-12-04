@@ -17,9 +17,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .header-avatar { display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border: 1px solid var(--border); border-radius: 50%; background: var(--surface-raised); color: var(--accent); font-size: var(--text-sm); }
 .header-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .header-account:hover .header-avatar { border-color: var(--accent); }
-.site-shell { max-width: 1240px; margin: 56px auto 80px; padding: 0 32px; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: 36px; }
+.site-shell { max-width: 1240px; margin: 56px auto 80px; padding: 0 32px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; gap: 36px; }
 .intro { min-width: 0; }
-.intro h1 { font-size: clamp(38px, 4.3vw, 60px); line-height: 1.12; letter-spacing: -2.8px; margin: 22px 0; font-weight: 750; }
+.intro h1 { font-size: clamp(38px, 4.3vw, 60px); line-height: 1.12; letter-spacing: -2.8px; margin: 0 0 22px; font-weight: 750; }
 .intro h1 em { font-style: normal; color: var(--accent); }
 .intro-copy { max-width: 40ch; }
 .site-footer { max-width: 1240px; margin: auto; padding: 0 var(--space-8); color: var(--muted); }
@@ -161,17 +161,14 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
   .site-shell { display: flex; flex-direction: column; margin-top: 32px; padding: 0 16px; gap: 0; }
   .intro, .donation-column { display: contents; }
   .site-shell > * { min-width: 0; max-width: 100%; }
-  .site-shell > .intro > :is(.brand,h1,.intro-copy,.account,.leaderboard,.music-queue,.daily-kpi), .donation-column, main { width: 100%; }
-  .intro .brand { order: 0; }
-  .intro h1 { order: 1; }
-  .intro-copy { order: 2; margin-bottom: var(--space-6); }
-  .donation-panel { order: 3; margin-bottom: var(--space-6); }
-  .intro .account { order: 4; margin: 0 0 var(--space-6); }
-  #history { order: 5; width: 100%; margin: 0 0 var(--space-6); }
-  .intro .music-queue { order: 6; margin: 0 0 var(--space-6); }
-  .donate-site .leaderboard { order: 7; margin: 0 0 var(--space-6); }
-  .intro .daily-kpi { order: 8; }
-  .intro h1 { font-size: 42px; letter-spacing: -2px; }
+  .site-shell > .intro > :is(.brand,h1,.intro-copy,.account,.leaderboard,.music-queue,.pk-progress,.daily-kpi), .donation-column, main { width: 100%; }
+  .intro h1 { order: 1; margin: 0 0 var(--space-6); font-size: 42px; letter-spacing: -2px; }
+  .donation-panel { order: 2; margin-bottom: var(--space-6); }
+  .intro .account { order: 3; margin: 0 0 var(--space-6); }
+  #history { order: 4; width: 100%; margin: 0 0 var(--space-6); }
+  .intro .music-queue, .intro .pk-progress { order: 5; margin: 0 0 var(--space-6); }
+  .donate-site .leaderboard { order: 6; margin: 0 0 var(--space-6); }
+  .intro .daily-kpi { order: 7; }
   main, .history { padding: 22px 18px; }
   .intro .account, .donate-site .leaderboard { padding: 20px; }
   .amount-field input { font-size: 34px; }
@@ -188,6 +185,7 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 .donate-site .leaderboard-status { font-size: 14px; }
 
 .workspace-tabs { display: flex; gap: 8px; overflow-x: auto; margin: 20px 0 28px; padding-bottom: 6px; }
+.donation-kind-tabs { margin-top: 0; margin-bottom: 18px; }
 .workspace-tabs button { flex: 0 0 auto; background: var(--field); color: var(--muted); }
 .workspace-tabs button[aria-selected=true] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .settings-workspace { margin-top: 36px; max-width: 1100px; }
@@ -248,8 +246,7 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 .voice-record-btn:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);color:var(--bg)}
 .voice-record-btn.is-recording{border-color:var(--danger);background:#4b1b1d;color:#ffd6d4;box-shadow:0 0 0 2px #ff938d44}
 .voice-timer{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;color:var(--ink)}
-.voice-progress-track{height:6px;border-radius:999px;background:var(--surface-raised);overflow:hidden;margin-bottom:12px}
-.voice-progress-bar{display:block;width:0;height:100%;background:var(--accent);transition:width .1s linear}
+.voice-waveform{display:block;width:100%;height:56px;margin:8px 0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
 .voice-preview-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
 .voice-preview-box audio{flex:1 1 200px;max-width:100%;height:38px}
 .voice-clear-btn{padding:8px 12px;font-size:13px;color:var(--muted)}

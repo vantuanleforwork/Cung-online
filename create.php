@@ -162,7 +162,7 @@ try {
     $selectedVoiceId = null;
     $voiceName = null;
     $requestedVoice = trim((string)($in['voice_id'] ?? ''));
-    if ($requestedVoice !== '' && donation_tier($amount) >= 2) {
+    if ($kind === 'message' && $voiceNotePath === null && $requestedVoice !== '' && donation_tier($amount) >= 2) {
         try {
             $currentTier = donation_tier($amount);
             $s = $db->prepare('SELECT name, voice_id FROM custom_voice_options WHERE voice_id=? AND tier_min <= ? LIMIT 1');
