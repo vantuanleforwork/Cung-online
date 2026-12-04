@@ -70,7 +70,7 @@
     ctx.fillRect(padX, cy - 0.5 * dpr, usableW, 1 * dpr);
 
     for (let i = 0; i < BAR_COUNT; i++) {
-      const value = (recording && i === BAR_COUNT - 1) ? Math.max(waveHistory[i], liveLevel) : waveHistory[i];
+      const value = waveHistory[i];
       const h = Math.max(minBarH, Math.min(maxBarH, minBarH + value * (maxBarH - minBarH)));
       const x = padX + i * step + (step - barW) / 2;
       const y = cy - h / 2;
@@ -135,19 +135,16 @@
       return;
     }
 
-    const reducedMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const sampleIntervalMs = reducedMotion ? 120 : 55;
+    const reducedMotion = false;
+    const sampleIntervalMs = 0;
 
     const frame = now => {
       if (!recording) return;
       const level = readMicLevel();
-      if (level > rollingPeak) rollingPeak = level;
-      if (now - lastSampleAt >= sampleIntervalMs) {
-        waveHistory.shift();
-        waveHistory.push(rollingPeak);
-        rollingPeak = 0;
-        lastSampleAt = now;
-      }
+      // Fill bars left -> right in proportion to elapsed time.
+      const elapsed = (Date.now() - startedAt) / 1000;
+      const idx = Math.max(0, Math.min(BAR_COUNT - 1, Math.floor(elapsed / maxSeconds() * BAR_COUNT)));
+      if (level > waveHistory[idx]) waveHistory[idx] = level;
       drawWaveform(level);
       rafId = requestAnimationFrame(frame);
     };
