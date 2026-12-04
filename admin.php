@@ -446,7 +446,7 @@ action_form('skip',['id'=>$row['id']],'Bỏ qua'); endif ?>
 <?php elseif ($view === 'users'): ?>
 <tr><th>Hồ sơ Google</th><th>Tổng đã nhận</th><th>Các lượt gần đây / chặn</th></tr>
 <?php foreach ($rows as $row): $level=donor_level_progress((int)$row['total_paid'])['level']; ?>
-<tr><td><strong><?=h($row['display_name'])?></strong> · Lv<?=$level?><br><?=h($row['email'])?><br><span class="muted">Tạo tài khoản <?=h($row['created_at'])?> · <?=h($row['donation_count'])?> lượt</span>
+<tr><td><strong><?=h($row['display_name'])?></strong> · VIP<?=$level?><br><?=h($row['email'])?><br><span class="muted">Tạo tài khoản <?=h($row['created_at'])?> · <?=h($row['donation_count'])?> lượt</span>
 <form method="post" class="inline"><?php csrf_field() ?><input type="hidden" name="action" value="block_user"><input type="hidden" name="user_id" value="<?=h($row['id'])?>"><input type="hidden" name="block_type" value="email"><button>Chặn Gmail</button></form></td>
 <td><?=number_format((int)$row['total_paid'])?>đ</td><td>
 <details><summary>Xem IP và trình duyệt ghi nhận</summary>

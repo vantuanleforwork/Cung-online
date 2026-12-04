@@ -128,7 +128,7 @@ function select_donor_skin(PDO $db, int $userId, string $skin): array {
         $user->execute([$userId]);
         if (!$user->fetchColumn()) throw new InvalidArgumentException('Phiên đăng nhập đã hết hạn.');
         $level = donor_level($db, $userId);
-        if ($level < 1) throw new InvalidArgumentException('Đạt Lv1 trở lên để mở khóa 1 skin bạn muốn.');
+        if ($level < 1) throw new InvalidArgumentException('Đạt VIP1 trở lên để mở khóa 1 skin bạn muốn.');
         $record = donor_skin_record($db, $userId);
         $available = donor_skin_options($record, $level, $catalog);
         if (!in_array($skin, $available['unlocked'], true)) {

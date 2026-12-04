@@ -78,7 +78,7 @@ if (location.pathname.endsWith('/index.html')) {
         <div class="account-head">
           <img id="profileAvatar" alt="" referrerpolicy="no-referrer">
           <div><strong id="profileName"></strong><br><span id="profileEmail" class="sub"></span></div>
-          <span id="profileLevel" class="level">Lv0</span>
+          <span id="profileLevel" class="level">VIP0</span>
         </div>
         <div class="level-progress" aria-label="Tiến trình cấp donate">
           <div class="level-progress-copy"><span id="profileProgressText">Tiến trình lên cấp tiếp theo</span><span id="profileProgressAmount"></span></div>
@@ -512,7 +512,7 @@ function renderSkins(skins,level){
   more.textContent=skinsExpanded?'Thu gọn':'Hiển thị thêm';
   more.setAttribute('aria-expanded',String(skinsExpanded));
   if(!skins)return;
-  $('profileSkinHint').textContent=level<1?'Đạt Lv1 trở lên để mở khóa 1 skin bạn muốn.':
+  $('profileSkinHint').textContent=level<1?'Đạt VIP1 trở lên để mở khóa 1 skin bạn muốn.':
     skins.remaining?'Bạn có thể mở khóa thêm '+skins.remaining+' skin. Chọn một skin để dùng trên OBS.':
     skins.unlocked.length>1?'Bạn có thể đổi giữa các skin đã mở khóa.':
     skins.unlocked.length===1?'Bạn đã mở khóa 1 skin. Lên cấp để có thêm lượt mở khóa.':'Chưa có skin để mở khóa.';
@@ -574,15 +574,15 @@ function renderProfile(user){
   profile=user;$('profileName').textContent=user.name;$('profileNameInput').value=user.name;
   CungDonate.testAccount=!!user.is_test_account;
   if(CungDonate.testAccount)$('go').textContent='Gửi donate test ↗';
-  $('profileEmail').textContent=user.email;$('profileLevel').textContent='Lv'+user.level;
+  $('profileEmail').textContent=user.email;$('profileLevel').textContent='VIP'+user.level;
   if(user.avatar){$('profileAvatar').src=user.avatar;$('profileAvatar').hidden=false}else $('profileAvatar').hidden=true;
   const progress=user.level_progress||{},level=Math.max(0,Number(progress.level??user.level)||0);
   const remaining=Math.max(0,Number(progress.remaining)||0);
   const percent=Math.max(0,Math.min(100,Number(progress.percent)||0));
-  $('profileProgressText').textContent='Tiến trình lên Lv'+(level+1);
+  $('profileProgressText').textContent='Tiến trình lên VIP'+(level+1);
   $('profileProgressAmount').textContent=percent+'%';
   $('profileProgressBar').style.width=percent+'%';$('profileProgressTrack').setAttribute('aria-valuenow',String(percent));
-  $('profileProgressNote').textContent='Còn '+money(remaining)+' để lên Lv'+(level+1);
+  $('profileProgressNote').textContent='Còn '+money(remaining)+' để lên VIP'+(level+1);
   renderSkins(user.skins,level);
 }
 

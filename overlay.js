@@ -95,7 +95,7 @@ function render(d){
     const img=document.createElement('img');img.src=avatarUrl;img.alt='';img.referrerPolicy='no-referrer';img.decoding='async';
     img.addEventListener('error',()=>{avatar.replaceChildren();avatar.textContent=initial},{once:true});avatar.append(img);
   }else avatar.textContent=initial;
-  $('donorLevel').textContent='Lv'+Math.max(0,Number(d.donor_level)||0);
+  $('donorLevel').textContent='VIP'+Math.max(0,Number(d.donor_level)||0);
   $('donationAmount').textContent=Number(d.paid_amount).toLocaleString('vi-VN');
   $('donationAmount').style.fontSize=String(d.paid_amount).length>10?'32px':'';
   if(d.roulette){
