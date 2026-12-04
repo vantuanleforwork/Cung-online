@@ -2,7 +2,7 @@
 require 'config.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
-if (!hash_equals(OVERLAY_KEY, $_GET['k'] ?? '')) { http_response_code(403); exit; }
+if (!defined('OVERLAY_KEY') || !is_string(OVERLAY_KEY) || trim(OVERLAY_KEY) === '' || !is_string($_GET['k'] ?? null) || !hash_equals(OVERLAY_KEY, $_GET['k'])) { http_response_code(403); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 $in = json_decode(file_get_contents('php://input'), true);
 $id = filter_var($in['id'] ?? null, FILTER_VALIDATE_INT);

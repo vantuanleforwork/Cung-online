@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/speech.php';
-if (!hash_equals(OVERLAY_KEY, $_GET['k'] ?? '')) respond(403, ['error' => 'Sai khóa overlay.']);
+if (!has_valid_overlay_key($_GET['k'] ?? null)) respond(403, ['error' => 'Sai khóa overlay.']);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(405, ['error' => 'Chỉ hỗ trợ POST.']);
 $in = input_json(2048);
 try {

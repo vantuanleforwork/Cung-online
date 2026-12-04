@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/common.php';
-if (!hash_equals(OVERLAY_KEY, $_GET['k'] ?? '')) { http_response_code(403); exit('[]'); }
+if (!has_valid_overlay_key($_GET['k'] ?? null)) { http_response_code(403); exit('[]'); }
 try {
     $db = db();
     respond(200, ['battle'=>pk_current($db), 'layout'=>pk_layout($db)]);

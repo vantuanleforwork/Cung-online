@@ -26,7 +26,7 @@ try {
     $incomingCurrency = strtolower((string)($data['pay_currency'] ?? ''));
     if (strtolower((string)($data['price_currency'] ?? '')) !== 'usd'
         || !in_array($incomingCurrency, ['usdtsol','usdtbsc'], true)) respond(400, ['success'=>false]);
-    $cryptoPaid = $data['actually_paid'] ?? $data['pay_amount'] ?? $data['price_amount'] ?? null;
+    $cryptoPaid = $data['actually_paid'] ?? null;
     if (!is_numeric($cryptoPaid) || (float)$cryptoPaid <= 0) respond(400, ['success'=>false]);
     $rate = (float)(defined('NOWPAYMENTS_USDT_VND_RATE') ? NOWPAYMENTS_USDT_VND_RATE : 26000);
     if ($rate <= 0) respond(500, ['success'=>false]);

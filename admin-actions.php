@@ -121,20 +121,43 @@ function admin_action(PDO $db, array $in, string $ip) {
             $db->exec('DELETE FROM tts_audio_cache');
         } elseif ($action === 'pause' || $action === 'resume') {
             $db->prepare('UPDATE app_settings SET paused=? WHERE id=1')->execute([$action === 'pause' ? 1 : 0]);
-        } elseif (in_array($action, ['match', 'anonymous', 'ignore'], true)) {
+        } elseif (in_array($action, ['match', 'anonymous', 'ignore', 'approve_underpaid'], true)) {
             $tx = $in['tx_id'] ?? '';
             if (!is_string($tx) || $tx === '') throw new InvalidArgumentException('Thiếu mã giao dịch.');
             $s = $db->prepare('SELECT * FROM payment_transactions WHERE tx_id=? FOR UPDATE');
             $s->execute([$tx]);
             $payment = $s->fetch(PDO::FETCH_ASSOC);
-            if (!$payment || !is_site_transfer($payment['content']) || $payment['donation_id'] !== null || $payment['decision'] !== 'unmatched') {
-                throw new InvalidArgumentException('Giao dịch không còn ở trạng thái chờ đối soát.');
+            if (!$payment || !is_site_transfer($payment['content'])) {
+                throw new InvalidArgumentException('Giao dịch không hợp lệ.');
             }
             $audit['tx_id'] = $tx;
-            if ($action === 'ignore') {
+            if ($action === 'approve_underpaid') {
+                if ($payment['decision'] !== 'underpaid' || $payment['donation_id'] === null || (int)$payment['paid_amount'] < 1000) {
+                    throw new InvalidArgumentException('Giao dịch không ở trạng thái USDT thanh toán thiếu chờ đối soát.');
+                }
+                $s = $db->prepare('SELECT * FROM donations WHERE id=? FOR UPDATE');
+                $s->execute([(int)$payment['donation_id']]);
+                $donation = $s->fetch(PDO::FETCH_ASSOC);
+                if (!$donation || $donation['status'] !== 'pending') {
+                    throw new InvalidArgumentException('Đơn liên kết đã được xử lý trước đó.');
+                }
+                attach_payment($db, $payment, $donation);
+                if (empty($donation['is_test'])) record_kpi_payment($db, (int)$payment['paid_amount']);
+                $audit['donation_id'] = (int)$donation['id'];
+                $audit['paid_amount'] = (int)$payment['paid_amount'];
+            } elseif ($action === 'ignore') {
+                if (!(($payment['decision'] === 'unmatched' && $payment['donation_id'] === null) || $payment['decision'] === 'underpaid')) {
+                    throw new InvalidArgumentException('Giao dịch không còn ở trạng thái chờ đối soát.');
+                }
                 $db->prepare("UPDATE payment_transactions SET decision='ignored_manual' WHERE tx_id=?")->execute([$tx]);
             } else {
-                if ($payment['direction'] !== 'IN' || $payment['account_number'] !== trim(ACCOUNT_NO) ||
+                if ($payment['donation_id'] !== null || $payment['decision'] !== 'unmatched') {
+                    throw new InvalidArgumentException('Giao dịch không còn ở trạng thái chờ đối soát.');
+                }
+                $accIncoming = ltrim((string)$payment['account_number'], '0');
+                $accConfig = ltrim(trim(ACCOUNT_NO), '0');
+                $isCorrectAccount = ((string)$payment['account_number'] === trim(ACCOUNT_NO)) || ($accIncoming !== '' && $accIncoming === $accConfig);
+                if ($payment['direction'] !== 'IN' || !$isCorrectAccount ||
                     (int)$payment['paid_amount'] < min((int)donation_settings($db)['message_min'],(int)donation_settings($db)['music_min'])) {
                     throw new InvalidArgumentException('Giao dịch không đáp ứng tài khoản nhận hoặc số tiền tối thiểu.');
                 }
@@ -193,7 +216,8 @@ function admin_action(PDO $db, array $in, string $ip) {
             $row = $s->fetch(PDO::FETCH_ASSOC);
             if (!$row || $row['status'] !== 'paid') throw new InvalidArgumentException('Chỉ thao tác với lượt đã nhận tiền.');
             if ($row['playing']) throw new InvalidArgumentException('Lượt đang phát. Hãy chờ phát xong hoặc hết thời hạn giữ lượt.');
-            if (in_array($action, ['approve', 'replay'], true) && (int)$row['paid_amount'] < MIN_AMOUNT) {
+            $minPlayable = min((int)donation_settings($db)['message_min'], (int)($row['required_amount'] ?? 0) ?: MIN_AMOUNT, MIN_AMOUNT);
+            if (in_array($action, ['approve', 'replay'], true) && (int)$row['paid_amount'] < max(1000, $minPlayable)) {
                 throw new InvalidArgumentException('Lượt dưới số tiền tối thiểu không thể phát.');
             }
             $audit['donation_id'] = $id;

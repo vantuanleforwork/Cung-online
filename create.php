@@ -162,6 +162,8 @@ try {
         $donationCols = array_column($db->query('SHOW COLUMNS FROM donations')->fetchAll(PDO::FETCH_ASSOC), 'Field');
     } catch (Throwable $e) {}
     $hasVoiceCols = in_array('selected_voice_id', $donationCols, true) && in_array('voice_name', $donationCols, true);
+    $hasPaymentCol = in_array('payment_method', $donationCols, true);
+    $hasPkCol = in_array('pk_option_id', $donationCols, true);
 
     $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     $statusToken = $isTestAccount ? null : bin2hex(random_bytes(32));
@@ -217,19 +219,25 @@ try {
                 $lock->execute([$user['id']]);
                 $lock->fetchColumn();
                 $voiceColumn = $hasVoiceCols ? 'selected_voice_id' : 'NULL AS selected_voice_id';
-                $pending = $db->prepare("SELECT id,code,status_token,expected_amount,required_amount,message,donation_kind,youtube_id,$voiceColumn
+                $paymentColumn = $hasPaymentCol ? 'payment_method' : "'bank' AS payment_method";
+                $pkColumn = $hasPkCol ? 'pk_option_id' : 'NULL AS pk_option_id';
+                $pending = $db->prepare("SELECT id,code,status_token,expected_amount,required_amount,message,donation_kind,youtube_id,$voiceColumn,$paymentColumn,$pkColumn
                     FROM donations WHERE user_id=? AND status='pending' AND created_at > NOW() - INTERVAL 10 MINUTE
                     ORDER BY id DESC FOR UPDATE");
                 $pending->execute([$user['id']]);
                 $orders = $pending->fetchAll(PDO::FETCH_ASSOC);
-                foreach ($orders as $order) {
-                    if (!$order['code'] || !$order['status_token'] || (int)$order['expected_amount'] !== $amount
-                        || (int)$order['required_amount'] !== $minimum || $order['message'] !== $msg
-                        || $order['donation_kind'] !== $kind || $order['youtube_id'] !== $youtubeId
-                        || $order['selected_voice_id'] !== $selectedVoiceId) continue;
-                    if ($spin !== null && (roulette_spin($db, (int)$order['id'])['wheel_id'] ?? null) !== $spin['wheel_id']) continue;
-                    $db->commit();
-                    send_payment_code($order['code'], $order['status_token'], $amount);
+                if ($paymentMethod === 'bank') {
+                    foreach ($orders as $order) {
+                        if (!$order['code'] || !$order['status_token'] || ($order['payment_method'] ?? 'bank') !== 'bank'
+                            || (int)$order['expected_amount'] !== $amount
+                            || (int)$order['required_amount'] !== $minimum || $order['message'] !== $msg
+                            || $order['donation_kind'] !== $kind || $order['youtube_id'] !== $youtubeId
+                            || (int)($order['pk_option_id'] ?? 0) !== (int)($pkOptionId ?? 0)
+                            || $order['selected_voice_id'] !== $selectedVoiceId) continue;
+                        if ($spin !== null && (roulette_spin($db, (int)$order['id'])['wheel_id'] ?? null) !== $spin['wheel_id']) continue;
+                        $db->commit();
+                        send_payment_code($order['code'], $order['status_token'], $amount);
+                    }
                 }
                 $lastPaidStmt = $db->prepare("SELECT COALESCE(MAX(id), 0) AS last_paid_id,
                     SUM(CASE WHEN created_at > NOW() - INTERVAL 15 MINUTE THEN 1 ELSE 0 END) AS recent_paid
@@ -293,7 +301,14 @@ try {
 
     if ($isTestAccount) respond(200, ['test_paid' => true]);
 
-    if ($paymentMethod === 'nowpayments') send_nowpayments_invoice($db, $donationId, $code, $statusToken, $amount, (float)$cryptoAmount, $payCurrency);
+    if ($paymentMethod === 'nowpayments') {
+        try {
+            send_nowpayments_invoice($db, $donationId, $code, $statusToken, $amount, (float)$cryptoAmount, $payCurrency);
+        } catch (Throwable $invoiceError) {
+            try { $db->prepare("DELETE FROM donations WHERE id=? AND status='pending'")->execute([$donationId]); } catch (Throwable $ignore) {}
+            throw $invoiceError;
+        }
+    }
     send_payment_code($code, $statusToken, $amount);
 } catch (Throwable $e) {
     if (isset($db) && $db->inTransaction()) $db->rollBack();

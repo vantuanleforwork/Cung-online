@@ -21,6 +21,12 @@ CREATE TABLE IF NOT EXISTS donor_remember_tokens (
   FOREIGN KEY (user_id) REFERENCES donor_users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS admin_remember_tokens (
+  token_hash CHAR(64) PRIMARY KEY,
+  expires_at DATETIME NOT NULL,
+  INDEX (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS anonymous_qr_limits (
   ip_hash CHAR(64) PRIMARY KEY,
   first_id INT NULL,
@@ -78,9 +84,11 @@ CREATE TABLE donations (
   name VARCHAR(40) NOT NULL DEFAULT '',
   message VARCHAR(255) NOT NULL DEFAULT '',
   expected_amount INT NOT NULL DEFAULT 0,
+  payment_method VARCHAR(16) NOT NULL DEFAULT 'bank',
   paid_amount BIGINT NULL,
   status ENUM('pending','paid') NOT NULL DEFAULT 'pending',
   tx_id VARCHAR(64) NULL UNIQUE,           -- id giao dịch Pay2S, chống xử lý trùng
+  provider_payment_id VARCHAR(64) NULL,
   is_test TINYINT NOT NULL DEFAULT 0,
   donation_kind VARCHAR(16) NOT NULL DEFAULT 'message',
   youtube_id VARCHAR(11) NULL,
@@ -95,12 +103,15 @@ CREATE TABLE donations (
   user_id BIGINT UNSIGNED NULL,
   device_hash CHAR(64) NULL,
   donor_avatar VARCHAR(2048) NULL,
+  selected_voice_id VARCHAR(160) NULL DEFAULT NULL,
+  voice_name VARCHAR(80) NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (status, shown),
   INDEX queue_lookup (status, queue_state, shown, id),
   INDEX create_rate (ip, created_at),
   INDEX donor_pending_rate (user_id,status,created_at),
   INDEX device_pending_rate (device_hash,status,created_at),
+  INDEX donations_provider_payment (provider_payment_id),
   CONSTRAINT donations_donor_user FOREIGN KEY (user_id) REFERENCES donor_users(id)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4;
 
@@ -148,9 +159,20 @@ CREATE TABLE app_settings (
   custom_api_engine VARCHAR(16) NOT NULL DEFAULT 'elevenlabs',
   custom_api_model VARCHAR(100) NOT NULL DEFAULT 'eleven_flash_v2_5',
   custom_voice_id VARCHAR(160) NOT NULL DEFAULT '',
-  speech_schema_version SMALLINT NOT NULL DEFAULT 5
+  tier1_voice_id VARCHAR(160) NOT NULL DEFAULT '',
+  tier2_voice_id VARCHAR(160) NOT NULL DEFAULT '',
+  tier3_voice_id VARCHAR(160) NOT NULL DEFAULT '',
+  speech_schema_version SMALLINT NOT NULL DEFAULT 15
 ) ENGINE=InnoDB CHARACTER SET utf8mb4;
-INSERT INTO app_settings(id,paused) VALUES(1,0);
+INSERT IGNORE INTO app_settings(id,paused) VALUES(1,0);
+
+CREATE TABLE IF NOT EXISTS custom_voice_options (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  voice_id VARCHAR(160) NOT NULL,
+  tier_min TINYINT NOT NULL DEFAULT 2,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB CHARACTER SET utf8mb4;
 
 CREATE TABLE tts_audio_cache (
   cache_key CHAR(64) PRIMARY KEY,
@@ -217,6 +239,21 @@ CREATE TABLE IF NOT EXISTS music_state (
 
 INSERT IGNORE INTO donation_settings(id) VALUES(1);
 INSERT IGNORE INTO music_state(id) VALUES(1);
+INSERT IGNORE INTO donation_kpi_state(id) VALUES(1);
+
+CREATE TABLE IF NOT EXISTS roulette_wheels (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  minimum INT NOT NULL,
+  options_json TEXT NOT NULL,
+  active TINYINT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS roulette_spins (
+  donation_id INT PRIMARY KEY,
+  snapshot TEXT NOT NULL,
+  FOREIGN KEY (donation_id) REFERENCES donations(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS pk_options (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

@@ -3,7 +3,7 @@ require __DIR__ . '/speech.php';
 require_once __DIR__ . '/speech-schema.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
-if (!hash_equals(OVERLAY_KEY, $_GET['k'] ?? '')) { http_response_code(403); exit('[]'); }
+if (!has_valid_overlay_key($_GET['k'] ?? null)) { http_response_code(403); exit('[]'); }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('[]'); }
 $db = db();
 try {

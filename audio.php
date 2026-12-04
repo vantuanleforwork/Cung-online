@@ -4,7 +4,8 @@ header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
 if (!in_array($_SERVER['REQUEST_METHOD'], ['GET','HEAD'], true)) { http_response_code(405); exit; }
 $file = $_GET['file'] ?? ''; $expires = $_GET['expires'] ?? ''; $sig = $_GET['sig'] ?? '';
-if (!is_string($file) || !preg_match('/^[a-f0-9]{64}$/D', $file) || !is_string($expires) || !ctype_digit($expires) ||
+if (!defined('OVERLAY_KEY') || !is_string(OVERLAY_KEY) || trim(OVERLAY_KEY) === '' ||
+    !is_string($file) || !preg_match('/^[a-f0-9]{64}$/D', $file) || !is_string($expires) || !ctype_digit($expires) ||
     (int)$expires < time() || (int)$expires > time() + 3700 || !is_string($sig) ||
     !hash_equals(hash_hmac('sha256', 'tts-audio|' . $file . '|' . $expires, OVERLAY_KEY), $sig)) {
     http_response_code(403); exit;

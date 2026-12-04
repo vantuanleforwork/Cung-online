@@ -1,4 +1,5 @@
 <?php
+if (empty($loggedIn)) { http_response_code(403); exit; }
 $savedWheels = $wheels ?? [];
 $newWheel = ['id'=>0, 'name'=>'', 'minimum'=>10000, 'active'=>1, 'options_json'=>'[{"label":"","frequency":1}]'];
 $renderOption = static function (array $option, int $total): void {

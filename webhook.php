@@ -6,8 +6,15 @@ function webhook_result(int $status, string $outcome, string $detail = '', ?stri
     global $db, $logId;
     try {
         if ($logId === null) {
-            $db->prepare('INSERT INTO webhook_logs(response_code,outcome,detail,payload) VALUES(?,?,?,?)')
-               ->execute([$status, $outcome, $detail, $payload]);
+            $recentFailures = 0;
+            if ($status !== 200) {
+                $check = $db->query('SELECT COUNT(*) FROM webhook_logs WHERE response_code<>200 AND created_at > NOW() - INTERVAL 1 MINUTE');
+                $recentFailures = (int)$check->fetchColumn();
+            }
+            if ($recentFailures < 10) {
+                $db->prepare('INSERT INTO webhook_logs(response_code,outcome,detail,payload) VALUES(?,?,?,?)')
+                   ->execute([$status, $outcome, $detail, $payload]);
+            }
         } else {
             $db->prepare('UPDATE webhook_logs SET response_code=?,outcome=?,detail=? WHERE id=?')
                ->execute([$status, $outcome, $detail, $logId]);
@@ -31,7 +38,9 @@ try {
             }
         }
     }
-    if (!hash_equals('Bearer ' . PAY2S_SECRET, $h)) webhook_result(401, 'unauthorized');
+    if (!defined('PAY2S_SECRET') || trim((string)PAY2S_SECRET) === '' || !hash_equals('Bearer ' . PAY2S_SECRET, $h)) {
+        webhook_result(401, 'unauthorized');
+    }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') webhook_result(405, 'wrong_method');
     $raw = file_get_contents('php://input', false, null, 0, 131073);
     if (strlen($raw) > 131072) webhook_result(413, 'invalid', 'Payload exceeds 128 KiB');

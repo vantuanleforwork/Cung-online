@@ -1,15 +1,18 @@
 DirectoryIndex index.html
-<FilesMatch "\.(?:sql|md)$">
+<FilesMatch "(?:\.(?:sql|md)|^config\.example\.php|^HUONG-DAN-.*\.txt)$">
 Require all denied
 </FilesMatch>
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteRule ^(?:tests|tools|artifacts)/ - [F,L,NC]
+RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
 RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s] [NC]
 RewriteRule ^index\.html$ ./ [R=301,L]
 </IfModule>
 <IfModule mod_headers.c>
-<FilesMatch "^(admin\.php|overlay\.html|music-preview\.html)$">
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+<FilesMatch "^(admin\.php|overlay\.html|music-preview\.html|kpi-overlay\.html|pk-preview\.html)$">
 Header always set X-Robots-Tag "noindex"
 </FilesMatch>
 </IfModule>

@@ -61,13 +61,14 @@
     if (rouletteField) rouletteField.hidden = !roulette;
     const pkField = document.getElementById('pkField');
     if (pkField) pkField.hidden = !pk;
+    const cryptoMode = document.querySelector('input[name="payment_method"]:checked')?.value === 'nowpayments';
     if (roulette) {
       document.getElementById('rouletteRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ mỗi lượt';
       const amount = document.getElementById('amt');
-      if (Number(amount.value) < state.minimum()) amount.value = state.minimum();
+      if (!cryptoMode && Number(amount.value) < state.minimum()) amount.value = state.minimum();
     }
     if (pk) document.getElementById('pkRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ · PK diễn ra '+Math.round(Number(state.settings.pk_duration)/60)+' phút';
-    document.getElementById('amt').min = state.minimum();
+    if (!cryptoMode) document.getElementById('amt').min = state.minimum();
     document.getElementById('musicRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ · Tối đa '+state.settings.music_seconds+' giây/bài · Chỉ phát sau khi quản trị viên kiểm tra quyền sử dụng.'+(!state.settings.music_enabled&&!state.testAccount?' · Hiện tạm dừng nhận nhạc.':'');
     if (window.upd) window.upd();
   }
@@ -130,11 +131,14 @@
     const pkOptions = state.settings.pk_options || [];
     if (pkSelect) pkSelect.replaceChildren(...pkOptions.map(option => new Option(option.name, option.id)));
     if (pkTab) pkTab.hidden = (!state.settings.pk_enabled && !state.testAccount) || pkOptions.length < 2;
-    const quick = document.querySelectorAll('.q button');
-    [state.settings.message_min,state.settings.tier2_min,state.settings.tier3_min].forEach((value,index) => {
-      quick[index].dataset.v = value; quick[index].textContent = Number(value).toLocaleString('vi-VN')+'đ';
-    });
-    document.getElementById('amt').value = state.settings.tier2_min;
+    const cryptoSelected = document.querySelector?.('input[name="payment_method"]:checked')?.value === 'nowpayments';
+    if (!cryptoSelected) {
+      const quick = document.querySelectorAll('.q button');
+      [state.settings.message_min,state.settings.tier2_min,state.settings.tier3_min].forEach((value,index) => {
+        if (quick[index]) { quick[index].dataset.v = value; quick[index].textContent = Number(value).toLocaleString('vi-VN')+'đ'; }
+      });
+      document.getElementById('amt').value = state.settings.tier2_min;
+    }
     refreshForm();
   }).catch(error => { document.getElementById('err').textContent = error.message; });
   loadQueue();

@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/common.php';
-if (!hash_equals(OVERLAY_KEY, $_GET['k'] ?? '')) respond(403, ['success' => false]);
+if (!has_valid_overlay_key($_GET['k'] ?? null)) respond(403, ['success' => false]);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(405, ['success' => false]);
 $in = input_json(1024); $id = filter_var($in['id'] ?? null, FILTER_VALIDATE_INT); $token = $in['claim_token'] ?? '';
 if (!$id || !is_string($token) || !preg_match('/^[a-f0-9]{64}$/D', $token)) respond(400, ['success' => false]);

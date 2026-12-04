@@ -1,9 +1,18 @@
 <?php
 require __DIR__ . '/speech.php';
-if (!hash_equals(OVERLAY_KEY, $_GET['k'] ?? '')) respond(403, ['error' => 'Sai khóa overlay.']);
+if (!has_valid_overlay_key($_GET['k'] ?? null)) respond(403, ['error' => 'Sai khóa overlay.']);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(405, ['error' => 'Chỉ hỗ trợ POST.']);
 $in = input_json(2048);
 $metadata = [];
+
+function tts_preview_admin_authenticated(): bool {
+    if (empty($_COOKIE['cung_admin'])) return false;
+    if (session_status() === PHP_SESSION_ACTIVE) return !empty($_SESSION['admin']);
+    session_name('cung_admin');
+    @session_start(['read_and_close' => true]);
+    return !empty($_SESSION['admin']);
+}
+
 try {
     $db = db();
     $settings = $db->query('SELECT * FROM app_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
@@ -18,22 +27,30 @@ try {
             }
         }
         $row = preview_donation();
-        if (isset($in['tier']) && in_array((int)$in['tier'], [1, 2, 3], true)) {
-            $row['tier'] = (int)$in['tier'];
-            $row['paid_amount'] = [1 => (int)donation_settings()['message_min'], 2 => (int)donation_settings()['tier2_min'], 3 => (int)donation_settings()['tier3_min']][$row['tier']];
-        } elseif (isset($in['amount']) && (int)$in['amount'] >= 1000) {
-            $row['paid_amount'] = (int)$in['amount'];
-            $row['tier'] = donation_tier($row['paid_amount']);
-        }
+        $donateCfg = donation_settings($db);
+        $tier = isset($in['tier']) && in_array((int)$in['tier'], [1, 2, 3], true) ? (int)$in['tier'] : 1;
+        $row['tier'] = $tier;
+        $row['paid_amount'] = [1 => (int)$donateCfg['message_min'], 2 => (int)$donateCfg['tier2_min'], 3 => (int)$donateCfg['tier3_min']][$tier];
         $vId = trim((string)($in['voice_id'] ?? $in['selected_voice_id'] ?? ''));
-        if ($vId !== '') {
-            $row['selected_voice_id'] = $vId;
-        }
-        if (!empty($in['message'])) {
-            $row['message'] = trim((string)$in['message']);
-        }
-        if (!empty($in['name'])) {
-            $row['name'] = trim((string)$in['name']);
+        if ($vId !== '' && preg_match('/^[A-Za-z0-9_.-]{1,160}$/D', $vId)) {
+            $allowedVoices = array_filter([
+                trim((string)($settings['eleven_voice_id'] ?? '')),
+                trim((string)($settings['custom_voice_id'] ?? '')),
+                trim((string)($settings['tier1_voice_id'] ?? '')),
+                trim((string)($settings['tier2_voice_id'] ?? '')),
+                trim((string)($settings['tier3_voice_id'] ?? '')),
+            ]);
+            $isConfiguredVoice = in_array($vId, $allowedVoices, true);
+            if (!$isConfiguredVoice) {
+                try {
+                    $q = $db->prepare('SELECT 1 FROM custom_voice_options WHERE voice_id=? LIMIT 1');
+                    $q->execute([$vId]);
+                    $isConfiguredVoice = (bool)$q->fetchColumn();
+                } catch (Throwable $ignore) {}
+            }
+            if ($isConfiguredVoice || tts_preview_admin_authenticated()) {
+                $row['selected_voice_id'] = $vId;
+            }
         }
         if (($in['roulette_preview'] ?? false) === true) {
             $row['roulette'] = ['name'=>'Thử thách mẫu', 'options'=>['Thêm một thử thách'], 'winner'=>0];

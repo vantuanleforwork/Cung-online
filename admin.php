@@ -18,27 +18,50 @@ function admin_login_cookie(string $value, int $expires): void {
         'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'httponly'=>true, 'samesite'=>'Strict']);
 }
-function admin_login_signature(string $expires): string {
-    return hash_hmac('sha256', $expires, ADMIN_PASSWORD_HASH . "\0" . OVERLAY_KEY);
+function admin_revoke_cookie_token(?PDO $db = null): void {
+    $cookie = $_COOKIE['cung_admin_login'] ?? '';
+    if (is_string($cookie) && preg_match('/^([0-9]{10}):([a-f0-9]{64})$/D', $cookie, $parts)) {
+        try {
+            $pdo = $db ?? db();
+            $pdo->prepare('DELETE FROM admin_remember_tokens WHERE token_hash=? OR expires_at<=NOW()')
+                ->execute([hash('sha256', $parts[2])]);
+        } catch (Throwable $ignore) {}
+    }
 }
-function admin_remember_login(): void {
-    $expires = (string)(time() + 604800);
-    admin_login_cookie($expires . ':' . admin_login_signature($expires), (int)$expires);
+function admin_remember_login(?PDO $db = null): void {
+    $expires = time() + 604800;
+    $token = bin2hex(random_bytes(32));
+    try {
+        $pdo = $db ?? db();
+        admin_revoke_cookie_token($pdo);
+        $pdo->prepare('INSERT INTO admin_remember_tokens(token_hash,expires_at) VALUES(?,DATE_ADD(NOW(),INTERVAL 7 DAY))')
+            ->execute([hash('sha256', $token)]);
+        $value = $expires . ':' . $token;
+        admin_login_cookie($value, $expires);
+        $_COOKIE['cung_admin_login'] = $value;
+    } catch (Throwable $ignore) {}
 }
 if (isset($_SESSION['last_active']) && time() - (int)$_SESSION['last_active'] > 604800) $_SESSION = [];
 if (empty($_SESSION['admin']) && ADMIN_PASSWORD_HASH !== '') {
     $cookie = $_COOKIE['cung_admin_login'] ?? '';
-    if (is_string($cookie) && preg_match('/^([0-9]{10}):([a-f0-9]{64})$/D', $cookie, $parts)
-        && (int)$parts[1] > time() && hash_equals(admin_login_signature($parts[1]), $parts[2])) {
-        session_regenerate_id(true);
-        $_SESSION = ['admin'=>true, 'last_active'=>time(), 'csrf'=>bin2hex(random_bytes(32))];
+    if (is_string($cookie) && preg_match('/^([0-9]{10}):([a-f0-9]{64})$/D', $cookie, $parts) && (int)$parts[1] > time()) {
+        try {
+            $check = db()->prepare('SELECT 1 FROM admin_remember_tokens WHERE token_hash=? AND expires_at>NOW()');
+            $check->execute([hash('sha256', $parts[2])]);
+            if ($check->fetchColumn()) {
+                session_regenerate_id(true);
+                $_SESSION = ['admin'=>true, 'last_active'=>time(), 'csrf'=>bin2hex(random_bytes(32))];
+            } else {
+                admin_login_cookie('', time() - 3600);
+            }
+        } catch (Throwable $ignore) {}
     }
 }
 if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
 if (!empty($_SESSION['admin'])) {
     $_SESSION['last_active'] = time();
     $cookie = $_COOKIE['cung_admin_login'] ?? '';
-    if (!is_string($cookie) || !preg_match('/^([0-9]{10}):/', $cookie, $parts) || (int)$parts[1] < time() + 86400) admin_remember_login();
+    if (!is_string($cookie) || !preg_match('/^([0-9]{10}):([a-f0-9]{64})$/D', $cookie, $parts) || (int)$parts[1] < time() + 86400) admin_remember_login();
 }
 $error = '';
 $flash = $_SESSION['flash'] ?? '';
@@ -91,11 +114,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 $db->commit();
                 session_regenerate_id(true);
                 $_SESSION = ['admin' => true, 'last_active' => time(), 'csrf' => bin2hex(random_bytes(32))];
-                admin_remember_login();
+                admin_remember_login($db);
                 redirect_admin();
             } elseif (empty($_SESSION['admin'])) {
                 http_response_code(401); throw new InvalidArgumentException('Hãy đăng nhập trước.');
             } elseif ($action === 'logout') {
+                admin_revoke_cookie_token();
                 $_SESSION = []; admin_login_cookie('', time()-3600); session_regenerate_id(true); redirect_admin();
             } elseif ($action === 'list_voices') {
                 session_write_close();
@@ -214,7 +238,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 redirect_admin($action === 'save_donation_settings' ? 'donate' : 'music');
             } else {
                 admin_action(db(), $_POST, $_SERVER['REMOTE_ADDR'] ?? '');
-                $_SESSION['flash'] = 'Đã lưu thay đổi.'; redirect_admin(in_array($action, ['save_overlay','save_speech','clear_speech_cache','add_voice_option','delete_voice_option'], true) ? 'speech' : (in_array($action,['block_user','unblock_identifier'],true) ? 'users' : ''));
+                $_SESSION['flash'] = 'Đã lưu thay đổi.';
+                $targetView = in_array($action, ['save_overlay','save_speech','clear_speech_cache','add_voice_option','delete_voice_option'], true) ? 'speech'
+                    : (in_array($action, ['block_user','unblock_identifier'], true) ? 'users'
+                    : (in_array($action, ['match','anonymous','ignore','approve_underpaid'], true) ? 'payments' : ''));
+                redirect_admin($targetView);
             }
         } catch (InvalidArgumentException $e) {
             if (http_response_code() === 200) http_response_code(409);
@@ -409,6 +437,8 @@ action_form('skip',['id'=>$row['id']],'Bỏ qua'); endif ?>
 <form method="post"><?php csrf_field() ?><input type="hidden" name="action" value="match"><input type="hidden" name="tx_id" value="<?=h($row['tx_id'])?>">
 <label>Mã đơn <input name="code" required maxlength="12" placeholder="CHUA..."></label><button>Ghép với đơn</button></form>
 <details><summary>Cách xử lý khác</summary><?php action_form('anonymous',['tx_id'=>$row['tx_id']],'Tạo lễ giấu tên'); action_form('ignore',['tx_id'=>$row['tx_id']],'Đánh dấu không thuộc dự án'); ?></details>
+<?php elseif ($row['decision']==='underpaid' && $row['donation_id']!==null): ?>
+<details><summary>Đối soát USDT thiếu</summary><?php action_form('approve_underpaid',['tx_id'=>$row['tx_id']],'Duyệt theo số thực nhận'); action_form('ignore',['tx_id'=>$row['tx_id']],'Đánh dấu đã xử lý / bỏ qua'); ?></details>
 <?php endif ?></td></tr><?php endforeach ?>
 <?php elseif ($view === 'logs'): ?>
 <tr><th>Lần gọi / thời gian</th><th>Kết quả</th><th>Số giao dịch</th><th>Chi tiết</th></tr>
@@ -438,7 +468,7 @@ action_form('skip',['id'=>$row['id']],'Bỏ qua'); endif ?>
 <?php if ($offset+30<$total): ?><a href="?<?=h(http_build_query(['view'=>$view,'filter'=>$filter,'q'=>$search,'page'=>$page+1]))?>">Trang sau →</a><?php endif ?></div>
 <?php endif ?>
 <?php endif ?></main>
-<?php if ($loggedIn && $view==='speech'): ?><script src="speech-runtime.js?v=6"></script><script src="admin-voice.js?v=8"></script><script src="admin-layout.js?v=29"></script><?php endif ?>
+<?php if ($loggedIn && $view==='speech'): ?><script src="speech-runtime.js?v=6"></script><script src="admin-voice.js?v=9"></script><script src="admin-layout.js?v=29"></script><?php endif ?>
 <?php if ($loggedIn): ?><script src="ui-tabs.js?v=33"></script><script src="music-admin.js?v=37"></script><?php endif ?>
 <?php if ($loggedIn && $view==='donate'): ?><script src="skin-admin.js?v=1"></script><script src="kpi-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='roulette'): ?><script src="roulette-admin.js?v=1"></script><?php endif ?>

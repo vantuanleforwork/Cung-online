@@ -3,8 +3,9 @@
 /.env.*
 !/\.env.example
 /artifacts/*.png
-/uploads/donate-sound.mp3
-/uploads/donate-sound-volume.json
+/uploads/*
+!/uploads/.htaccess
+*.zip
 
 __pycache__/
 *.py[cod]

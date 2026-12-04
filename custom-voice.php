@@ -105,6 +105,8 @@ function custom_api_http(string $base, string $path, string $key, string $method
     $curl = curl_init($base . $path); $raw = '';
     $options = [CURLOPT_HTTPHEADER => ['xi-api-key: ' . $key, 'Content-Type: application/json', 'Accept: application/json'],
         CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 15, CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+        CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_RESOLVE => [$host . ':443:' . $public[0]],
         CURLOPT_WRITEFUNCTION => function ($handle, $chunk) use (&$raw) {
             if (strlen($raw) + strlen($chunk) > 1048576) return 0;

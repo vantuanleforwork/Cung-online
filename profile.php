@@ -51,7 +51,7 @@ if (isset($_FILES['avatar']) && $_FILES['avatar']['error']!==UPLOAD_ERR_NO_FILE)
 if ($newPath!==null) $db->prepare('UPDATE donor_users SET display_name=?,custom_avatar_path=?,updated_at=NOW() WHERE id=?')->execute([$name,$newPath,$_SESSION['donor_id']]);
 elseif ($clearAvatar) $db->prepare('UPDATE donor_users SET display_name=?,custom_avatar_path=NULL,updated_at=NOW() WHERE id=?')->execute([$name,$_SESSION['donor_id']]);
 else $db->prepare('UPDATE donor_users SET display_name=?,updated_at=NOW() WHERE id=?')->execute([$name,$_SESSION['donor_id']]);
-if (($newPath!==null || $clearAvatar) && $old && strpos($old,'uploads/avatars/')===0) {
+if (($newPath!==null || $clearAvatar) && is_string($old) && preg_match('~^uploads/avatars/[a-f0-9]{40}\.(?:jpg|png|webp)$~D', $old)) {
     $used=$db->prepare('SELECT COUNT(*) FROM donations WHERE donor_avatar=?');$used->execute([$old]);
     if (!(int)$used->fetchColumn()) @unlink(__DIR__.'/'.$old);
 }

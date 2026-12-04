@@ -9,6 +9,11 @@ function respond(int $status, array $body) {
     exit;
 }
 
+function has_valid_overlay_key(?string $candidate): bool {
+    return defined('OVERLAY_KEY') && is_string(OVERLAY_KEY) && trim(OVERLAY_KEY) !== ''
+        && is_string($candidate) && hash_equals(OVERLAY_KEY, $candidate);
+}
+
 function nowpayments_enabled(): bool {
     return defined('NOWPAYMENTS_API_KEY') && trim((string)NOWPAYMENTS_API_KEY) !== ''
         && defined('NOWPAYMENTS_IPN_SECRET') && trim((string)NOWPAYMENTS_IPN_SECRET) !== '';

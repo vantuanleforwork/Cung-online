@@ -229,7 +229,13 @@ async function sendTestWebhook(amount,name,message,triggerBtn,voiceId=''){
 
     const res=await voiceAction(body);
     webhookFeedback.className='test-feedback success';
-    webhookFeedback.innerHTML=`<strong>✅ ${res.text||'Đã đẩy thành công vào OBS!'}</strong> OBS Browser Source sẽ hiển thị trong 1-3 giây. <a href="admin.php?view=queue" style="margin-left:8px;text-decoration:underline;color:inherit;font-weight:600">Xem hàng đợi lượt lễ ↗</a>`;
+    const strong=document.createElement('strong');
+    strong.textContent='✅ '+(res.text||'Đã đẩy thành công vào OBS!');
+    const link=document.createElement('a');
+    link.href='admin.php?view=queue';
+    link.style.cssText='margin-left:8px;text-decoration:underline;color:inherit;font-weight:600';
+    link.textContent='Xem hàng đợi lượt lễ ↗';
+    webhookFeedback.replaceChildren(strong,document.createTextNode(' OBS Browser Source sẽ hiển thị trong 1-3 giây. '),link);
   }catch(err){
     webhookFeedback.className='test-feedback error';
     webhookFeedback.textContent='❌ Lỗi: '+(err.message||'Không thể đẩy test vào OBS.');

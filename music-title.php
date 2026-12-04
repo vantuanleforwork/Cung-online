@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/common.php';
-if (!hash_equals(OVERLAY_KEY,$_GET['k'] ?? '')) respond(403,['error'=>'Sai khóa OBS.']);
+if (!has_valid_overlay_key($_GET['k'] ?? null)) respond(403,['error'=>'Sai khóa OBS.']);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(405,['error'=>'Chỉ hỗ trợ POST.']);
 $input = input_json(1024);
 $id = filter_var($input['id'] ?? null,FILTER_VALIDATE_INT);
