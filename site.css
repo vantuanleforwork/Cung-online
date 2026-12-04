@@ -3,8 +3,8 @@
 html,body{width:100%;max-width:100%;overflow-x:hidden}
 .skip-link{position:fixed;top:-100px;left:16px;z-index:100;padding:10px 16px;border-radius:var(--radius-sm);background:var(--accent);color:var(--bg);font-weight:750;text-decoration:none;transition:top .16s}
 .skip-link:focus,.skip-link:focus-visible{top:16px;outline:2px solid var(--ink);outline-offset:2px}
-.site-header,.site-shell,.site-footer{width:100%;max-width:1240px}
-.site-header { max-width: 1240px; margin: auto; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.site-header,.site-shell,.site-footer{width:100%;max-width:1440px}
+.site-header { max-width: 1440px; margin: auto; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
 .site-wordmark { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-weight: 750; font-size: 15px; letter-spacing: 1.4px; }
 .site-logo { display: block; object-fit: contain; padding: var(--space-1); background: var(--ink); border-radius: var(--radius-sm); }
 .header-caption, .brand { color: var(--muted); font-size: var(--text-xs); letter-spacing: 1.8px; font-weight: 650; }
@@ -17,12 +17,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .header-avatar { display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border: 1px solid var(--border); border-radius: 50%; background: var(--surface-raised); color: var(--accent); font-size: var(--text-sm); }
 .header-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .header-account:hover .header-avatar { border-color: var(--accent); }
-.site-shell { max-width: 1240px; margin: 56px auto 80px; padding: 0 32px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; gap: 36px; }
+.site-shell { max-width: 1440px; margin: 56px auto 80px; padding: 0 32px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; gap: 36px; }
 .intro { min-width: 0; }
 .intro h1 { font-size: clamp(38px, 4.3vw, 60px); line-height: 1.12; letter-spacing: -2.8px; margin: 0 0 22px; font-weight: 750; }
 .intro h1 em { font-style: normal; color: var(--accent); }
 .intro-copy { max-width: 40ch; }
-.site-footer { max-width: 1240px; margin: auto; padding: 0 var(--space-8); color: var(--muted); }
+.site-footer { max-width: 1440px; margin: auto; padding: 0 var(--space-8); color: var(--muted); }
 .site-footer-content { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: var(--space-8); border-top: 1px solid var(--border); padding: var(--space-8) 0; }
 .site-footer h2 { color: var(--ink); font-size: var(--text-lg); margin: 0 0 var(--space-2); }
 .site-footer p { max-width: 56ch; margin: 0 0 var(--space-2); }
