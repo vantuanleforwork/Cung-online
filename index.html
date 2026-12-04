@@ -38,7 +38,7 @@
 
 <link rel="stylesheet" href="ui-tokens.css?v=32">
 <link rel="stylesheet" href="leaderboard.css?v=29">
-<link rel="stylesheet" href="site.css?v=48">
+<link rel="stylesheet" href="site.css?v=49">
 <link rel="stylesheet" href="kpi.css?v=2">
 <script src="kpi.js?v=4" defer></script>
 <script>
@@ -190,8 +190,27 @@ if (location.pathname.endsWith('/index.html')) {
       </div>
 
       <label for="msg"><span class="step">03</span>Lời nhắn gửi Van Tuan Le</label>
-      <textarea id="msg" maxlength="225" placeholder="Viết lời nhắn gửi đến Van Tuan Le trên livestream…" aria-describedby="hint cnt"></textarea>
-      <div class="row"><span id="hint">Từ 50k: Mở khóa Hỏa Long &amp; tự chọn giọng đọc</span><span id="cnt">0/225</span></div>
+      <div class="message-mode-tabs" id="messageModeTabs" role="tablist" aria-label="Hình thức lời nhắn">
+        <button type="button" role="tab" id="message-mode-text" data-message-mode="text" aria-controls="textMessagePanel" aria-selected="true">Văn bản</button>
+        <button type="button" role="tab" id="message-mode-voice" data-message-mode="voice" aria-controls="voiceMessagePanel" aria-selected="false">🎙 Ghi âm</button>
+      </div>
+      <div id="textMessagePanel" role="tabpanel" aria-labelledby="message-mode-text">
+        <textarea id="msg" maxlength="225" placeholder="Viết lời nhắn gửi đến Van Tuan Le trên livestream…" aria-describedby="hint cnt"></textarea>
+        <div class="row"><span id="hint">Từ 50k: Mở khóa Hỏa Long &amp; tự chọn giọng đọc</span><span id="cnt">0/225</span></div>
+      </div>
+      <div id="voiceMessagePanel" class="voice-recorder-panel" role="tabpanel" aria-labelledby="message-mode-voice" hidden>
+        <p id="voiceNoteRule" class="voice-hint">Tối thiểu 50.000đ · Ghi âm tối đa 15 giây.</p>
+        <div class="voice-recorder-controls">
+          <button type="button" id="voiceRecordBtn" class="voice-record-btn">🎙 Bắt đầu ghi âm</button>
+          <span id="voiceTimer" class="voice-timer">00:00 / 00:15</span>
+        </div>
+        <div id="voiceProgressTrack" class="voice-progress-track" aria-hidden="true"><span id="voiceProgressBar" class="voice-progress-bar"></span></div>
+        <div id="voicePreviewBox" class="voice-preview-box" hidden>
+          <audio id="voicePreviewAudio" controls preload="metadata"></audio>
+          <button type="button" id="voiceClearBtn" class="voice-clear-btn">Xóa ghi âm</button>
+        </div>
+        <p id="voiceRecordStatus" class="voice-hint" role="status" aria-live="polite">Bấm nút bên trên để bắt đầu ghi âm lời nhắn của bạn.</p>
+      </div>
 
       <div id="musicLinkField" hidden>
         <label for="musicUrl">Link nhạc YouTube</label>
@@ -290,7 +309,8 @@ if (location.pathname.endsWith('/index.html')) {
   <div class="site-footer-bottom"><small>© Van Tuan Le</small><a href="#donate">Về phần donate ↑</a></div>
 </footer>
 
-<script src="donation-site.js?v=43"></script>
+<script src="donation-site.js?v=44"></script>
+<script src="voice-recorder.js?v=1"></script>
 <script>
 const $=i=>document.getElementById(i);
 let order=null,statusTimer=null,statusGeneration=0,csrfToken='',profile=null,loggedIn=false,paymentMethodMessage='';
@@ -438,6 +458,7 @@ function renderHistory(items,reset){
     body.append(top);
     
     let description='';
+    if(item.has_voice_note) description='🎙 Tin nhắn ghi âm'+(item.voice_note_seconds?' ('+item.voice_note_seconds+' giây)':'');
     if(item.kind==='music') description='Order nhạc: ';
     if(item.kind==='roulette') description='Đã donate vòng quay'+(item.roulette_name?' '+item.roulette_name:'')+
       (item.roulette_result?' và nhận được '+item.roulette_result:'');
@@ -613,7 +634,9 @@ function upd(){
   const minimumLabel=cryptoMode?paymentMinimum.toLocaleString('vi-VN',{maximumFractionDigits:1})+' USDT':money(paymentMinimum);
   $('amountError').textContent=raw===''?'Nhập số tiền từ '+minimumLabel+'.':!Number.isFinite(a)||!validFormat?(cryptoMode?'USDT chỉ nhận tối đa 1 chữ số thập phân.':'Số tiền phải là số nguyên.'):a<paymentMinimum?'Số tiền tối thiểu là '+minimumLabel+'.':!withinMax?(cryptoMode?'Số tiền vượt mức tối đa 50.000.000đ mỗi lượt.':'Số tiền tối đa là 50.000.000đ.'):'';
   $('amountPreviewValue').textContent=Number.isFinite(a)&&a>0?shownAmount:'—';
-  $('go').disabled=creatingOrder||!CungDonate.ready||!validAmount||(CungDonate.kind==='music'&&!CungDonate.settings.music_enabled&&!CungDonate.testAccount)||(CungDonate.kind==='pk'&&!CungDonate.settings.pk_enabled&&!CungDonate.testAccount);
+  const voiceMode=CungDonate.kind==='message'&&CungDonate.messageMode==='voice';
+  const voiceReady=!voiceMode||(!!window.CungVoiceRecorder?.hasRecording?.()&&!window.CungVoiceRecorder?.isRecording?.());
+  $('go').disabled=creatingOrder||!CungDonate.ready||!validAmount||!voiceReady||(voiceMode&&!CungDonate.settings.voice_enabled&&!CungDonate.testAccount)||(CungDonate.kind==='music'&&!CungDonate.settings.music_enabled&&!CungDonate.testAccount)||(CungDonate.kind==='pk'&&!CungDonate.settings.pk_enabled&&!CungDonate.testAccount);
   $('paymentMethodHint').textContent=paymentMethodMessage||(paymentMethod==='nowpayments'?'NOWPayments yêu cầu tối thiểu '+minimumLabel+' cho 1 lượt thanh toán qua nền tảng.':'QR ngân hàng sẽ nhận đúng số tiền và mã donate hiển thị.');
   m.maxLength=l;
   if(m.value.length>l)m.value=m.value.slice(0,l);
@@ -755,7 +778,14 @@ $('go').onclick=async()=>{
   const closeUnusedPopup=()=>{try{if(checkoutWindow&&!checkoutWindow.closed)checkoutWindow.close()}catch(ignore){}};
   try{
     if(CungDonate.kind==='music')CungDonate.videoID($('musicUrl').value);
-    const r=await fetch('create.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify({amount:cryptoMode?rawAmount:amount,message:$('msg').value,kind:CungDonate.kind,payment_method:paymentMethod,payment_network:paymentNetwork,music_url:$('musicUrl').value,wheel_id:$('rouletteWheel').value,pk_option_id:$('pkOption')?.value||'',voice_id:['message','pk'].includes(CungDonate.kind)?($('voiceSelect')?.value||''):''})});
+    const voiceMode=CungDonate.kind==='message'&&CungDonate.messageMode==='voice';
+    let voiceToken='';
+    if(voiceMode){
+      if(!window.CungVoiceRecorder?.hasRecording?.())throw new Error('Hãy ghi âm lời nhắn trước khi tạo lượt donate.');
+      const uploaded=await window.CungVoiceRecorder.upload(csrfToken);
+      voiceToken=uploaded.voice_token||'';
+    }
+    const r=await fetch('create.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify({amount:cryptoMode?rawAmount:amount,message:voiceMode?'':$('msg').value,message_mode:voiceMode?'voice':'text',voice_token:voiceToken,kind:CungDonate.kind,payment_method:paymentMethod,payment_network:paymentNetwork,music_url:$('musicUrl').value,wheel_id:$('rouletteWheel').value,pk_option_id:$('pkOption')?.value||'',voice_id:['message','pk'].includes(CungDonate.kind)?($('voiceSelect')?.value||''):''})});
     const text=await r.text();
     let d;
     try{
@@ -766,6 +796,7 @@ $('go').onclick=async()=>{
       throw new Error('Máy chủ đang bận, vui lòng thử lại sau giây lát.');
     }
     if(!r.ok){closeUnusedPopup();$('err').textContent=d.error||'Không tạo được mã, hãy thử lại.';return}
+    if(voiceMode)window.CungVoiceRecorder?.reset?.();
     if(d.test_paid){
       closeUnusedPopup();
       $('donateTestStatus').textContent='Đã donate test thành công!';

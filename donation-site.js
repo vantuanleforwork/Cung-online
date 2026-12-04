@@ -1,14 +1,14 @@
 /* Shared donation modes and read-only music queue on the public page. */
 (function () {
   'use strict';
-  const state = window.CungDonate = {ready:false,kind:'message',testAccount:false,settings:{message_min:10000,tier2_min:50000,tier3_min:200000,music_min:50000,music_enabled:true,music_seconds:180}};
+  const state = window.CungDonate = {ready:false,kind:'message',messageMode:'text',testAccount:false,settings:{message_min:10000,tier2_min:50000,tier3_min:200000,music_min:50000,music_enabled:true,music_seconds:180,voice_enabled:true,voice_min:50000,voice_max_seconds:15}};
   const wheelSelect = document.getElementById('rouletteWheel');
   const pkSelect = document.getElementById('pkOption');
   const odds = document.getElementById('rouletteOdds');
   const oddsList = document.getElementById('rouletteOddsList');
   const percent = new Intl.NumberFormat('vi-VN', {style:'percent',maximumFractionDigits:2});
   const selectedWheel = () => (state.settings.wheels || []).find(wheel => String(wheel.id) === wheelSelect?.value);
-  state.minimum = () => Number(state.kind === 'roulette' ? selectedWheel()?.minimum ?? 50000001 : state.kind === 'pk' ? state.settings.pk_min : state.settings[state.kind === 'music' ? 'music_min' : 'message_min']);
+  state.minimum = () => Number(state.kind === 'roulette' ? selectedWheel()?.minimum ?? 50000001 : state.kind === 'pk' ? state.settings.pk_min : state.kind === 'music' ? state.settings.music_min : (state.messageMode === 'voice' ? (state.settings.voice_min ?? 50000) : state.settings.message_min));
   state.videoID = link => {
     let url;
     try { url = new URL(link.trim()); } catch { throw new Error('Chỉ nhận link YouTube.'); }
@@ -31,6 +31,10 @@
     return link;
   };
   const buttons = [...document.querySelectorAll('[data-donation-kind]')];
+  const modeButtons = [...document.querySelectorAll('[data-message-mode]')];
+  const modeTabs = document.getElementById('messageModeTabs');
+  const textPanel = document.getElementById('textMessagePanel');
+  const voicePanel = document.getElementById('voiceMessagePanel');
   const field = document.getElementById('musicLinkField');
   let loading = false;
   let queueItems = '';
@@ -44,6 +48,27 @@
     const music = state.kind === 'music';
     const roulette = state.kind === 'roulette';
     const pk = state.kind === 'pk';
+    const messageKind = state.kind === 'message';
+    const voiceAllowed = state.settings.voice_enabled !== false || state.testAccount;
+    const voiceTabBtn = document.getElementById('message-mode-voice');
+    if (voiceTabBtn) voiceTabBtn.hidden = !voiceAllowed;
+    if (!messageKind || !voiceAllowed) state.messageMode = 'text';
+    const voiceMode = messageKind && state.messageMode === 'voice';
+    if (modeTabs) modeTabs.hidden = !messageKind;
+    modeButtons.forEach(btn => {
+      const active = btn.dataset.messageMode === state.messageMode;
+      btn.setAttribute('aria-selected', String(active));
+      btn.tabIndex = active ? 0 : -1;
+    });
+    if (textPanel) textPanel.hidden = voiceMode;
+    if (voicePanel) voicePanel.hidden = !voiceMode;
+    const voiceRule = document.getElementById('voiceNoteRule');
+    if (voiceRule) {
+      const vMin = Number(state.settings.voice_min || 50000).toLocaleString('vi-VN');
+      const vMax = Number(state.settings.voice_max_seconds || 15);
+      voiceRule.textContent = 'Tối thiểu ' + vMin + 'đ · Ghi âm tối đa ' + vMax + ' giây.' + (!state.settings.voice_enabled && state.testAccount ? ' (Chế độ test)' : '');
+    }
+    window.CungVoiceRecorder?.syncLimit?.();
     const options = roulette ? selectedWheel()?.options || [] : [];
     odds.hidden = !options.length;
     oddsList.replaceChildren(...options.map(option => {
@@ -67,6 +92,10 @@
       const amount = document.getElementById('amt');
       if (!cryptoMode && Number(amount.value) < state.minimum()) amount.value = state.minimum();
     }
+    if (voiceMode) {
+      const amount = document.getElementById('amt');
+      if (!cryptoMode && Number(amount.value) < state.minimum()) amount.value = state.minimum();
+    }
     if (pk) document.getElementById('pkRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ · PK diễn ra '+Math.round(Number(state.settings.pk_duration)/60)+' phút';
     if (!cryptoMode) document.getElementById('amt').min = state.minimum();
     document.getElementById('musicRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ · Tối đa '+state.settings.music_seconds+' giây/bài · Chỉ phát sau khi quản trị viên kiểm tra quyền sử dụng.'+(!state.settings.music_enabled&&!state.testAccount?' · Hiện tạm dừng nhận nhạc.':'');
@@ -74,6 +103,10 @@
   }
   buttons.forEach(button => button.addEventListener('click', () => {
     state.kind = button.dataset.donationKind;
+    refreshForm();
+  }));
+  modeButtons.forEach(button => button.addEventListener('click', () => {
+    state.messageMode = button.dataset.messageMode === 'voice' ? 'voice' : 'text';
     refreshForm();
   }));
   buttons.forEach(button => button.addEventListener('keydown', event => {

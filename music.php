@@ -10,13 +10,13 @@ function donation_settings(?PDO $db = null): array {
     try {
         $settings = ($db ?? db())->query('SELECT * FROM donation_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
         if (!$settings) throw new RuntimeException('Missing donation settings.');
-        return $settings + ['music_require_approval'=>1, 'music_idle_enabled'=>0, 'music_idle_message'=>'Bạn muốn nghe bài gì? Donate phát nhạc để order ngay!', 'pk_x'=>510, 'pk_y'=>70, 'pk_width'=>900, 'pk_height'=>340, 'pk_compact_x'=>700, 'pk_compact_y'=>28, 'pk_compact_width'=>520];
+        return $settings + ['music_require_approval'=>1, 'music_idle_enabled'=>0, 'music_idle_message'=>'Bạn muốn nghe bài gì? Donate phát nhạc để order ngay!', 'pk_x'=>510, 'pk_y'=>70, 'pk_width'=>900, 'pk_height'=>340, 'pk_compact_x'=>700, 'pk_compact_y'=>28, 'pk_compact_width'=>520, 'voice_enabled'=>1, 'voice_min'=>50000, 'voice_max_seconds'=>15];
     } catch (PDOException $error) {
         // Keep legacy bank notifications working while the administrator installs the migration.
         if ((int)($error->errorInfo[1] ?? 0) !== 1146) throw $error;
         return ['message_min'=>MIN_AMOUNT,'tier2_min'=>50000,'tier3_min'=>200000,
             'music_min'=>50000,'music_seconds'=>180,'music_order'=>'time','music_volume'=>50,'music_require_approval'=>1,
-            'music_opacity'=>90,'music_x'=>48,'music_y'=>740,'music_width'=>360,'music_height'=>160,'music_enabled'=>1,'music_idle_enabled'=>0,'music_idle_message'=>'Bạn muốn nghe bài gì? Donate phát nhạc để order ngay!','pk_x'=>510,'pk_y'=>70,'pk_width'=>900,'pk_height'=>340,'pk_compact_x'=>700,'pk_compact_y'=>28,'pk_compact_width'=>520];
+            'music_opacity'=>90,'music_x'=>48,'music_y'=>740,'music_width'=>360,'music_height'=>160,'music_enabled'=>1,'music_idle_enabled'=>0,'music_idle_message'=>'Bạn muốn nghe bài gì? Donate phát nhạc để order ngay!','pk_x'=>510,'pk_y'=>70,'pk_width'=>900,'pk_height'=>340,'pk_compact_x'=>700,'pk_compact_y'=>28,'pk_compact_width'=>520,'voice_enabled'=>1,'voice_min'=>50000,'voice_max_seconds'=>15];
     }
 }
 
@@ -147,6 +147,7 @@ function music_admin_action(PDO $db, array $in): void {
         $optionalLimits = [
             'pk_min'=>[1000,50000000], 'pk_duration'=>[30,86400],
             'pk_x'=>[0,1680], 'pk_y'=>[0,740], 'pk_width'=>[320,1400], 'pk_height'=>[180,800],
+            'voice_min'=>[1000,50000000], 'voice_max_seconds'=>[3,60],
         ];
         $values = [];
         foreach ($requiredLimits as $key => [$min,$max]) {
@@ -175,6 +176,9 @@ function music_admin_action(PDO $db, array $in): void {
         $values['music_enabled'] = isset($in['music_enabled']) ? 1 : 0;
         if (array_key_exists('pk_min', $in) || array_key_exists('pk_duration', $in) || array_key_exists('pk_enabled', $in)) {
             $values['pk_enabled'] = isset($in['pk_enabled']) ? 1 : 0;
+        }
+        if (array_key_exists('voice_min', $in) || array_key_exists('voice_max_seconds', $in) || array_key_exists('voice_enabled', $in)) {
+            $values['voice_enabled'] = isset($in['voice_enabled']) ? 1 : 0;
         }
         $values['music_idle_enabled'] = isset($in['music_idle_enabled']) ? 1 : 0;
         $idleMessage = $in['music_idle_message'] ?? $current['music_idle_message'];

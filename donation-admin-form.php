@@ -21,6 +21,13 @@ $kpi = kpi_progress($db);
         <label><?=h($label)?><input type="number" name="<?=h($key)?>" min="1000" max="50000000" step="1" required value="<?=h($donate[$key])?>"></label>
       <?php endforeach ?>
       </div><p class="muted">Ba mức tăng dần. Thay đổi áp dụng cho đơn mới; mốc hiệu ứng được tính theo số tiền thực nhận.</p>
+      <h3>Donate ghi âm (Voice)</h3>
+      <label><input type="checkbox" name="voice_enabled" <?=!empty($donate['voice_enabled'])?'checked':''?>> Bật tab ghi âm trong phần Lời nhắn</label>
+      <div class="speech-grid">
+        <label>Số tiền tối thiểu ghi âm (đ)<input type="number" name="voice_min" min="1000" max="50000000" step="1" required value="<?=h($donate['voice_min'] ?? 50000)?>"></label>
+        <label>Thời gian ghi âm tối đa (giây)<input type="number" name="voice_max_seconds" min="3" max="60" step="1" required value="<?=h($donate['voice_max_seconds'] ?? 15)?>"></label>
+      </div>
+      <p class="muted">Người dùng có thể ghi âm trực tiếp trên trình duyệt. Khi lên OBS, giọng AI đọc thông báo mở đầu rồi phát đoạn ghi âm của người dùng.</p>
     </section>
     <section data-panel="pk" role="tabpanel">
       <h3>Donate PK đối đầu</h3>

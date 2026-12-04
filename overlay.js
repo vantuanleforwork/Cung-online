@@ -102,6 +102,8 @@ function render(d){
     const winner=d.roulette.options[d.roulette.winner];
     $('donorMessage').textContent='Đã mua vòng quay '+d.roulette.name+
       (winner?' và nhận được '+winner:'')+(d.message?'\n'+d.message:'');
+  }else if(d.voice_note_url){
+    $('donorMessage').textContent='🎙 Tin nhắn ghi âm'+(d.voice_note_seconds?' ('+d.voice_note_seconds+' giây)':'');
   }else if(d.donation_kind==='music'){
     renderMusicMessage(d);
   }else $('donorMessage').textContent=d.message||'Cảm ơn bạn đã ủng hộ kênh!';
@@ -162,16 +164,30 @@ async function prepareSpeech(d,signal){
   throw lastError||new Error('Giọng đọc chưa sẵn sàng. Kiểm tra kết nối hoặc bộ nhớ giọng trong admin.');
 }
 async function speak(d,signal,ready){
-  if(!d.speech?.enabled||d.speech.volume===0)return;
-  if(!await (ready ?? prepareSpeech(d,signal)))return;
-  $('speechState').classList.add('is-speaking');$('speechLabel').textContent='ĐANG ĐỌC LỜI NHẮN';
-  try{await CungSpeech.read(d,{signal,loadTimeoutMs:30000,refreshAudio:async remaining=>{
-    const payload=preview?{preview:true,tier:d.tier,amount:d.paid_amount,voice_id:d.selected_voice_id||d.speech?.custom_voice_id||d.speech?.eleven_voice_id||'',message:d.message||'',name:d.name||'',refresh_audio:true}:{id:d.id,claim_token:d.claim_token,refresh_audio:true};
-    if(preview&&d.roulette)payload.roulette_preview=true;
-    const {response,data}=await request('tts.php',payload,signal,Math.min(25000,remaining));
-    if(response.ok&&data.audio_url)d.audio_url=data.audio_url;
-  }});clearNotice('speech')}
-  finally{$('speechState').classList.remove('is-speaking');$('speechLabel').textContent='LỜI NHẮN'}
+  const hasVoiceNote=!!d.voice_note_url;
+  const speechActive=!!(d.speech?.enabled&&d.speech.volume!==0);
+  if(!speechActive&&!hasVoiceNote)return;
+  let speechReady=false;
+  if(speechActive)speechReady=await (ready ?? prepareSpeech(d,signal));
+  if(!speechReady&&!hasVoiceNote)return;
+  $('speechState').classList.add('is-speaking');
+  try{
+    if(speechReady){
+      $('speechLabel').textContent='ĐANG ĐỌC LỜI NHẮN';
+      await CungSpeech.read(d,{signal,loadTimeoutMs:30000,refreshAudio:async remaining=>{
+        const payload=preview?{preview:true,tier:d.tier,amount:d.paid_amount,voice_id:d.selected_voice_id||d.speech?.custom_voice_id||d.speech?.eleven_voice_id||'',message:d.message||'',name:d.name||'',refresh_audio:true}:{id:d.id,claim_token:d.claim_token,refresh_audio:true};
+        if(preview&&d.roulette)payload.roulette_preview=true;
+        const {response,data}=await request('tts.php',payload,signal,Math.min(25000,remaining));
+        if(response.ok&&data.audio_url)d.audio_url=data.audio_url;
+      }});
+      clearNotice('speech');
+    }
+    if(hasVoiceNote&&!signal?.aborted){
+      $('speechLabel').textContent='ĐANG PHÁT GHI ÂM';
+      const vol=d.speech&&Number.isFinite(Number(d.speech.volume))&&Number(d.speech.volume)>0?Number(d.speech.volume):1;
+      await CungSpeech.playUrl(d.voice_note_url,{signal,volume:vol,loadTimeoutMs:15000});
+    }
+  }finally{$('speechState').classList.remove('is-speaking');$('speechLabel').textContent='LỜI NHẮN'}
 }
 async function play(d){
   const lease=preview?{signal:new AbortController().signal,close(){}}:startLease(d);

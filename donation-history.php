@@ -20,7 +20,7 @@ try {
     $personal = $scope === 'me' && $donorId > 0;
     $donorFilter = $personal ? 'AND d.user_id = :uid' : '';
     $s = $db->prepare("SELECT d.id, d.created_at, UNIX_TIMESTAMP(d.created_at) AS created_ts, d.code, d.paid_amount, d.expected_amount, d.name, d.message,
-               d.shown, d.queue_state, d.user_id, d.donation_kind, d.required_amount,
+               d.shown, d.queue_state, d.user_id, d.donation_kind, d.required_amount, d.voice_note_path, d.voice_note_seconds,
                q.id AS music_id, q.title AS music_title, COALESCE(q.video_id,d.youtube_id) AS music_video_id,
                (q.title_retry_at IS NULL OR q.title_retry_at<=NOW()) AS music_title_due,
                COALESCE(NULLIF(u.custom_avatar_path,''), NULLIF(u.google_avatar_url,''), NULLIF(d.donor_avatar,'')) AS donor_avatar
@@ -88,6 +88,8 @@ try {
             'roulette_result' => $winner,
             'avatar' => (string)($row['donor_avatar'] ?? ''),
             'status' => $state,
+            'has_voice_note' => !empty($row['voice_note_path']),
+            'voice_note_seconds' => (int)($row['voice_note_seconds'] ?? 0),
             'is_me' => $isMe
         ];
     }, $rows);

@@ -47,6 +47,9 @@ function speech_text(array $donation, array $settings) {
     $amountFormatted = number_format($amount, 0, ',', '.') . ' đồng';
     $amountNum = number_format($amount, 0, ',', '.');
     $amountWords = money_words($amount);
+    if (!empty($donation['voice_note_path']) || !empty($donation['voice_note_url'])) {
+        return "$name đã donate $amountWords với nội dung:";
+    }
     if (($donation['donation_kind'] ?? '') === 'music') {
         $title = trim((string)($donation['music_title'] ?? ''));
         $message = music_donation_message($message);

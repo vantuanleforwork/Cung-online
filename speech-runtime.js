@@ -103,5 +103,16 @@
       else await browserRead(data,controller.signal);
     }finally{signal?.removeEventListener('abort',cancel);if(active===controller)active=null}
   }
-  global.CungSpeech={read,stop};
+  async function playUrl(url,{signal,volume=1,loadTimeoutMs=15000}={}){
+    stop();
+    if(!url)return;
+    const controller=new AbortController();active=controller;
+    const cancel=()=>controller.abort();signal?.addEventListener('abort',cancel,{once:true});
+    try{
+      if(signal?.aborted)throw aborted();
+      const safeVolume=Math.max(0,Math.min(1,Number.isFinite(Number(volume))?Number(volume):1));
+      await audioRead({audio_url:url,speech:{volume:safeVolume}},controller.signal,Math.max(1000,Math.min(30000,Number(loadTimeoutMs)||15000)),null);
+    }finally{signal?.removeEventListener('abort',cancel);if(active===controller)active=null}
+  }
+  global.CungSpeech={read,playUrl,stop};
 })(globalThis);

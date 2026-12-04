@@ -18,8 +18,10 @@ try {
     if ($active !== false) { $db->commit(); exit('[]'); }
     $cols = array_column($db->query('SHOW COLUMNS FROM donations')->fetchAll(PDO::FETCH_ASSOC), 'Field');
     $hasVoiceCols = in_array('selected_voice_id', $cols, true) && in_array('voice_name', $cols, true);
+    $hasVoiceNoteCols = in_array('voice_note_path', $cols, true) && in_array('voice_note_seconds', $cols, true);
     $voiceSelect = $hasVoiceCols ? "d.selected_voice_id,d.voice_name," : "NULL AS selected_voice_id,NULL AS voice_name,";
-    $row = $db->query("SELECT d.id,d.name,d.message,d.paid_amount,d.donation_kind,d.youtube_id,d.user_id,d.pk_option_id,d.pk_battle_id,{$voiceSelect}
+    $voiceNoteSelect = $hasVoiceNoteCols ? "d.voice_note_path,d.voice_note_seconds," : "NULL AS voice_note_path,NULL AS voice_note_seconds,";
+    $row = $db->query("SELECT d.id,d.name,d.message,d.paid_amount,d.donation_kind,d.youtube_id,d.user_id,d.pk_option_id,d.pk_battle_id,{$voiceSelect}{$voiceNoteSelect}
         (d.paid_amount >= d.required_amount) AS spin_eligible,
         (SELECT q.id FROM music_requests q WHERE q.donation_id=d.id LIMIT 1) AS music_request_id,
         (SELECT q.title FROM music_requests q WHERE q.donation_id=d.id LIMIT 1) AS music_title,
@@ -62,6 +64,11 @@ try {
     unset($row['spin_eligible']);
     $row['speech'] = speech_options_for_donation($settings, $row);
     $row['speech_text'] = speech_text($row, $settings);
+    if (!empty($row['voice_note_path'])) {
+        $row['voice_note_url'] = 'voice-note.php?id=' . (int)$row['id'] . '&k=' . rawurlencode(OVERLAY_KEY);
+        $row['voice_note_seconds'] = (int)($row['voice_note_seconds'] ?? 0);
+    }
+    unset($row['voice_note_path']);
     if ($row['donation_kind'] === 'music') $row['message'] = music_donation_message((string)$row['message']);
     if ($row['donation_kind'] === 'pk') $row['pk'] = pk_current($db);
     // Return the claim immediately. External TTS/title requests can outlive the

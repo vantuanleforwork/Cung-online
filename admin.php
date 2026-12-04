@@ -412,7 +412,7 @@ foreach ($options as $key=>$label): ?><option value="<?=h($key)?>" <?=$filter===
 <?php foreach ($rows as $row): ?>
 <tr><td>#<?=h($row['id'])?> · <code><?=h($row['code'] ?: 'Giấu tên')?></code><br><span class="muted"><?=h($row['created_at'])?></span></td>
 <td>Đăng ký: <?=number_format((int)$row['expected_amount'])?>đ<br>Nhận: <?=number_format((int)$row['paid_amount'])?>đ<br><code><?=h($row['tx_id'])?></code></td>
-<td class="message"><strong><?=h($row['name'])?></strong><?php if(!empty($row['voice_name'])): ?><span class="muted" style="color:var(--accent);font-weight:600"> · 🎙 <?=h($row['voice_name'])?></span><?php endif ?><p><?=nl2br(h($row['message']))?></p>
+<td class="message"><strong><?=h($row['name'])?></strong><?php if(!empty($row['voice_name'])): ?><span class="muted" style="color:var(--accent);font-weight:600"> · 🎙 <?=h($row['voice_name'])?></span><?php endif ?><?php if(!empty($row['voice_note_path'])): ?><p class="muted" style="color:var(--accent);font-weight:600;margin:6px 0">🎙 Tin nhắn ghi âm (<?=h((int)($row['voice_note_seconds'] ?? 0))?>s)</p><audio controls preload="none" src="voice-note.php?id=<?=h($row['id'])?>" style="max-width:100%;height:36px"></audio><?php else: ?><p><?=nl2br(h($row['message']))?></p><?php endif ?>
 <?php if ($row['status']==='paid' && !$row['shown'] && !$row['playing'] && $row['queue_state']!=='skipped'): ?>
 <details><summary>Sửa tên / lời nhắn</summary><form method="post"><?php csrf_field() ?><input type="hidden" name="action" value="edit"><input type="hidden" name="id" value="<?=h($row['id'])?>">
 <label>Tên <input name="name" value="<?=h($row['name'])?>" maxlength="40"></label>
@@ -468,7 +468,7 @@ action_form('skip',['id'=>$row['id']],'Bỏ qua'); endif ?>
 <?php if ($offset+30<$total): ?><a href="?<?=h(http_build_query(['view'=>$view,'filter'=>$filter,'q'=>$search,'page'=>$page+1]))?>">Trang sau →</a><?php endif ?></div>
 <?php endif ?>
 <?php endif ?></main>
-<?php if ($loggedIn && $view==='speech'): ?><script src="speech-runtime.js?v=6"></script><script src="admin-voice.js?v=9"></script><script src="admin-layout.js?v=29"></script><?php endif ?>
+<?php if ($loggedIn && $view==='speech'): ?><script src="speech-runtime.js?v=7"></script><script src="admin-voice.js?v=9"></script><script src="admin-layout.js?v=29"></script><?php endif ?>
 <?php if ($loggedIn): ?><script src="ui-tabs.js?v=33"></script><script src="music-admin.js?v=37"></script><?php endif ?>
 <?php if ($loggedIn && $view==='donate'): ?><script src="skin-admin.js?v=1"></script><script src="kpi-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='roulette'): ?><script src="roulette-admin.js?v=1"></script><?php endif ?>

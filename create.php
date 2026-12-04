@@ -104,7 +104,25 @@ try {
     $minimum = (int)$donateSettings[$kind === 'music' ? 'music_min' : 'message_min'];
     $spin = null;
     $pkOptionId = null;
+    $voiceToken = '';
+    $voiceNotePath = null;
+    $voiceNoteSeconds = null;
     $isTestAccount = !empty($user['is_test_account']);
+    $messageMode = ($kind === 'message' && ($in['message_mode'] ?? 'text') === 'voice') ? 'voice' : 'text';
+    if ($messageMode === 'voice') {
+        if (empty($donateSettings['voice_enabled']) && !$isTestAccount) fail(400, 'Donate ghi âm đang tạm đóng.');
+        $minimum = (int)($donateSettings['voice_min'] ?? 50000);
+        $voiceToken = trim((string)($in['voice_token'] ?? ''));
+        $pendingVoice = ($voiceToken !== '' && isset($_SESSION['pending_voice_notes'][$voiceToken]) && is_array($_SESSION['pending_voice_notes'][$voiceToken]))
+            ? $_SESSION['pending_voice_notes'][$voiceToken] : null;
+        if (!$pendingVoice || empty($pendingVoice['path']) || !is_string($pendingVoice['path'])
+            || !preg_match('~^uploads/voice-notes/vn-[a-f0-9]{32}\.(?:webm|ogg|m4a|mp3|wav)$~D', $pendingVoice['path'])
+            || !is_file(__DIR__ . '/' . $pendingVoice['path'])) {
+            fail(400, 'Hãy ghi âm lời nhắn trước khi tạo lượt donate.');
+        }
+        $voiceNotePath = $pendingVoice['path'];
+        $voiceNoteSeconds = max(1, min((int)($donateSettings['voice_max_seconds'] ?? 15), (int)($pendingVoice['seconds'] ?? 1)));
+    }
     if ($kind === 'roulette') {
         $wheelId = filter_var($in['wheel_id'] ?? null, FILTER_VALIDATE_INT);
         if (!$wheelId) fail(400, 'Hãy chọn một vòng quay.');
@@ -139,7 +157,7 @@ try {
 
     $name = $user ? (clean($user['display_name'], 40) ?: 'Người gửi donate') : 'Giấu tên';
     $avatar = $user ? ($user['custom_avatar_path'] ?: $user['google_avatar_url']) : null;
-    $msg  = clean($in['message'] ?? '', donation_message_limit($amount));
+    $msg  = $voiceNotePath !== null ? '' : clean($in['message'] ?? '', donation_message_limit($amount));
 
     $selectedVoiceId = null;
     $voiceName = null;
@@ -162,8 +180,10 @@ try {
         $donationCols = array_column($db->query('SHOW COLUMNS FROM donations')->fetchAll(PDO::FETCH_ASSOC), 'Field');
     } catch (Throwable $e) {}
     $hasVoiceCols = in_array('selected_voice_id', $donationCols, true) && in_array('voice_name', $donationCols, true);
+    $hasVoiceNoteCols = in_array('voice_note_path', $donationCols, true) && in_array('voice_note_seconds', $donationCols, true);
     $hasPaymentCol = in_array('payment_method', $donationCols, true);
     $hasPkCol = in_array('pk_option_id', $donationCols, true);
+    if ($voiceNotePath !== null && !$hasVoiceNoteCols) fail(503, 'Tính năng ghi âm chưa hoàn tất nâng cấp database.');
 
     $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     $statusToken = $isTestAccount ? null : bin2hex(random_bytes(32));
@@ -226,7 +246,7 @@ try {
                     ORDER BY id DESC FOR UPDATE");
                 $pending->execute([$user['id']]);
                 $orders = $pending->fetchAll(PDO::FETCH_ASSOC);
-                if ($paymentMethod === 'bank') {
+                if ($paymentMethod === 'bank' && $voiceNotePath === null) {
                     foreach ($orders as $order) {
                         if (!$order['code'] || !$order['status_token'] || ($order['payment_method'] ?? 'bank') !== 'bank'
                             || (int)$order['expected_amount'] !== $amount
@@ -276,6 +296,9 @@ try {
                 }
             }
             $db->prepare('UPDATE donations SET donation_kind=?,youtube_id=?,music_min_amount=?,required_amount=?,payment_method=?,pk_option_id=? WHERE id=?')->execute([$kind,$youtubeId,$kind === 'music' ? $minimum : null,$minimum,$paymentMethod,$pkOptionId,$donationId]);
+            if ($voiceNotePath !== null && $hasVoiceNoteCols) {
+                $db->prepare('UPDATE donations SET voice_note_path=?,voice_note_seconds=? WHERE id=?')->execute([$voiceNotePath,$voiceNoteSeconds,$donationId]);
+            }
             if ($spin !== null) {
                 $db->prepare('INSERT INTO roulette_spins(donation_id,snapshot) VALUES(?,?)')
                    ->execute([$donationId,json_encode($spin, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
@@ -292,6 +315,7 @@ try {
                 }
             }
             $db->commit();
+            if ($voiceToken !== '') unset($_SESSION['pending_voice_notes'][$voiceToken]);
             break;
         } catch (PDOException $e) {
             if ($db->inTransaction()) $db->rollBack();

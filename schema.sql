@@ -105,6 +105,8 @@ CREATE TABLE donations (
   donor_avatar VARCHAR(2048) NULL,
   selected_voice_id VARCHAR(160) NULL DEFAULT NULL,
   voice_name VARCHAR(80) NULL DEFAULT NULL,
+  voice_note_path VARCHAR(255) NULL,
+  voice_note_seconds SMALLINT UNSIGNED NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (status, shown),
   INDEX queue_lookup (status, queue_state, shown, id),
@@ -220,7 +222,10 @@ CREATE TABLE IF NOT EXISTS donation_settings (
         ,pk_x INT NOT NULL DEFAULT 510, pk_y INT NOT NULL DEFAULT 70,
         pk_width INT NOT NULL DEFAULT 900, pk_height INT NOT NULL DEFAULT 340,
         pk_compact_x INT NOT NULL DEFAULT 700, pk_compact_y INT NOT NULL DEFAULT 28,
-        pk_compact_width INT NOT NULL DEFAULT 520
+        pk_compact_width INT NOT NULL DEFAULT 520,
+        voice_enabled TINYINT NOT NULL DEFAULT 1,
+        voice_min INT NOT NULL DEFAULT 50000,
+        voice_max_seconds INT NOT NULL DEFAULT 15
     ) ENGINE=InnoDB CHARACTER SET utf8mb4;
 
 CREATE TABLE IF NOT EXISTS music_requests (

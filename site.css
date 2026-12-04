@@ -239,3 +239,17 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 :root{--pk-lime:#b8e34d}
 .pk-progress{border:1px solid color-mix(in srgb,var(--pk-lime) 35%,transparent);background:#0d1714}
 .pk-public-row{margin:14px 0}.pk-public-row strong{display:block;margin-bottom:6px}.pk-public-bar{height:10px;border-radius:999px;background:#1d2b22;overflow:hidden}.pk-public-bar i{display:block;height:100%;border-radius:inherit;background:var(--pk-lime);transition:width .5s ease}
+.message-mode-tabs{display:inline-flex;gap:6px;margin:8px 0 10px;padding:4px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--field)}
+.message-mode-tabs [role="tab"]{padding:7px 14px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--muted);font-size:13px;font-weight:650}
+.message-mode-tabs [role="tab"][aria-selected="true"]{background:var(--surface-raised);border-color:var(--accent);color:var(--accent)}
+.voice-recorder-panel{padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--field)}
+.voice-recorder-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:10px 0}
+.voice-record-btn{display:inline-flex;align-items:center;gap:8px;border-color:var(--accent);background:var(--accent);color:var(--bg);font-weight:750}
+.voice-record-btn:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);color:var(--bg)}
+.voice-record-btn.is-recording{border-color:var(--danger);background:#4b1b1d;color:#ffd6d4;box-shadow:0 0 0 2px #ff938d44}
+.voice-timer{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;color:var(--ink)}
+.voice-progress-track{height:6px;border-radius:999px;background:var(--surface-raised);overflow:hidden;margin-bottom:12px}
+.voice-progress-bar{display:block;width:0;height:100%;background:var(--accent);transition:width .1s linear}
+.voice-preview-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.voice-preview-box audio{flex:1 1 200px;max-width:100%;height:38px}
+.voice-clear-btn{padding:8px 12px;font-size:13px;color:var(--muted)}
