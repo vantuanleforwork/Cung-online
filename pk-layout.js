@@ -47,6 +47,5 @@
   }
 
   window.CungPkLayout = { apply: apply, update: update };
-  sync();
-  if (!isPreview) setInterval(sync, 2000);
+  if (isPreview || !key) sync();
 })();

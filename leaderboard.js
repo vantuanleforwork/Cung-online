@@ -8,6 +8,7 @@
   let expanded = false;
   let period = 'day';
   let renderedPeriod;
+  const CACHE_TTL_MS = 60000;
   const requests = new Map();
 
   function avatarFor(item) {
@@ -76,19 +77,25 @@
       tab.tabIndex = active ? 0 : -1;
     });
     panel.setAttribute('aria-labelledby', 'leaderboard-' + period);
+    const existing = requests.get(next);
+    if (existing && Date.now() >= existing.expiresAt) {
+      requests.delete(next);
+      if (renderedPeriod === next) renderedPeriod = null;
+    }
     if (!expanded || renderedPeriod === next) return;
     panel.setAttribute('aria-busy', 'true');
     list.replaceChildren();
     renderedPeriod = null;
     status.textContent = 'Đang tải bảng xếp hạng…';
     if (!requests.has(next)) {
-      requests.set(next, fetchPeriod(next).catch(error => {
+      const promise = fetchPeriod(next).catch(error => {
         requests.delete(next);
         throw error;
-      }));
+      });
+      requests.set(next, { promise, expiresAt: Date.now() + CACHE_TTL_MS });
     }
     try {
-      const items = await requests.get(next);
+      const items = await requests.get(next).promise;
       if (!expanded || period !== next || renderedPeriod === next) return;
       render(items);
       renderedPeriod = next;

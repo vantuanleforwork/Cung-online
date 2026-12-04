@@ -52,11 +52,16 @@ function input_json(int $limit = 131072) {
 }
 
 function require_schema(PDO $db, array $requirements): void {
+    static $verified = [];
+    $connId = spl_object_id($db);
     foreach ($requirements as $table => $columns) {
-        try { $actual = array_column($db->query('SHOW COLUMNS FROM `'.str_replace('`','',$table).'`')->fetchAll(PDO::FETCH_ASSOC), 'Field'); }
-        catch (PDOException $error) { throw new RuntimeException('Database migration required: missing table '.$table, 0, $error); }
+        if (!isset($verified[$connId][$table])) {
+            try { $actual = array_column($db->query('SHOW COLUMNS FROM `'.str_replace('`','',$table).'`')->fetchAll(PDO::FETCH_ASSOC), 'Field'); }
+            catch (PDOException $error) { throw new RuntimeException('Database migration required: missing table '.$table, 0, $error); }
+            $verified[$connId][$table] = array_fill_keys($actual, true);
+        }
         foreach ($columns as $column) {
-            if (!in_array($column, $actual, true)) throw new RuntimeException('Database migration required: missing column '.$table.'.'.$column);
+            if (empty($verified[$connId][$table][$column])) throw new RuntimeException('Database migration required: missing column '.$table.'.'.$column);
         }
     }
 }

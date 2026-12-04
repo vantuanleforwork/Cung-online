@@ -16,7 +16,7 @@
   const total = widget.querySelector('[data-kpi-total]');
   const marks = widget.querySelector('ol');
   const money = new Intl.NumberFormat('vi-VN');
-  let lastImage = '', lastCount = 0, lastEvent = 0, hideTimer;
+  let lastImage = '', lastCount = 0, lastEvent = 0, hideTimer, refreshTimer, inFlight = false;
   if (overlay) {
     try { lastEvent = Number(sessionStorage.getItem('kpi-last-chime')) || 0; } catch {}
   }
@@ -48,6 +48,13 @@
   }
 
   async function refresh() {
+    clearTimeout(refreshTimer);
+    if (inFlight) return;
+    if (!overlay && document.hidden) {
+      refreshTimer = setTimeout(refresh, 10000);
+      return;
+    }
+    inFlight = true;
     try {
       const response = await fetch('kpi.php', {cache:'no-store'});
       if (!response.ok) return;
@@ -90,8 +97,14 @@
     } catch {
       // Keep the last successful render during a temporary connection loss.
     } finally {
-      setTimeout(refresh, overlay ? 2500 : 10000);
+      inFlight = false;
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(refresh, overlay ? 2500 : 10000);
     }
+  }
+  if (!overlay) {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    window.addEventListener('donation:paid', refresh);
   }
   refresh();
 })();

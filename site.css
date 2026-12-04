@@ -1,6 +1,8 @@
 /* Public donation page. The form leads, community details stay secondary. */
 *,*::before,*::after{box-sizing:border-box}
 html,body{width:100%;max-width:100%;overflow-x:hidden}
+.skip-link{position:fixed;top:-100px;left:16px;z-index:100;padding:10px 16px;border-radius:var(--radius-sm);background:var(--accent);color:var(--bg);font-weight:750;text-decoration:none;transition:top .16s}
+.skip-link:focus,.skip-link:focus-visible{top:16px;outline:2px solid var(--ink);outline-offset:2px}
 .site-header,.site-shell,.site-footer{width:100%;max-width:1240px}
 .site-header { max-width: 1240px; margin: auto; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
 .site-wordmark { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-weight: 750; font-size: 15px; letter-spacing: 1.4px; }
@@ -127,7 +129,7 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 .donate-site .leaderboard-toggle:hover { color: var(--ink); background: var(--surface); }
 .history { min-width: 0; padding: 26px 30px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 14px 36px #0003; }
 .history-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-.history-head h3 { font-size: 23px; margin: 0; font-weight: 650; }
+.history-head h2, .history-head h3 { font-size: 23px; margin: 0; font-weight: 650; }
 .history-tabs { display: flex; gap: 6px; }
 .history-tab { padding: 6px 10px; font-size: 13px; color: var(--muted); background: transparent; }
 .history-tab.active { color: var(--accent); border-color: #61793a; }
@@ -202,8 +204,8 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 .payment-method{border:0;padding:0;margin:22px 0 18px}
 .payment-method legend{padding:0;margin-bottom:10px;color:var(--ink);font-weight:700}
 .payment-method-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.payment-option{display:block;margin:0;cursor:pointer}
-.payment-option input{position:absolute;opacity:0;pointer-events:none}
+.payment-option{position:relative;display:block;margin:0;cursor:pointer}
+.payment-option input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
 .payment-option-card{display:flex;align-items:center;gap:12px;min-height:66px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--field);color:var(--ink);transition:border-color .16s,background-color .16s,box-shadow .16s}
 .payment-option-card:hover{border-color:var(--accent)}
 .payment-option-usdt.requires-login .payment-option-card{opacity:.52;filter:saturate(.55)}

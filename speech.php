@@ -168,23 +168,31 @@ function provider_audio(PDO $db, string $text, array $options, ?string $elevenKe
         if (empty($options['eleven_voice_id'])) throw new SpeechProviderException('Cần chọn Voice ID ElevenLabs trước khi tạo giọng.');
         return eleven_audio($db, $text, $options, $elevenKey);
     }
-    return fpt_audio($db, $text, $options);
+    return fpt_audio($db, $text, $options, $refreshAudio);
 }
 function preview_donation() { return ['name' => 'Nguyễn Văn An', 'paid_amount' => 10000, 'tier' => 1, 'message' => 'Chúc kênh livestream phát triển thuận lợi, vạn sự như ý!']; }
 
-function fpt_audio(PDO $db, string $text, array $options) {
+function fpt_audio(PDO $db, string $text, array $options, bool $refreshAudio = false) {
     if (!function_exists('curl_init') || fpt_api_key() === '') throw new RuntimeException('Cần cấu hình API key FPT.AI và bật PHP cURL.');
     $speed = max(-3, min(3, (int)round(($options['rate'] - 1) * 6)));
     $key = hash('sha256', $text . '|' . $options['voice'] . '|' . $speed);
+    if ($refreshAudio) {
+        $db->prepare("DELETE FROM tts_audio_cache WHERE cache_key=? AND state='ready' AND created_at<NOW()-INTERVAL 1 HOUR")->execute([$key]);
+    }
     // Prevent parallel requests from billing twice for the same text/voice.
     $s = $db->prepare("INSERT IGNORE INTO tts_audio_cache(cache_key,state) VALUES(?,'generating')");
     $s->execute([$key]);
     if ($s->rowCount() === 0) {
         $s = $db->prepare('SELECT state,audio_url FROM tts_audio_cache WHERE cache_key=?'); $s->execute([$key]);
         $row = $s->fetch(PDO::FETCH_ASSOC);
-        if ($row['state'] === 'ready') return $row['audio_url'];
-        if ($row['state'] === 'failed') throw new RuntimeException('Tạo giọng FPT.AI thất bại. Kiểm tra API key/hạn mức; xóa bộ nhớ giọng trong admin để thử lại.');
-        return null;
+        if ($row && $row['state'] === 'ready' && !empty($row['audio_url'])) return $row['audio_url'];
+        if ($row && $row['state'] === 'failed') {
+            $db->prepare("DELETE FROM tts_audio_cache WHERE cache_key=? AND state='failed'")->execute([$key]);
+            return null;
+        }
+        $s = $db->prepare("UPDATE tts_audio_cache SET state='generating',created_at=NOW() WHERE cache_key=? AND state='generating' AND created_at<NOW()-INTERVAL 2 MINUTE");
+        $s->execute([$key]);
+        if ($s->rowCount() === 0) return null;
     }
     try {
         $curl = curl_init('https://api.fpt.ai/hmi/tts/v5');

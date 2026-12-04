@@ -19,7 +19,7 @@ try {
 
     $personal = $scope === 'me' && $donorId > 0;
     $donorFilter = $personal ? 'AND d.user_id = :uid' : '';
-    $s = $db->prepare("SELECT d.id, d.created_at, d.code, d.paid_amount, d.expected_amount, d.name, d.message,
+    $s = $db->prepare("SELECT d.id, d.created_at, UNIX_TIMESTAMP(d.created_at) AS created_ts, d.code, d.paid_amount, d.expected_amount, d.name, d.message,
                d.shown, d.queue_state, d.user_id, d.donation_kind, d.required_amount,
                q.id AS music_id, q.title AS music_title, COALESCE(q.video_id,d.youtube_id) AS music_video_id,
                (q.title_retry_at IS NULL OR q.title_retry_at<=NOW()) AS music_title_due,
@@ -71,10 +71,13 @@ try {
             (int)$row['paid_amount'] >= (int)$row['required_amount']
             ? ($spin['options'][$spin['winner']] ?? '') : '';
 
+        $isMe = ($donorId > 0 && isset($row['user_id']) && (int)$row['user_id'] === $donorId);
+
         return [
             'id' => (int)$row['id'],
             'created_at' => $row['created_at'],
-            'code' => (string)($row['code'] ?? ''),
+            'created_ts' => (int)($row['created_ts'] ?? 0),
+            'code' => $isMe ? (string)($row['code'] ?? '') : '',
             'amount' => $amt,
             'name' => $name,
             'message' => (string)($row['message'] ?? ''),
@@ -85,7 +88,7 @@ try {
             'roulette_result' => $winner,
             'avatar' => (string)($row['donor_avatar'] ?? ''),
             'status' => $state,
-            'is_me' => ($donorId > 0 && isset($row['user_id']) && (int)$row['user_id'] === $donorId)
+            'is_me' => $isMe
         ];
     }, $rows);
 

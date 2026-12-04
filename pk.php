@@ -24,9 +24,12 @@ function pk_layout(PDO $db): array {
 
 function pk_current(PDO $db): ?array {
     ensure_pk_schema($db);
-    $db->exec("UPDATE pk_battles SET status='finished' WHERE status='active' AND ends_at<=NOW()");
-    $battle = $db->query("SELECT *, GREATEST(0, TIMESTAMPDIFF(SECOND, NOW(), ends_at)) AS remaining_seconds FROM pk_battles WHERE status='active' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $battle = $db->query("SELECT *, (ends_at<=NOW()) AS expired, GREATEST(0, TIMESTAMPDIFF(SECOND, NOW(), ends_at)) AS remaining_seconds FROM pk_battles WHERE status='active' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
     if (!$battle) return null;
+    if (!empty($battle['expired'])) {
+        $db->exec("UPDATE pk_battles SET status='finished' WHERE status='active' AND ends_at<=NOW()");
+        return null;
+    }
     $rows = $db->prepare("SELECT o.id,o.name,o.image_path,COALESCE(SUM(d.paid_amount),0) total FROM pk_options o LEFT JOIN donations d ON d.pk_option_id=o.id AND d.pk_battle_id=? AND d.status='paid' WHERE o.active=1 OR EXISTS (SELECT 1 FROM donations old_d WHERE old_d.pk_option_id=o.id AND old_d.pk_battle_id=?) GROUP BY o.id ORDER BY o.sort_order,o.id");
     $rows->execute([(int)$battle['id'], (int)$battle['id']]);
     $options = $rows->fetchAll(PDO::FETCH_ASSOC);
@@ -58,8 +61,9 @@ function pk_save_option(PDO $db, array $input, array $file = []): void {
     $id = filter_var($input['id'] ?? 0, FILTER_VALIDATE_INT);
     $name = clean((string)($input['name'] ?? ''), 80);
     if ($id === false || $id < 0 || $name === '') throw new InvalidArgumentException('Tên option PK không được để trống.');
-    $path = '';
-    if ($id > 0) { $q=$db->prepare('SELECT image_path FROM pk_options WHERE id=?'); $q->execute([$id]); $path=(string)$q->fetchColumn(); }
+    $oldPath = '';
+    if ($id > 0) { $q=$db->prepare('SELECT image_path FROM pk_options WHERE id=?'); $q->execute([$id]); $oldPath=(string)$q->fetchColumn(); }
+    $path = $oldPath;
     if (!empty($file['tmp_name']) && is_uploaded_file($file['tmp_name'])) {
         if (($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK || (int)($file['size'] ?? 0) > 2097152) throw new InvalidArgumentException('Ảnh PK tối đa 2 MB.');
         $info = @getimagesize($file['tmp_name']);
@@ -74,6 +78,18 @@ function pk_save_option(PDO $db, array $input, array $file = []): void {
     $sort = max(0, min(999, (int)($input['sort_order'] ?? 0)));
     if ($id) $db->prepare('UPDATE pk_options SET name=?,image_path=?,active=?,sort_order=? WHERE id=?')->execute([$name,$path,$active,$sort,$id]);
     else $db->prepare('INSERT INTO pk_options(name,image_path,active,sort_order) VALUES(?,?,?,?)')->execute([$name,$path,$active,$sort]);
+    if ($oldPath !== '' && $oldPath !== $path && preg_match('~^uploads/pk/option-[a-f0-9]{24}\.(?:jpg|png|gif|webp)$~D', $oldPath)) {
+        @unlink(__DIR__ . '/' . $oldPath);
+    }
 }
 
-function pk_delete_option(PDO $db, int $id): void { ensure_pk_schema($db); $db->prepare('DELETE FROM pk_options WHERE id=?')->execute([$id]); }
+function pk_delete_option(PDO $db, int $id): void {
+    ensure_pk_schema($db);
+    $q = $db->prepare('SELECT image_path FROM pk_options WHERE id=?');
+    $q->execute([$id]);
+    $oldPath = (string)$q->fetchColumn();
+    $db->prepare('DELETE FROM pk_options WHERE id=?')->execute([$id]);
+    if ($oldPath !== '' && preg_match('~^uploads/pk/option-[a-f0-9]{24}\.(?:jpg|png|gif|webp)$~D', $oldPath)) {
+        @unlink(__DIR__ . '/' . $oldPath);
+    }
+}

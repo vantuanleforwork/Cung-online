@@ -15,4 +15,7 @@ Header always set Referrer-Policy "strict-origin-when-cross-origin"
 <FilesMatch "^(admin\.php|overlay\.html|music-preview\.html|kpi-overlay\.html|pk-preview\.html)$">
 Header always set X-Robots-Tag "noindex"
 </FilesMatch>
+<FilesMatch "\.(?:css|js|mjs|png|jpg|jpeg|gif|webp|svg|ico|mp4|webm|mp3|woff2?)$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
 </IfModule>

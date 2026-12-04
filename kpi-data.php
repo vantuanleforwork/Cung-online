@@ -1,8 +1,14 @@
 <?php
+function kpi_prefer_webp(?string $path): ?string {
+    if ($path === null || !preg_match('~^assets/kpi/mage-(?:0|25|50|75|100)\.png$~D', $path)) return $path;
+    $webp = substr($path, 0, -4) . '.webp';
+    return is_file(__DIR__ . '/' . $webp) ? $webp : $path;
+}
+
 function kpi_default_stages(): array {
     return [
-        'stage1'=>'assets/kpi/mage-25.png', 'stage2'=>'assets/kpi/mage-50.png',
-        'stage3'=>'assets/kpi/mage-75.png', 'stage4'=>'assets/kpi/mage-100.png', 'stage5'=>null,
+        'stage1'=>kpi_prefer_webp('assets/kpi/mage-25.png'), 'stage2'=>kpi_prefer_webp('assets/kpi/mage-50.png'),
+        'stage3'=>kpi_prefer_webp('assets/kpi/mage-75.png'), 'stage4'=>kpi_prefer_webp('assets/kpi/mage-100.png'), 'stage5'=>null,
     ];
 }
 
@@ -24,7 +30,10 @@ function kpi_progress(PDO $db): array {
     $total = (int)$row['collected'];
     $count = (int)$row['stage_count'];
     $stages = $row['stage_images'] === null ? kpi_default_stages() : json_decode($row['stage_images'], true, 16, JSON_THROW_ON_ERROR);
-    $base = $row['base_image'] ?: 'assets/kpi/mage-0.png';
+    foreach ($stages as $stageKey => $stagePath) {
+        if (is_string($stagePath)) $stages[$stageKey] = kpi_prefer_webp($stagePath);
+    }
+    $base = kpi_prefer_webp($row['base_image'] ?: 'assets/kpi/mage-0.png');
     $stage = kpi_stage_number($total, $target, $count);
     $reachedImages = array_filter(array_slice(array_values($stages), 0, $stage));
     return [

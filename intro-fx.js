@@ -52,7 +52,7 @@ if (global.document && typeof global.playTierIntro === 'function') {
       if (error.name === 'AbortError') throw error;
       console.error('Cinematic intro unavailable:', error);
       if (document.body.classList.contains('preview') && typeof global.notice === 'function') {
-        global.notice('Không tải được video hiệu ứng. Kiểm tra đã upload đầy đủ thư mục assets/cinematic-v024.');
+        global.notice('Không tải được video hiệu ứng. Kiểm tra đã upload đầy đủ thư mục assets/cinematic-v026.');
       }
     } finally {
       intro.hidden = true;

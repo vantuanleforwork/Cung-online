@@ -38,17 +38,18 @@
 
 <link rel="stylesheet" href="ui-tokens.css?v=32">
 <link rel="stylesheet" href="leaderboard.css?v=29">
-<link rel="stylesheet" href="site.css?v=47">
+<link rel="stylesheet" href="site.css?v=48">
 <link rel="stylesheet" href="kpi.css?v=2">
-<script src="kpi.js?v=3" defer></script>
+<script src="kpi.js?v=4" defer></script>
 <script>
 if (location.pathname.endsWith('/index.html')) {
   history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
 }
 </script>
-<script src="leaderboard.js?v=30" defer></script>
+<script src="leaderboard.js?v=31" defer></script>
 </head>
 <body class="donate-site">
+<a class="skip-link" href="#donate">Chuyển đến phần donate</a>
 <header class="site-header">
   <a class="site-wordmark" href="./" aria-label="Van Tuan Le, trang chủ"><img class="site-logo" src="assets/van-tuan-le-logo.png" width="40" height="40" alt=""> VAN TUAN LE</a>
   <a class="header-caption" href="#site-contact">CỘNG ĐỒNG</a>
@@ -258,7 +259,7 @@ if (location.pathname.endsWith('/index.html')) {
     <!-- Lịch sử các phiên donate thành công gần nhất -->
     <section id="history" class="history">
       <div class="history-head">
-        <h3>Lịch sử donate</h3>
+        <h2>Lịch sử donate</h2>
         <div class="history-tabs" id="historyTabs">
           <button type="button" class="history-tab active" data-scope="all">Gần nhất</button>
           <button type="button" class="history-tab" data-scope="me" id="tabMe" hidden>Của tôi</button>
@@ -289,7 +290,7 @@ if (location.pathname.endsWith('/index.html')) {
   <div class="site-footer-bottom"><small>© Van Tuan Le</small><a href="#donate">Về phần donate ↑</a></div>
 </footer>
 
-<script src="donation-site.js?v=42"></script>
+<script src="donation-site.js?v=43"></script>
 <script>
 const $=i=>document.getElementById(i);
 let order=null,statusTimer=null,statusGeneration=0,csrfToken='',profile=null,loggedIn=false,paymentMethodMessage='';
@@ -407,9 +408,9 @@ async function loadVoices(){
   }catch(e){}
 }
 
-function historyDate(value){
-  const date=new Date(String(value||'').replace(' ','T'));
-  return Number.isNaN(date.getTime())?String(value||''):date.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+function historyDate(value,ts){
+  const date=Number(ts)>0?new Date(Number(ts)*1000):new Date(String(value||'').replace(' ','T'));
+  return Number.isNaN(date.getTime())?String(value||''):date.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
 }
 
 function renderHistory(items,reset){
@@ -449,7 +450,7 @@ function renderHistory(items,reset){
     }
     
     const meta=document.createElement('div');meta.className='history-meta';
-    const date=document.createElement('span');date.className='history-date';date.textContent=historyDate(item.created_at);
+    const date=document.createElement('span');date.className='history-date';date.textContent=historyDate(item.created_at,item.created_ts);
     const status=document.createElement('span');status.className='history-status';status.textContent=item.status||'Thành công';
     meta.append(date,status);
     body.append(meta);
