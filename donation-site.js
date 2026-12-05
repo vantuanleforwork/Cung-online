@@ -168,15 +168,14 @@
     const cryptoSelected = document.querySelector?.('input[name="payment_method"]:checked')?.value === 'nowpayments';
     if (!cryptoSelected) {
       const quick = document.querySelectorAll('.q button');
-      const min = Number(state.settings.message_min || 10000);
-      const amounts = [...new Set([min, 20000, Number(state.settings.tier2_min || 50000), 100000, Number(state.settings.tier3_min || 200000)].filter(v => Number.isFinite(v) && v >= min))].sort((a, b) => a - b).slice(0, 5);
+      const amounts = [Number(state.settings.message_min || 8000), Number(state.settings.tier2_min || 50000), Number(state.settings.tier3_min || 200000)];
       const fmtAmt = n => String(Math.max(0, Math.floor(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       quick.forEach((btn, index) => {
         const value = amounts[index];
         btn.hidden = value === undefined;
         if (value === undefined) return;
         btn.dataset.v = String(value);
-        btn.textContent = fmtAmt(value) + 'đ';
+        btn.textContent = fmtAmt(value);
       });
       document.getElementById('amt').value = fmtAmt(state.settings.tier2_min);
     }

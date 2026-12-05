@@ -38,7 +38,7 @@
 
 <link rel="stylesheet" href="ui-tokens.css?v=32">
 <link rel="stylesheet" href="leaderboard.css?v=29">
-<link rel="stylesheet" href="site.css?v=52">
+<link rel="stylesheet" href="site.css?v=53">
 <link rel="stylesheet" href="kpi.css?v=2">
 <script src="kpi.js?v=4" defer></script>
 <script>
@@ -81,18 +81,21 @@ if (location.pathname.endsWith('/index.html')) {
       <div id="donationFields" role="tabpanel" aria-labelledby="donation-tab-message">
 
       <label for="amt"><span class="step">01</span><span id="amountLabel">Số tiền ủng hộ (VNĐ)</span></label>
-      <div class="amount-field">
-        <input id="amt" type="text" value="50.000" inputmode="numeric" autocomplete="off" aria-describedby="amountError">
-        <span id="amountUnit">VNĐ</span>
+      <div class="amount-field" id="amountFieldBox">
+        <div class="amount-value-wrap">
+          <div class="amount-value-stack">
+            <span id="amountMirror" class="amount-mirror" aria-hidden="true">50.000</span>
+            <input id="amt" type="text" size="1" value="50.000" inputmode="numeric" autocomplete="off" aria-describedby="amountError">
+          </div>
+          <span id="amountUnit" class="amount-unit">đ</span>
+        </div>
+        <div class="q" role="group" aria-label="Mức tiền gợi ý">
+          <button type="button" data-v="8000">8.000</button>
+          <button type="button" data-v="50000" aria-pressed="true">50.000</button>
+          <button type="button" data-v="200000">200.000</button>
+        </div>
       </div>
       <div id="amountError" role="alert" aria-live="polite"></div>
-      <div class="q">
-        <button type="button" data-v="10000">10.000đ</button>
-        <button type="button" data-v="20000">20.000đ</button>
-        <button type="button" data-v="50000" aria-pressed="true">50.000đ</button>
-        <button type="button" data-v="100000">100.000đ</button>
-        <button type="button" data-v="200000">200.000đ</button>
-      </div>
       <fieldset class="payment-method" aria-describedby="paymentMethodHint">
         <legend><span class="step">02</span>Phương thức thanh toán</legend>
         <div class="payment-method-options">
@@ -174,7 +177,10 @@ if (location.pathname.endsWith('/index.html')) {
         <h2 id="rouletteOddsTitle">Các ô và tỉ lệ trúng</h2>
         <dl id="rouletteOddsList" aria-live="polite"></dl>
       </section>
-      <button class="go" id="go" type="button">Tạo mã QR donate &nbsp; ↗</button>
+      <div class="donate-actions">
+        <a id="loginToShowName" class="go-login" href="google-auth.php?action=login">Đăng nhập để hiển thị tên</a>
+        <button class="go" id="go" type="button">Donate ẩn danh &nbsp; ↗</button>
+      </div>
       <p class="privacy-note" id="donatePrivacy" hidden><span id="privacyMember">Tên, avatar, cấp donate và lời nhắn sẽ hiển thị trực tiếp trên livestream.</span></p>
       <div id="err" role="alert"></div>
       <div class="profile-skin-status" id="donateTestStatus" role="status"></div>
@@ -207,31 +213,26 @@ if (location.pathname.endsWith('/index.html')) {
 
   </main>
 
-    <!-- Lịch sử các phiên donate thành công gần nhất -->
-    <section id="history" class="history">
-      <div class="history-head">
-        <h2>Lịch sử donate</h2>
-        <div class="history-tabs" id="historyTabs">
-          <button type="button" class="history-tab active" data-scope="all">Gần nhất</button>
-          <button type="button" class="history-tab" data-scope="me" id="tabMe" hidden>Của tôi</button>
-        </div>
+    <section class="leaderboard" aria-labelledby="leaderboardTitle">
+      <h2 id="leaderboardTitle">Top donate</h2>
+      <div class="leaderboard-tabs" role="tablist" aria-label="Thời gian xếp hạng">
+        <button id="leaderboard-day" class="leaderboard-tab" type="button" role="tab" data-period="day" aria-selected="true" aria-controls="leaderboardPanel">Ngày</button>
+        <button id="leaderboard-month" class="leaderboard-tab" type="button" role="tab" data-period="month" aria-selected="false" aria-controls="leaderboardPanel" tabindex="-1">Tháng</button>
+        <button id="leaderboard-all" class="leaderboard-tab" type="button" role="tab" data-period="all" aria-selected="false" aria-controls="leaderboardPanel" tabindex="-1">Tổng</button>
       </div>
-      <div id="historyList" class="history-list"></div>
-      <p id="historyEmpty" class="history-empty" hidden>Chưa có lượt donate thành công nào.</p>
-      <button id="historyMore" type="button" class="history-more" hidden>Xem thêm</button>
+      <div id="leaderboardPanel" hidden role="tabpanel" aria-labelledby="leaderboard-day">
+        <ol id="leaderboardList" class="leaderboard-list"></ol>
+        <p id="leaderboardStatus" class="leaderboard-status" role="status"></p>
+      </div>
+      <button id="leaderboardToggle" class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="leaderboardPanel">Hiển thị</button>
     </section>
   </div>
 
   <aside class="intro">
     <h1>Donate cho<br><em>Van Tuan Le</em></h1>
 
-    <section class="account" id="account">
-      <div id="signedOut">
-        <strong>Donate nhanh, không cần đăng nhập</strong>
-        <p class="sub">Donate giấu tên ngay bên cạnh. Đăng nhập Google để lưu tên, avatar và tích lũy cấp độ.</p>
-        <a class="account-button" href="google-auth.php?action=login">Tiếp tục với Google</a>
-      </div>
-      <div id="signedIn" hidden>
+    <section class="account" id="account" hidden>
+      <div id="signedIn">
         <div class="account-head">
           <img id="profileAvatar" alt="" referrerpolicy="no-referrer">
           <div><strong id="profileName"></strong><br><span id="profileEmail" class="sub"></span></div>
@@ -262,19 +263,20 @@ if (location.pathname.endsWith('/index.html')) {
       </div>
     </section>
 
-    <section class="leaderboard" aria-labelledby="leaderboardTitle">
-      <h2 id="leaderboardTitle">Top donate</h2>
-      <div class="leaderboard-tabs" role="tablist" aria-label="Thời gian xếp hạng">
-        <button id="leaderboard-day" class="leaderboard-tab" type="button" role="tab" data-period="day" aria-selected="true" aria-controls="leaderboardPanel">Ngày</button>
-        <button id="leaderboard-month" class="leaderboard-tab" type="button" role="tab" data-period="month" aria-selected="false" aria-controls="leaderboardPanel" tabindex="-1">Tháng</button>
-        <button id="leaderboard-all" class="leaderboard-tab" type="button" role="tab" data-period="all" aria-selected="false" aria-controls="leaderboardPanel" tabindex="-1">Tổng</button>
+    <!-- Lịch sử các phiên donate thành công gần nhất -->
+    <section id="history" class="history">
+      <div class="history-head">
+        <h2>Lịch sử donate</h2>
+        <div class="history-tabs" id="historyTabs">
+          <button type="button" class="history-tab active" data-scope="all">Gần nhất</button>
+          <button type="button" class="history-tab" data-scope="me" id="tabMe" hidden>Của tôi</button>
+        </div>
       </div>
-      <div id="leaderboardPanel" hidden role="tabpanel" aria-labelledby="leaderboard-day">
-        <ol id="leaderboardList" class="leaderboard-list"></ol>
-        <p id="leaderboardStatus" class="leaderboard-status" role="status"></p>
-      </div>
-      <button id="leaderboardToggle" class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="leaderboardPanel">Hiển thị</button>
+      <div id="historyList" class="history-list"></div>
+      <p id="historyEmpty" class="history-empty" hidden>Chưa có lượt donate thành công nào.</p>
+      <button id="historyMore" type="button" class="history-more" hidden>Xem thêm</button>
     </section>
+
     <section id="musicQueueSection" class="history music-queue" aria-labelledby="musicQueueTitle">
       <h2 id="musicQueueTitle">Hàng đợi nhạc</h2>
       <p id="musicQueueStatus" class="sub" role="status">Đang tải hàng đợi…</p>
@@ -305,7 +307,7 @@ if (location.pathname.endsWith('/index.html')) {
   <div class="site-footer-bottom"><small>© Van Tuan Le</small><a href="#donate">Về phần donate ↑</a></div>
 </footer>
 
-<script src="donation-site.js?v=46"></script>
+<script src="donation-site.js?v=47"></script>
 <script src="voice-recorder.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i);
@@ -617,6 +619,12 @@ function parseAmount(raw,crypto){
   const digits=text.replace(/\./g,'');
   return /^\d+$/.test(digits)?Number(digits):NaN;
 }
+function syncAmountMirror(){
+  const mirror=$('amountMirror');
+  if(!mirror)return;
+  const val=$('amt').value;
+  mirror.textContent=val===''?'0':val;
+}
 function formatAmountInput(){
   const input=$('amt');
   const crypto=(document.querySelector?.('input[name="payment_method"]:checked')?.value||'bank')==='nowpayments';
@@ -649,6 +657,7 @@ function usdtMinimum(){
   return Number.isFinite(kindMin)?Math.max(minUsdt,kindMin):minUsdt;
 }
 function upd(){
+  syncAmountMirror();
   const raw=$('amt').value.trim(),m=$('msg');
   const minimum=CungDonate.minimum();
   const paymentMethod=document.querySelector?.('input[name="payment_method"]:checked')?.value||'bank';
@@ -683,9 +692,7 @@ function syncPaymentAvailability(){
 }
 function bankQuickAmounts(){
   const s=CungDonate.settings||{};
-  const min=Number(s.message_min||10000);
-  const raw=[min,20000,Number(s.tier2_min||50000),100000,Number(s.tier3_min||200000)];
-  return [...new Set(raw.filter(v=>Number.isFinite(v)&&v>=min))].sort((x,y)=>x-y).slice(0,5);
+  return [Number(s.message_min||8000),Number(s.tier2_min||50000),Number(s.tier3_min||200000)];
 }
 function syncPaymentMethodInput(method){
   const input=$('amt'), crypto=method==='nowpayments';
@@ -693,18 +700,18 @@ function syncPaymentMethodInput(method){
   const cryptoMin=usdtMinimum(network);
   $('cryptoNetworkRow').hidden=!crypto;
   $('amountLabel').textContent=crypto?'Số tiền ủng hộ (USDT)':'Số tiền ủng hộ (VNĐ)';
-  $('amountUnit').textContent=crypto?'USDT':'VNĐ';
-  const bankMin=Number(CungDonate.minimum()||10000);
+  $('amountUnit').textContent=crypto?'USDT':'đ';
+  const bankMin=Number(CungDonate.minimum()||8000);
   input.inputMode=crypto?'decimal':'numeric';
   const current=parseAmount(input.value,crypto);
   if(crypto){
     if(!Number.isFinite(current)||current<cryptoMin||current>2000) input.value=String(cryptoMin);
-    const quick=[String(Math.max(7.5,cryptoMin)),'10','20','50'];
+    const quick=[String(Math.max(7.5,cryptoMin)),'10','20'];
     document.querySelectorAll('.q button').forEach((b,i)=>{
       const v=quick[i];
       b.hidden=!v;
       if(!v)return;
-      b.dataset.v=v;b.textContent=v+' USDT';b.setAttribute('aria-pressed',String(parseAmount(input.value,true)===Number(v)));
+      b.dataset.v=v;b.textContent=v;b.setAttribute('aria-pressed',String(parseAmount(input.value,true)===Number(v)));
     });
   }else{
     const quick=bankQuickAmounts();
@@ -715,10 +722,15 @@ function syncPaymentMethodInput(method){
       const v=quick[i];
       b.hidden=v===undefined;
       if(v===undefined)return;
-      b.dataset.v=String(v);b.textContent=formatVnd(v)+'đ';b.setAttribute('aria-pressed',String(parseAmount(input.value,false)===v));
+      b.dataset.v=String(v);b.textContent=formatVnd(v);b.setAttribute('aria-pressed',String(parseAmount(input.value,false)===v));
     });
   }
+  syncAmountMirror();
 }
+$('amountFieldBox')?.addEventListener?.('click',e=>{
+  if(e.target?.closest?.('.q'))return;
+  $('amt').focus?.();
+});
 document.querySelectorAll('.q button').forEach(b=>b.onclick=()=>{
   const crypto=(document.querySelector?.('input[name="payment_method"]:checked')?.value||'bank')==='nowpayments';
   $('amt').value=crypto?b.dataset.v:formatVnd(b.dataset.v);
@@ -751,7 +763,9 @@ async function loadProfile(){
     csrfToken=d.csrf||'';$('logoutCsrf').value=csrfToken;
     const allowed=!!d.logged_in;loggedIn=allowed;
     syncPaymentAvailability();
-    $('signedOut').hidden=allowed;$('signedIn').hidden=!allowed;
+    const acc=$('account');if(acc)acc.hidden=!allowed;
+    const signedIn=$('signedIn');if(signedIn)signedIn.hidden=!allowed;
+    const loginBtn=$('loginToShowName');if(loginBtn)loginBtn.hidden=allowed;
     if(!allowed)renderHeaderAccount(null);
     $('tabMe').hidden=!allowed;
     if(allowed){
@@ -763,7 +777,7 @@ async function loadProfile(){
       const pkOpts=CungDonate.settings?.pk_options||[];
       pkTab.hidden=(!CungDonate.settings?.pk_enabled&&!CungDonate.testAccount)||pkOpts.length<2;
     }
-    $('go').textContent=CungDonate.testAccount?'Gửi donate test ↗':'Tạo mã QR donate ↗';
+    $('go').textContent=CungDonate.testAccount?'Gửi donate test ↗':(allowed?'Tạo QR donate ↗':'Donate ẩn danh ↗');
     $('donatePrivacy').hidden=!allowed;
     upd();
   }catch(e){

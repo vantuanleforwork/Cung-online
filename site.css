@@ -44,14 +44,23 @@ label { display: block; margin: 24px 0 10px; font-weight: 650; font-size: 16px; 
 .step { margin-right: 10px; color: var(--muted); font-size: 13px; font-weight: 500; }
 input, textarea, select { width: 100%; }
 textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
-.amount-field { position: relative; }
-.amount-field input { font-size: 40px; font-weight: 700; letter-spacing: -1.5px; padding: 16px 68px 16px 18px; }
-.amount-field span { position: absolute; top: 50%; right: 18px; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+.amount-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px 12px 18px; background: var(--field); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: text; transition: border-color .16s; }
+.amount-field:focus-within { border-color: var(--accent); }
+.amount-value-wrap { display: inline-flex; align-items: baseline; flex: 1 1 auto; min-width: 0; max-width: 100%; overflow: hidden; }
+.amount-value-stack { display: inline-grid; align-items: baseline; min-width: 24px; max-width: 100%; }
+.amount-mirror, .amount-field input { grid-area: 1 / 1; font-size: 38px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.15; font-family: inherit; padding: 0; margin: 0; }
+.amount-mirror { visibility: hidden; white-space: pre; pointer-events: none; }
+.amount-field input { width: 100%; min-width: 1ch; border: 0; border-radius: 0; background: transparent; color: var(--ink); outline: none; }
+.amount-field input:focus { border: 0; }
+.amount-unit { color: var(--accent); font-size: 24px; font-weight: 700; margin-left: 2px; flex: 0 0 auto; user-select: none; }
 #amountError, #err, #profileError { color: var(--danger); font-size: 14px; min-height: 1.2em; margin-top: 6px; }
 #amountError:empty, #err:empty, #profileError:empty { display: none; }
-.q { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-top: 12px; }
-.q button { padding: 10px 6px; font-size: 14px; white-space: nowrap; }
+.q { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+.q button { width: auto; padding: 7px 11px; font-size: 13px; font-weight: 700; white-space: nowrap; border-radius: var(--radius-sm); }
 .q button[aria-pressed=true] { background: #263c24; border-color: var(--accent); color: var(--accent); }
+.donate-actions { display: grid; gap: 10px; margin-top: 28px; }
+.go-login { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--field); color: var(--ink); font-weight: 700; text-decoration: none; text-align: center; }
+.go-login:hover { border-color: var(--accent); color: var(--accent); background: #18293b; }
 .row { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; color: var(--muted); font-size: 13px; }
 #cnt { white-space: nowrap; }
 .voice-select-box { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
@@ -68,7 +77,7 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 .roulette-odds dt { min-width: 0; overflow-wrap: anywhere; }
 .roulette-odds dd { margin: 0; color: var(--accent); font-weight: 650; font-variant-numeric: tabular-nums; }
 .go, .account-button { background: var(--accent); color: var(--bg); border: 1px solid var(--accent); font-weight: 750; }
-.go { width: 100%; margin-top: 28px; padding: 16px; font-size: 16px; }
+.go { width: 100%; margin-top: 0; padding: 16px; font-size: 16px; }
 .go:hover:not(:disabled), .account-button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .privacy-note { color: var(--muted); font-size: 13px; margin: 12px 0 0; line-height: 1.7; }
 .privacy-login { color: #8dccff; font-weight: 750; }
@@ -81,7 +90,7 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 .anonymous-dialog-actions button, .anonymous-dialog-actions .account-button { min-height: 44px; }
 .anonymous-dialog-actions button { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 750; }
 .anonymous-dialog-actions .account-button { display: inline-flex; align-items: center; }
-.intro .account { margin-top: 24px; padding: 24px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 10px 30px #0002; }
+.intro .account { margin-top: 0; margin-bottom: 24px; padding: 24px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 10px 30px #0002; }
 .account strong { font-size: 18px; }
 .intro .account p { color: var(--muted); margin: 6px 0 16px; font-size: 14px; }
 .account-button { display: inline-block; text-decoration: none; border-radius: var(--radius-sm); padding: 10px 16px; font-size: 15px; }
@@ -116,7 +125,7 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 .profile-editor form { padding-top: var(--space-2); }
 .account small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
 .account .logout { background: transparent; color: var(--muted); padding: 6px 12px; font-size: 14px; }
-.donate-site .leaderboard { margin-top: 24px; padding: 24px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 10px 30px #0002; }
+.donate-site .leaderboard { margin-top: 0; padding: 24px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 10px 30px #0002; }
 .donate-site .leaderboard h2 { font: 700 24px/1.4 var(--font-ui); margin-bottom: 16px; }
 .donate-site .leaderboard-tabs { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .donate-site .leaderboard-tab { color: var(--muted); }
@@ -160,17 +169,20 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
   .site-shell { display: flex; flex-direction: column; margin-top: 32px; padding: 0 16px; gap: 0; }
   .intro, .donation-column { display: contents; }
   .site-shell > * { min-width: 0; max-width: 100%; }
-  .site-shell > .intro > :is(.brand,h1,.intro-copy,.account,.leaderboard,.music-queue,.pk-progress,.daily-kpi), .donation-column, main { width: 100%; }
+  .site-shell > .intro > :is(.brand,h1,.intro-copy,.account,#history,.music-queue,.pk-progress,.daily-kpi), .donation-column, main { width: 100%; }
   .intro h1 { order: 1; margin: 0 0 var(--space-6); font-size: 42px; letter-spacing: -2px; }
   .donation-panel { order: 2; margin-bottom: var(--space-6); }
   .intro .account { order: 3; margin: 0 0 var(--space-6); }
   #history { order: 4; width: 100%; margin: 0 0 var(--space-6); }
-  .intro .music-queue, .intro .pk-progress { order: 5; margin: 0 0 var(--space-6); }
-  .donate-site .leaderboard { order: 6; margin: 0 0 var(--space-6); }
+  .donate-site .leaderboard { order: 5; margin: 0 0 var(--space-6); }
+  .intro .music-queue, .intro .pk-progress { order: 6; margin: 0 0 var(--space-6); }
   .intro .daily-kpi { order: 7; }
   main, .history { padding: 22px 18px; }
   .intro .account, .donate-site .leaderboard { padding: 20px; }
-  .amount-field input { font-size: 34px; }
+  .amount-field { padding: 12px; gap: 10px; }
+  .amount-mirror, .amount-field input { font-size: 32px; }
+  .amount-unit { font-size: 20px; }
+  .q { width: 100%; justify-content: flex-end; }
   .payment-method, .payment-method-options, .crypto-network, .crypto-network-options, #donationFields, #f { min-width: 0; max-width: 100%; }
   .row { flex-wrap: wrap; }
   .anonymous-dialog { padding: 22px 18px; }
