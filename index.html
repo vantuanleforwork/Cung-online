@@ -38,7 +38,7 @@
 
 <link rel="stylesheet" href="ui-tokens.css?v=32">
 <link rel="stylesheet" href="leaderboard.css?v=29">
-<link rel="stylesheet" href="site.css?v=53">
+<link rel="stylesheet" href="site.css?v=54">
 <link rel="stylesheet" href="kpi.css?v=2">
 <script src="kpi.js?v=4" defer></script>
 <script>
@@ -52,14 +52,16 @@ if (location.pathname.endsWith('/index.html')) {
 <a class="skip-link" href="#donate">Chuyển đến phần donate</a>
 <header class="site-header">
   <a class="site-wordmark" href="./" aria-label="Van Tuan Le, trang chủ"><img class="site-logo" src="assets/van-tuan-le-logo.png" width="40" height="40" alt=""> VAN TUAN LE</a>
-  <a class="header-caption" href="#site-contact">CỘNG ĐỒNG</a>
-  <a class="header-account" id="headerAccount" href="google-auth.php?action=login">
-    <span id="headerLogin">Đăng nhập</span>
-    <span class="header-avatar" id="headerAvatar" hidden>
-      <img id="headerAvatarImage" alt="" referrerpolicy="no-referrer" hidden>
-      <span id="headerAvatarInitial" aria-hidden="true"></span>
-    </span>
-  </a>
+  <div class="header-actions">
+    <a class="header-caption" href="#site-contact">CỘNG ĐỒNG</a>
+    <a class="header-account" id="headerAccount" href="google-auth.php?action=login">
+      <span id="headerLogin">Đăng nhập</span>
+      <span class="header-avatar" id="headerAvatar" hidden>
+        <img id="headerAvatarImage" alt="" referrerpolicy="no-referrer" hidden>
+        <span id="headerAvatarInitial" aria-hidden="true"></span>
+      </span>
+    </a>
+  </div>
 </header>
 
 <div class="site-shell">
@@ -84,14 +86,14 @@ if (location.pathname.endsWith('/index.html')) {
       <div class="amount-field" id="amountFieldBox">
         <div class="amount-value-wrap">
           <div class="amount-value-stack">
-            <span id="amountMirror" class="amount-mirror" aria-hidden="true">50.000</span>
-            <input id="amt" type="text" size="1" value="50.000" inputmode="numeric" autocomplete="off" aria-describedby="amountError">
+            <span id="amountMirror" class="amount-mirror" aria-hidden="true">8.000</span>
+            <input id="amt" type="text" size="1" value="8.000" inputmode="numeric" autocomplete="off" aria-describedby="amountError">
           </div>
           <span id="amountUnit" class="amount-unit">đ</span>
         </div>
         <div class="q" role="group" aria-label="Mức tiền gợi ý">
-          <button type="button" data-v="8000">8.000</button>
-          <button type="button" data-v="50000" aria-pressed="true">50.000</button>
+          <button type="button" data-v="8000" aria-pressed="true">8.000</button>
+          <button type="button" data-v="50000">50.000</button>
           <button type="button" data-v="200000">200.000</button>
         </div>
       </div>
@@ -226,10 +228,6 @@ if (location.pathname.endsWith('/index.html')) {
       </div>
       <button id="leaderboardToggle" class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="leaderboardPanel">Hiển thị</button>
     </section>
-  </div>
-
-  <aside class="intro">
-    <h1>Donate cho<br><em>Van Tuan Le</em></h1>
 
     <section class="account" id="account" hidden>
       <div id="signedIn">
@@ -262,6 +260,10 @@ if (location.pathname.endsWith('/index.html')) {
         <form action="google-auth.php?action=logout" method="post"><input type="hidden" name="csrf" id="logoutCsrf"><button class="logout" type="submit">Đăng xuất</button></form>
       </div>
     </section>
+  </div>
+
+  <aside class="intro">
+    <h1>Donate cho<br><em>Van Tuan Le</em></h1>
 
     <!-- Lịch sử các phiên donate thành công gần nhất -->
     <section id="history" class="history">
@@ -307,7 +309,7 @@ if (location.pathname.endsWith('/index.html')) {
   <div class="site-footer-bottom"><small>© Van Tuan Le</small><a href="#donate">Về phần donate ↑</a></div>
 </footer>
 
-<script src="donation-site.js?v=47"></script>
+<script src="donation-site.js?v=48"></script>
 <script src="voice-recorder.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i);
@@ -715,8 +717,7 @@ function syncPaymentMethodInput(method){
     });
   }else{
     const quick=bankQuickAmounts();
-    const tier2=Number(CungDonate.settings?.tier2_min||50000);
-    if(!Number.isFinite(current)||current<bankMin||!Number.isInteger(current)) input.value=formatVnd(Math.max(tier2,bankMin));
+    if(!Number.isFinite(current)||current<bankMin||!Number.isInteger(current)) input.value=formatVnd(bankMin);
     else input.value=formatVnd(current);
     document.querySelectorAll('.q button').forEach((b,i)=>{
       const v=quick[i];

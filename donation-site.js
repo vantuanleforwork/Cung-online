@@ -38,7 +38,7 @@
   const field = document.getElementById('musicLinkField');
   let loading = false;
   let queueItems = '';
-  function refreshForm() {
+  function refreshForm(resetToMinimum = false) {
     buttons.forEach(button => {
       const active = button.dataset.donationKind === state.kind;
       button.setAttribute('aria-selected',String(active));
@@ -89,14 +89,18 @@
     const cryptoMode = document.querySelector('input[name="payment_method"]:checked')?.value === 'nowpayments';
     const currentAmt = Number(String(document.getElementById('amt').value || '').replace(/\./g, ''));
     const fmtAmt = n => String(Math.max(0, Math.floor(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const amount = document.getElementById('amt');
     if (roulette) {
       document.getElementById('rouletteRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ mỗi lượt';
-      const amount = document.getElementById('amt');
-      if (!cryptoMode && (!Number.isFinite(currentAmt) || currentAmt < state.minimum())) amount.value = fmtAmt(state.minimum());
     }
-    if (voiceMode) {
-      const amount = document.getElementById('amt');
-      if (!cryptoMode && (!Number.isFinite(currentAmt) || currentAmt < state.minimum())) amount.value = fmtAmt(state.minimum());
+    if (!cryptoMode) {
+      if (resetToMinimum || !Number.isFinite(currentAmt) || currentAmt < state.minimum()) {
+        amount.value = fmtAmt(state.minimum());
+      }
+    } else if (resetToMinimum) {
+      const rate = Number(state.settings?.usdt_vnd_rate) > 0 ? Number(state.settings.usdt_vnd_rate) : 26000;
+      const baseMin = Number(state.settings?.usdt_min) > 0 ? Number(state.settings.usdt_min) : 7.5;
+      amount.value = String(Math.max(baseMin, Math.ceil((state.minimum() / rate) * 10) / 10));
     }
     if (pk) document.getElementById('pkRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ · PK diễn ra '+Math.round(Number(state.settings.pk_duration)/60)+' phút';
     document.getElementById('musicRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ · Tối đa '+state.settings.music_seconds+' giây/bài · Chỉ phát sau khi quản trị viên kiểm tra quyền sử dụng.'+(!state.settings.music_enabled&&!state.testAccount?' · Hiện tạm dừng nhận nhạc.':'');
@@ -104,11 +108,11 @@
   }
   buttons.forEach(button => button.addEventListener('click', () => {
     state.kind = button.dataset.donationKind;
-    refreshForm();
+    refreshForm(true);
   }));
   modeButtons.forEach(button => button.addEventListener('click', () => {
     state.messageMode = button.dataset.messageMode === 'voice' ? 'voice' : 'text';
-    refreshForm();
+    refreshForm(true);
   }));
   buttons.forEach(button => button.addEventListener('keydown', event => {
     let target;
@@ -121,7 +125,7 @@
     if (!target) return;
     event.preventDefault(); target.click(); target.focus();
   }));
-  wheelSelect?.addEventListener('change', refreshForm);
+  wheelSelect?.addEventListener('change', () => refreshForm(true));
   async function loadQueue() {
     if (loading || document.hidden) return;
     loading = true;
@@ -177,9 +181,9 @@
         btn.dataset.v = String(value);
         btn.textContent = fmtAmt(value);
       });
-      document.getElementById('amt').value = fmtAmt(state.settings.tier2_min);
+      document.getElementById('amt').value = fmtAmt(state.minimum());
     }
-    refreshForm();
+    refreshForm(true);
   }).catch(error => { document.getElementById('err').textContent = error.message; });
   loadQueue();
   setInterval(loadQueue,10000);

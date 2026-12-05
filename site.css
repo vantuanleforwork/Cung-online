@@ -10,7 +10,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .header-caption, .brand { color: var(--muted); font-size: var(--text-xs); letter-spacing: 1.8px; font-weight: 650; }
 .header-caption { text-decoration: none; }
 .header-caption:hover { color: var(--accent); }
-.header-account { display: none; color: var(--ink); text-decoration: none; font-size: var(--text-xs); font-weight: 650; }
+.header-actions { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+.header-account { display: inline-flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none; font-size: var(--text-xs); font-weight: 650; flex-shrink: 0; }
 .header-account:hover { color: var(--accent); }
 #headerLogin { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--space-2) var(--space-4); border: 1px solid var(--accent); border-radius: var(--radius-sm); background: var(--accent); color: var(--bg); font-weight: 750; box-shadow: 0 0 16px #c5f46726; transition: background-color .16s, border-color .16s, box-shadow .16s; }
 .header-account:hover #headerLogin { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 0 20px #c5f46740; }
@@ -90,9 +91,9 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 .anonymous-dialog-actions button, .anonymous-dialog-actions .account-button { min-height: 44px; }
 .anonymous-dialog-actions button { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 750; }
 .anonymous-dialog-actions .account-button { display: inline-flex; align-items: center; }
-.intro .account { margin-top: 0; margin-bottom: 24px; padding: 24px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 10px 30px #0002; }
+.donate-site .account { margin-top: 0; padding: 24px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 10px 30px #0002; }
 .account strong { font-size: 18px; }
-.intro .account p { color: var(--muted); margin: 6px 0 16px; font-size: 14px; }
+.donate-site .account p { color: var(--muted); margin: 6px 0 16px; font-size: 14px; }
 .account-button { display: inline-block; text-decoration: none; border-radius: var(--radius-sm); padding: 10px 16px; font-size: 15px; }
 .account-head { display: flex; align-items: center; gap: 12px; }
 .account-head > div { min-width: 0; overflow-wrap: anywhere; }
@@ -165,20 +166,21 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
   .site-header { padding: 18px 20px; }
   .header-caption { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-xs); letter-spacing: 1px; }
   .site-wordmark { display: none; }
-  .header-account { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-left: var(--space-4); flex-shrink: 0; }
+  .header-actions { width: 100%; justify-content: space-between; margin-left: 0; }
+  .header-account { min-width: 44px; min-height: 44px; }
   .site-shell { display: flex; flex-direction: column; margin-top: 32px; padding: 0 16px; gap: 0; }
   .intro, .donation-column { display: contents; }
   .site-shell > * { min-width: 0; max-width: 100%; }
-  .site-shell > .intro > :is(.brand,h1,.intro-copy,.account,#history,.music-queue,.pk-progress,.daily-kpi), .donation-column, main { width: 100%; }
+  .site-shell > .intro > :is(.brand,h1,.intro-copy,#history,.music-queue,.pk-progress,.daily-kpi), .donation-column, main { width: 100%; }
   .intro h1 { order: 1; margin: 0 0 var(--space-6); font-size: 42px; letter-spacing: -2px; }
   .donation-panel { order: 2; margin-bottom: var(--space-6); }
-  .intro .account { order: 3; margin: 0 0 var(--space-6); }
-  #history { order: 4; width: 100%; margin: 0 0 var(--space-6); }
-  .donate-site .leaderboard { order: 5; margin: 0 0 var(--space-6); }
+  #history { order: 3; width: 100%; margin: 0 0 var(--space-6); }
+  .donate-site .leaderboard { order: 4; margin: 0 0 var(--space-6); }
+  .donate-site .account { order: 5; width: 100%; margin: 0 0 var(--space-6); }
   .intro .music-queue, .intro .pk-progress { order: 6; margin: 0 0 var(--space-6); }
   .intro .daily-kpi { order: 7; }
   main, .history { padding: 22px 18px; }
-  .intro .account, .donate-site .leaderboard { padding: 20px; }
+  .donate-site .account, .donate-site .leaderboard { padding: 20px; }
   .amount-field { padding: 12px; gap: 10px; }
   .amount-mirror, .amount-field input { font-size: 32px; }
   .amount-unit { font-size: 20px; }
