@@ -87,17 +87,18 @@
     const pkField = document.getElementById('pkField');
     if (pkField) pkField.hidden = !pk;
     const cryptoMode = document.querySelector('input[name="payment_method"]:checked')?.value === 'nowpayments';
+    const currentAmt = Number(String(document.getElementById('amt').value || '').replace(/\./g, ''));
+    const fmtAmt = n => String(Math.max(0, Math.floor(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     if (roulette) {
       document.getElementById('rouletteRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ mỗi lượt';
       const amount = document.getElementById('amt');
-      if (!cryptoMode && Number(amount.value) < state.minimum()) amount.value = state.minimum();
+      if (!cryptoMode && (!Number.isFinite(currentAmt) || currentAmt < state.minimum())) amount.value = fmtAmt(state.minimum());
     }
     if (voiceMode) {
       const amount = document.getElementById('amt');
-      if (!cryptoMode && Number(amount.value) < state.minimum()) amount.value = state.minimum();
+      if (!cryptoMode && (!Number.isFinite(currentAmt) || currentAmt < state.minimum())) amount.value = fmtAmt(state.minimum());
     }
     if (pk) document.getElementById('pkRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ · PK diễn ra '+Math.round(Number(state.settings.pk_duration)/60)+' phút';
-    if (!cryptoMode) document.getElementById('amt').min = state.minimum();
     document.getElementById('musicRule').textContent = 'Tối thiểu '+state.minimum().toLocaleString('vi-VN')+'đ · Tối đa '+state.settings.music_seconds+' giây/bài · Chỉ phát sau khi quản trị viên kiểm tra quyền sử dụng.'+(!state.settings.music_enabled&&!state.testAccount?' · Hiện tạm dừng nhận nhạc.':'');
     if (window.upd) window.upd();
   }
@@ -167,10 +168,17 @@
     const cryptoSelected = document.querySelector?.('input[name="payment_method"]:checked')?.value === 'nowpayments';
     if (!cryptoSelected) {
       const quick = document.querySelectorAll('.q button');
-      [state.settings.message_min,state.settings.tier2_min,state.settings.tier3_min].forEach((value,index) => {
-        if (quick[index]) { quick[index].dataset.v = value; quick[index].textContent = Number(value).toLocaleString('vi-VN')+'đ'; }
+      const min = Number(state.settings.message_min || 10000);
+      const amounts = [...new Set([min, 20000, Number(state.settings.tier2_min || 50000), 100000, Number(state.settings.tier3_min || 200000)].filter(v => Number.isFinite(v) && v >= min))].sort((a, b) => a - b).slice(0, 5);
+      const fmtAmt = n => String(Math.max(0, Math.floor(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      quick.forEach((btn, index) => {
+        const value = amounts[index];
+        btn.hidden = value === undefined;
+        if (value === undefined) return;
+        btn.dataset.v = String(value);
+        btn.textContent = fmtAmt(value) + 'đ';
       });
-      document.getElementById('amt').value = state.settings.tier2_min;
+      document.getElementById('amt').value = fmtAmt(state.settings.tier2_min);
     }
     refreshForm();
   }).catch(error => { document.getElementById('err').textContent = error.message; });

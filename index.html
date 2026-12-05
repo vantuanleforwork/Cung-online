@@ -38,7 +38,7 @@
 
 <link rel="stylesheet" href="ui-tokens.css?v=32">
 <link rel="stylesheet" href="leaderboard.css?v=29">
-<link rel="stylesheet" href="site.css?v=51">
+<link rel="stylesheet" href="site.css?v=52">
 <link rel="stylesheet" href="kpi.css?v=2">
 <script src="kpi.js?v=4" defer></script>
 <script>
@@ -82,8 +82,16 @@ if (location.pathname.endsWith('/index.html')) {
 
       <label for="amt"><span class="step">01</span><span id="amountLabel">Số tiền ủng hộ (VNĐ)</span></label>
       <div class="amount-field">
-        <input id="amt" type="number" min="10000" max="50000000" step="1000" value="50000" inputmode="decimal" aria-describedby="amountError amountPreview">
+        <input id="amt" type="text" value="50.000" inputmode="numeric" autocomplete="off" aria-describedby="amountError">
         <span id="amountUnit">VNĐ</span>
+      </div>
+      <div id="amountError" role="alert" aria-live="polite"></div>
+      <div class="q">
+        <button type="button" data-v="10000">10.000đ</button>
+        <button type="button" data-v="20000">20.000đ</button>
+        <button type="button" data-v="50000" aria-pressed="true">50.000đ</button>
+        <button type="button" data-v="100000">100.000đ</button>
+        <button type="button" data-v="200000">200.000đ</button>
       </div>
       <fieldset class="payment-method" aria-describedby="paymentMethodHint">
         <legend><span class="step">02</span>Phương thức thanh toán</legend>
@@ -112,13 +120,6 @@ if (location.pathname.endsWith('/index.html')) {
         </div>
         <p id="paymentMethodHint" class="voice-hint">Chọn một phương thức để tiếp tục.</p>
       </fieldset>
-      <div id="amountError" role="alert" aria-live="polite"></div>
-      <div id="amountPreview" class="amount-preview" aria-live="polite">Số tiền: <strong id="amountPreviewValue">50,000đ</strong></div>
-      <div class="q">
-        <button type="button" data-v="10000">10,000đ</button>
-        <button type="button" data-v="50000" aria-pressed="true">50,000đ</button>
-        <button type="button" data-v="200000">200,000đ</button>
-      </div>
 
       <label for="msg"><span class="step">03</span>Lời nhắn gửi Van Tuan Le</label>
       <div class="message-mode-tabs" id="messageModeTabs" role="tablist" aria-label="Hình thức lời nhắn">
@@ -304,7 +305,7 @@ if (location.pathname.endsWith('/index.html')) {
   <div class="site-footer-bottom"><small>© Van Tuan Le</small><a href="#donate">Về phần donate ↑</a></div>
 </footer>
 
-<script src="donation-site.js?v=45"></script>
+<script src="donation-site.js?v=46"></script>
 <script src="voice-recorder.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i);
@@ -419,7 +420,7 @@ async function loadVoices(){
   try{
     const r=await fetch('voices.php',{cache:'no-store'}),d=await r.json();
     availableVoices=d;
-    syncVoiceOptions(Number($('amt').value)||50000);
+    syncVoiceOptions(parseAmount($('amt').value,false)||50000);
   }catch(e){}
 }
 
@@ -602,6 +603,41 @@ function renderProfile(user){
   renderSkins(user.skins,level);
 }
 
+function formatVnd(n){
+  const num=Math.max(0,Math.floor(Number(n)||0));
+  return String(num).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+}
+function parseAmount(raw,crypto){
+  const text=String(raw??'').trim();
+  if(!text)return NaN;
+  if(crypto){
+    const normalized=text.replace(',','.');
+    return /^\d+(?:\.\d)?$/.test(normalized)?Number(normalized):NaN;
+  }
+  const digits=text.replace(/\./g,'');
+  return /^\d+$/.test(digits)?Number(digits):NaN;
+}
+function formatAmountInput(){
+  const input=$('amt');
+  const crypto=(document.querySelector?.('input[name="payment_method"]:checked')?.value||'bank')==='nowpayments';
+  if(crypto)return;
+  const raw=input.value;
+  const caret=typeof input.selectionStart==='number'?input.selectionStart:raw.length;
+  const digitsBefore=raw.slice(0,caret).replace(/\D/g,'').length;
+  const digits=raw.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+  const formatted=digits?digits.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'';
+  if(input.value!==formatted){
+    input.value=formatted;
+    if(typeof input.setSelectionRange==='function'){
+      let pos=0,seen=0;
+      while(pos<formatted.length&&seen<digitsBefore){
+        if(/\d/.test(formatted[pos]))seen++;
+        pos++;
+      }
+      input.setSelectionRange(pos,pos);
+    }
+  }
+}
 function usdtRate(){
   const r=Number(CungDonate.settings?.usdt_vnd_rate);
   return Number.isFinite(r)&&r>0?r:26000;
@@ -613,22 +649,20 @@ function usdtMinimum(){
   return Number.isFinite(kindMin)?Math.max(minUsdt,kindMin):minUsdt;
 }
 function upd(){
-  const raw=$('amt').value.trim(),a=Number(raw),m=$('msg');
+  const raw=$('amt').value.trim(),m=$('msg');
   const minimum=CungDonate.minimum();
   const paymentMethod=document.querySelector?.('input[name="payment_method"]:checked')?.value||'bank';
   const paymentNetwork=document.querySelector?.('input[name="payment_network"]:checked')?.value||'sol';
   const cryptoMode=paymentMethod==='nowpayments';
+  const a=parseAmount(raw,cryptoMode);
   const vndAmount=cryptoMode?(Number.isFinite(a)?Math.round(a*usdtRate()):0):a;
   const l=lim(vndAmount);
   const paymentMinimum=cryptoMode?usdtMinimum(paymentNetwork):minimum;
-  if(cryptoMode)$('amt').min=String(paymentMinimum);
-  const validFormat=cryptoMode?/^\d+(?:\.\d)?$/.test(raw):Number.isInteger(a);
+  const validFormat=Number.isFinite(a)&&(cryptoMode?true:Number.isInteger(a));
   const withinMax=vndAmount<=50000000;
-  const validAmount=raw!==''&&Number.isFinite(a)&&validFormat&&a>=paymentMinimum&&withinMax;
-  const shownAmount=cryptoMode&&Number.isFinite(a)?a.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' USDT':money(a);
+  const validAmount=raw!==''&&validFormat&&a>=paymentMinimum&&withinMax;
   const minimumLabel=cryptoMode?paymentMinimum.toLocaleString('vi-VN',{maximumFractionDigits:1})+' USDT':money(paymentMinimum);
-  $('amountError').textContent=raw===''?'Nhập số tiền từ '+minimumLabel+'.':!Number.isFinite(a)||!validFormat?(cryptoMode?'USDT chỉ nhận tối đa 1 chữ số thập phân.':'Số tiền phải là số nguyên.'):a<paymentMinimum?'Số tiền tối thiểu là '+minimumLabel+'.':!withinMax?(cryptoMode?'Số tiền vượt mức tối đa 50.000.000đ mỗi lượt.':'Số tiền tối đa là 50.000.000đ.'):'';
-  $('amountPreviewValue').textContent=Number.isFinite(a)&&a>0?shownAmount:'—';
+  $('amountError').textContent=raw===''?'Nhập số tiền từ '+minimumLabel+'.':!validFormat?(cryptoMode?'USDT chỉ nhận tối đa 1 chữ số thập phân.':'Số tiền phải là số nguyên.'):a<paymentMinimum?'Số tiền tối thiểu là '+minimumLabel+'.':!withinMax?(cryptoMode?'Số tiền vượt mức tối đa 50.000.000đ mỗi lượt.':'Số tiền tối đa là 50.000.000đ.'):'';
   const voiceMode=CungDonate.kind==='message'&&CungDonate.messageMode==='voice';
   const voiceReady=!voiceMode||(!!window.CungVoiceRecorder?.hasRecording?.()&&!window.CungVoiceRecorder?.isRecording?.());
   $('go').disabled=creatingOrder||!CungDonate.ready||!validAmount||!voiceReady||(voiceMode&&!CungDonate.settings.voice_enabled&&!CungDonate.testAccount)||(CungDonate.kind==='music'&&!CungDonate.settings.music_enabled&&!CungDonate.testAccount)||(CungDonate.kind==='pk'&&!CungDonate.settings.pk_enabled&&!CungDonate.testAccount);
@@ -638,7 +672,7 @@ function upd(){
   $('cnt').textContent=m.value.length+'/'+l;
   $('hint').textContent=CungDonate.kind==='roulette'?(CungDonate.testAccount?'OBS sẽ quay khi đến lượt donate test.':'OBS sẽ quay sau khi xác nhận thanh toán.'):CungDonate.kind==='pk'?'OBS sẽ cập nhật tiến trình PK sau khi xác nhận thanh toán.':hint(vndAmount);
   syncVoiceOptions(vndAmount);
-  document.querySelectorAll('.q button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===a)));
+  document.querySelectorAll('.q button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.v)===a)));
 }
 
 function syncPaymentAvailability(){
@@ -647,6 +681,12 @@ function syncPaymentAvailability(){
   option.classList?.toggle('requires-login',!loggedIn);
   option.setAttribute('aria-disabled',String(!loggedIn));
 }
+function bankQuickAmounts(){
+  const s=CungDonate.settings||{};
+  const min=Number(s.message_min||10000);
+  const raw=[min,20000,Number(s.tier2_min||50000),100000,Number(s.tier3_min||200000)];
+  return [...new Set(raw.filter(v=>Number.isFinite(v)&&v>=min))].sort((x,y)=>x-y).slice(0,5);
+}
 function syncPaymentMethodInput(method){
   const input=$('amt'), crypto=method==='nowpayments';
   const network=document.querySelector?.('input[name="payment_network"]:checked')?.value||'sol';
@@ -654,22 +694,39 @@ function syncPaymentMethodInput(method){
   $('cryptoNetworkRow').hidden=!crypto;
   $('amountLabel').textContent=crypto?'Số tiền ủng hộ (USDT)':'Số tiền ủng hộ (VNĐ)';
   $('amountUnit').textContent=crypto?'USDT':'VNĐ';
-  const bankMin=String(CungDonate.minimum()||10000);
-  input.min=crypto?String(cryptoMin):bankMin; input.step=crypto?'0.1':'1000'; input.inputMode=crypto?'decimal':'numeric';
-  const current=Number(input.value);
+  const bankMin=Number(CungDonate.minimum()||10000);
+  input.inputMode=crypto?'decimal':'numeric';
+  const current=parseAmount(input.value,crypto);
   if(crypto){
     if(!Number.isFinite(current)||current<cryptoMin||current>2000) input.value=String(cryptoMin);
-    const quick=[String(Math.max(7.5,cryptoMin)),'10','20'];
-    document.querySelectorAll('.q button').forEach((b,i)=>{const v=quick[i];b.dataset.v=v;b.textContent=v+' USDT';b.setAttribute('aria-pressed',String(Number(input.value)===Number(v)))});
+    const quick=[String(Math.max(7.5,cryptoMin)),'10','20','50'];
+    document.querySelectorAll('.q button').forEach((b,i)=>{
+      const v=quick[i];
+      b.hidden=!v;
+      if(!v)return;
+      b.dataset.v=v;b.textContent=v+' USDT';b.setAttribute('aria-pressed',String(parseAmount(input.value,true)===Number(v)));
+    });
   }else{
-    const tier1=String(CungDonate.settings?.message_min||10000),tier2=String(CungDonate.settings?.tier2_min||50000),tier3=String(CungDonate.settings?.tier3_min||200000);
-    if(!Number.isFinite(current)||current<Number(bankMin)||!Number.isInteger(current)) input.value=String(Math.max(Number(tier2),Number(bankMin)));
-    document.querySelectorAll('.q button').forEach((b,i)=>{const v=[tier1,tier2,tier3][i];b.dataset.v=v;b.textContent=Number(v).toLocaleString('vi-VN')+'đ';b.setAttribute('aria-pressed',String(Number(input.value)===Number(v)))});
+    const quick=bankQuickAmounts();
+    const tier2=Number(CungDonate.settings?.tier2_min||50000);
+    if(!Number.isFinite(current)||current<bankMin||!Number.isInteger(current)) input.value=formatVnd(Math.max(tier2,bankMin));
+    else input.value=formatVnd(current);
+    document.querySelectorAll('.q button').forEach((b,i)=>{
+      const v=quick[i];
+      b.hidden=v===undefined;
+      if(v===undefined)return;
+      b.dataset.v=String(v);b.textContent=formatVnd(v)+'đ';b.setAttribute('aria-pressed',String(parseAmount(input.value,false)===v));
+    });
   }
 }
-document.querySelectorAll('.q button').forEach(b=>b.onclick=()=>{$('amt').value=b.dataset.v;upd()});
+document.querySelectorAll('.q button').forEach(b=>b.onclick=()=>{
+  const crypto=(document.querySelector?.('input[name="payment_method"]:checked')?.value||'bank')==='nowpayments';
+  $('amt').value=crypto?b.dataset.v:formatVnd(b.dataset.v);
+  upd();
+});
 $('historyMore').onclick=()=>loadHistory(false);
-$('amt').oninput=$('msg').oninput=upd;
+$('amt').oninput=()=>{formatAmountInput();upd()};
+$('msg').oninput=upd;
 document.querySelectorAll('input[name="payment_method"]').forEach(el=>el.onchange=()=>{
   if(el.value==='nowpayments'&&!loggedIn){
     el.checked=false;
@@ -748,10 +805,11 @@ $('anonymousDialog').addEventListener?.('cancel',event=>{event.preventDefault();
 $('anonymousDialog').addEventListener?.('close',()=>{if(anonymousConfirmResolve)finishAnonymousConfirmation(false)});
 $('go').onclick=async()=>{
   if(creatingOrder)return;
-  const amount=Number($('amt').value);
   const paymentMethod=document.querySelector?.('input[name="payment_method"]:checked')?.value||'bank';
   const paymentNetwork=document.querySelector?.('input[name="payment_network"]:checked')?.value||'sol';
   const cryptoMode=paymentMethod==='nowpayments';
+  const rawAmount=$('amt').value.trim().replace(',','.');
+  const amount=parseAmount(rawAmount,cryptoMode);
   if(cryptoMode&&!loggedIn){
     paymentMethodMessage='Đăng nhập để donate bằng USDT.';
     const bankRadio=document.querySelector?.('input[name="payment_method"][value="bank"]');
@@ -760,10 +818,9 @@ $('go').onclick=async()=>{
   }
   if(!await requestAnonymousConfirmation())return;
   const paymentMinimum=cryptoMode?usdtMinimum(paymentNetwork):CungDonate.minimum();
-  const rawAmount=$('amt').value.trim();
   const vndAmount=cryptoMode?(Number.isFinite(amount)?Math.round(amount*usdtRate()):0):amount;
-  const validFormat=cryptoMode?/^\d+(?:\.\d)?$/.test(rawAmount):Number.isInteger(amount);
-  if(!validFormat||!Number.isFinite(amount)||amount<paymentMinimum||vndAmount>50000000||!CungDonate.ready){upd();return}
+  const validFormat=Number.isFinite(amount)&&(cryptoMode?true:Number.isInteger(amount));
+  if(!validFormat||amount<paymentMinimum||vndAmount>50000000||!CungDonate.ready){upd();return}
   $('err').textContent='';
   $('donateTestStatus').textContent='';
   creatingOrder=true;

@@ -47,11 +47,10 @@ textarea { min-height: 136px; resize: vertical; line-height: 1.7; }
 .amount-field { position: relative; }
 .amount-field input { font-size: 40px; font-weight: 700; letter-spacing: -1.5px; padding: 16px 68px 16px 18px; }
 .amount-field span { position: absolute; top: 50%; right: 18px; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
-.amount-preview { margin-top: 8px; color: var(--muted); font-size: 14px; }
-.amount-preview strong { color: var(--accent); }
 #amountError, #err, #profileError { color: var(--danger); font-size: 14px; min-height: 1.2em; margin-top: 6px; }
-.q { display: flex; gap: 8px; margin-top: 12px; }
-.q button { flex: 1; padding: 10px 6px; font-size: 15px; }
+#amountError:empty, #err:empty, #profileError:empty { display: none; }
+.q { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-top: 12px; }
+.q button { padding: 10px 6px; font-size: 14px; white-space: nowrap; }
 .q button[aria-pressed=true] { background: #263c24; border-color: var(--accent); color: var(--accent); }
 .row { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; color: var(--muted); font-size: 13px; }
 #cnt { white-space: nowrap; }
