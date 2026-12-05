@@ -201,36 +201,30 @@ try {
         try {
             $db->beginTransaction();
             if (!$user) {
-                $lock = $db->prepare('SELECT first_id,second_id,cooldown_until FROM anonymous_qr_limits WHERE ip_hash=? FOR UPDATE');
+                $lock = $db->prepare('SELECT first_id,cooldown_until FROM anonymous_qr_limits WHERE ip_hash=? FOR UPDATE');
                 $lock->execute([$ipHash]);
                 $limit = $lock->fetch(PDO::FETCH_ASSOC);
                 $anonymousFirstId = $limit['first_id'] ? (int)$limit['first_id'] : null;
-                $anonymousSecondId = $limit['second_id'] ? (int)$limit['second_id'] : null;
-                $retryAfter = null;
+                $pendingCount = 0;
                 if ($anonymousFirstId) {
-                    $state = $db->prepare('SELECT status FROM donations WHERE id=?');
-                    $state->execute([$anonymousFirstId]);
-                    if ($state->fetchColumn() !== 'pending') $anonymousFirstId = null;
+                    $cntStmt = $db->prepare("SELECT COUNT(*), MIN(id) FROM donations WHERE user_id IS NULL AND ip=? AND status='pending' AND id>=?");
+                    $cntStmt->execute([$ip, $anonymousFirstId]);
+                    [$pendingCount, $minPendingId] = $cntStmt->fetch(PDO::FETCH_NUM);
+                    $pendingCount = (int)$pendingCount;
+                    $anonymousFirstId = $pendingCount > 0 ? (int)$minPendingId : null;
                 }
-                if ($anonymousSecondId) {
-                    $state = $db->prepare('SELECT status FROM donations WHERE id=?');
-                    $state->execute([$anonymousSecondId]);
-                    if ($state->fetchColumn() !== 'pending') $anonymousSecondId = null;
-                }
-                if ($anonymousFirstId && $anonymousSecondId && $limit['cooldown_until']) {
+                if ($pendingCount >= 4 && $limit['cooldown_until']) {
                     $wait = $db->prepare('SELECT GREATEST(0,TIMESTAMPDIFF(SECOND,NOW(),?))');
                     $wait->execute([$limit['cooldown_until']]);
                     $retryAfter = (int)$wait->fetchColumn();
                     if ($retryAfter > 0) {
                         $db->rollBack();
                         header('Retry-After: '.$retryAfter);
-                        fail(429, 'IP này đã tạo 2 mã QR giấu tên chưa donate. Vui lòng chờ '.ceil($retryAfter/60).' phút hoặc đăng nhập Google.');
+                        fail(429, 'IP này đã tạo 4 mã QR giấu tên chưa donate. Vui lòng chờ '.ceil($retryAfter/60).' phút hoặc đăng nhập Google.');
                     }
-                }
-                // Keep the remaining unpaid QR when the other one is paid.
-                if ($anonymousSecondId) {
-                    $anonymousFirstId = $anonymousFirstId ? null : $anonymousSecondId;
-                    $anonymousSecondId = null;
+                    // Cooldown expired: start a fresh 4-QR window.
+                    $anonymousFirstId = null;
+                    $pendingCount = 0;
                 }
             }
             if (!$isTestAccount && $user) {
@@ -287,12 +281,14 @@ try {
             }
             $donationId = (int)$db->lastInsertId();
             if (!$user) {
-                if ($anonymousFirstId) {
+                $newFirstId = $anonymousFirstId ?: $donationId;
+                $newCount = $pendingCount + 1;
+                if ($newCount >= 4) {
                     $db->prepare('UPDATE anonymous_qr_limits SET first_id=?,second_id=?,cooldown_until=DATE_ADD(NOW(),INTERVAL 5 MINUTE) WHERE ip_hash=?')
-                       ->execute([$anonymousFirstId,$donationId,$ipHash]);
+                       ->execute([$newFirstId,$donationId,$ipHash]);
                 } else {
                     $db->prepare('UPDATE anonymous_qr_limits SET first_id=?,second_id=NULL,cooldown_until=NULL WHERE ip_hash=?')
-                       ->execute([$donationId,$ipHash]);
+                       ->execute([$newFirstId,$ipHash]);
                 }
             }
             $db->prepare('UPDATE donations SET donation_kind=?,youtube_id=?,music_min_amount=?,required_amount=?,payment_method=?,pk_option_id=? WHERE id=?')->execute([$kind,$youtubeId,$kind === 'music' ? $minimum : null,$minimum,$paymentMethod,$pkOptionId,$donationId]);

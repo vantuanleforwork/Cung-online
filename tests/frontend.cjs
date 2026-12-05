@@ -40,13 +40,12 @@ function page(saved=null){
 }
 
 (async()=>{
-  const p=page();await tick();
-  assert.equal(p.get('resumeOrder').hidden,true);
+  const p=page({code:'OLD123'});await tick();
+  assert.equal(p.storage.has('cung_order'),false,'legacy stored order is cleared on load');
   assert.equal(p.get('go').disabled,false,'anonymous donors can create a QR');
   await p.get('go').onclick();await tick();
   assert.equal(p.get('res').style.display,'block');
   assert.equal(p.get('code').textContent,payment.code);
-  assert.equal(JSON.parse(p.storage.get('cung_order')).status_token,payment.status_token);
   const statusCall=p.calls.find(call=>call.url==='status.php');
   assert.equal(statusCall.options.method,'POST');
   assert.equal(JSON.parse(statusCall.options.body).status_token,payment.status_token);
@@ -60,22 +59,8 @@ function page(saved=null){
   await vm.runInContext('refreshStatus(statusGeneration)',p.context);
   assert.match(p.get('paymentStatus').textContent,/không cần chuyển lại/);
   assert(p.timers.some(timer=>timer.ms===4000&&!timer.cancelled));
-
-  const saved=JSON.parse(p.storage.get('cung_order'));
-  const restored=page(saved);await tick();
-  assert.equal(restored.get('f').style.display,undefined,'new visits still show the form');
-  assert.equal(restored.get('resumeOrder').hidden,false);
-  assert.equal(restored.get('resumeCode').textContent,payment.code);
-  restored.get('resumeOrderButton').onclick();await tick();
-  assert.equal(restored.get('code').textContent,payment.code);
-  restored.get('newOrder').onclick();
-  assert.equal(restored.get('resumeOrder').hidden,false);
-  restored.get('dismissOrderButton').onclick();
-  assert.equal(restored.storage.has('cung_order'),false);
-  assert.equal(restored.get('resumeOrder').hidden,true);
-
-  const expired=page({...saved,saved_at:Date.now()-25*60*60*1000});await tick();
-  assert.equal(expired.get('resumeOrder').hidden,true);
-  assert.equal(expired.storage.has('cung_order'),false);
-  console.log('PASS: donation script, anonymous QR, private status, recovery after refresh, expiry, dismissal');
+  p.get('newOrder').onclick();
+  assert.equal(p.get('res').style.display,'none');
+  assert.equal(p.get('f').style.display,'block');
+  console.log('PASS: donation script, anonymous QR, private status, recovery removal, new order reset');
 })().catch(error=>{console.error(error);process.exitCode=1});
