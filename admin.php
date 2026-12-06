@@ -232,6 +232,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 $mode = ($_POST['pk_preview_mode'] ?? '') === 'compact' ? '&mode=compact' : '';
                 header('Location: admin.php?view=pk' . $mode, true, 303);
                 exit;
+            } elseif (in_array($action, ['switch_bank_account','save_bank_account','delete_bank_account'], true)) {
+                $_SESSION['flash'] = bank_admin_action(db(), $_POST, $_SERVER['REMOTE_ADDR'] ?? '');
+                redirect_admin('donate');
             } elseif (in_array($action, ['save_donation_settings','save_music_approval','music_pause','music_resume','music_next','music_remove','music_add','music_approve'], true)) {
                 music_admin_action(db(), $_POST);
                 $_SESSION['flash'] = 'Đã cập nhật cài đặt / hàng đợi nhạc.';

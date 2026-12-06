@@ -4,7 +4,77 @@ $donate = donation_settings($db);
 $donateSound = donate_sound_url();
 $donateSoundVolume = donate_sound_volume($db);
 $kpi = kpi_progress($db);
+$bankReady = bank_accounts_table_ready($db);
+$activeBank = active_bank_account($db);
+$bankAccounts = $bankReady ? bank_accounts_list($db) : [];
 ?>
+<section class="speech-panel" aria-labelledby="bankSwitcherTitle">
+  <h2 id="bankSwitcherTitle">Ngân hàng nhận donate</h2>
+  <p>Đang hoạt động: <strong><?=h($activeBank['bank_id'] ?: 'Chưa đặt')?></strong> · <code><?=h($activeBank['account_no'] ?: 'Chưa đặt')?></code> · <?=h($activeBank['account_name'] ?: 'Chưa đặt tên')?></p>
+  <p class="muted">Chuyển ngân hàng nhận QR ngay lập tức khi một ngân hàng bảo trì. Mật khẩu webhook (<code>PAY2S_SECRET</code>) được lưu kín trên server, không hiển thị lại trên giao diện.</p>
+  <?php if (!$bankReady): ?>
+    <p class="notice error">Chưa có bảng <code>bank_accounts</code> trong database. Hãy chạy <code>tools/migrate.php</code> để bật chuyển đổi nhiều ngân hàng.</p>
+  <?php else: ?>
+    <datalist id="vietqrBankCodes">
+      <option value="ACB">ACB - Á Châu</option>
+      <option value="VCB">VCB - Vietcombank</option>
+      <option value="MB">MB - MBBank</option>
+      <option value="TCB">TCB - Techcombank</option>
+      <option value="BIDV">BIDV</option>
+      <option value="VPB">VPB - VPBank</option>
+      <option value="CTG">CTG - VietinBank</option>
+      <option value="TPB">TPB - TPBank</option>
+      <option value="STB">STB - Sacombank</option>
+      <option value="SHB">SHB</option>
+    </datalist>
+    <?php foreach ($bankAccounts as $bank): ?>
+    <div style="padding:14px 16px;margin:12px 0;border:1px solid <?=$bank['is_active'] ? 'var(--accent)' : 'var(--border)'?>;border-radius:12px;background:var(--field)">
+      <div class="bar" style="justify-content:space-between;align-items:center;gap:12px;margin:0">
+        <div>
+          <strong><?=h($bank['label'])?></strong>
+          <?php if ($bank['is_active']): ?><span style="margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--bg);font-size:12px;font-weight:750">ĐANG DÙNG</span><?php endif ?>
+          <div class="muted"><?=h($bank['bank_id'])?> · <code><?=h($bank['account_no'])?></code> · <?=h($bank['account_name'])?> · <?=$bank['has_secret'] ? 'PAY2S_SECRET riêng đã lưu' : 'Dùng PAY2S_SECRET mặc định (config.php)'?></div>
+        </div>
+        <div class="bar" style="margin:0;gap:8px">
+          <?php if (!$bank['is_active']): ?>
+            <?php action_form('switch_bank_account', ['bank_account_id' => $bank['id']], 'Chọn dùng ngay'); ?>
+            <?php action_form('delete_bank_account', ['bank_account_id' => $bank['id']], 'Xóa'); ?>
+          <?php endif ?>
+        </div>
+      </div>
+      <details style="margin-top:10px">
+        <summary>Sửa thông tin ngân hàng</summary>
+        <form method="post" style="margin-top:10px">
+          <?php csrf_field() ?><input type="hidden" name="action" value="save_bank_account"><input type="hidden" name="id" value="<?=h($bank['id'])?>">
+          <div class="speech-grid">
+            <label>Tên gợi nhớ <input name="label" maxlength="80" value="<?=h($bank['label'])?>" placeholder="VD: ACB chính"></label>
+            <label>Mã ngân hàng (VietQR) <input name="bank_id" list="vietqrBankCodes" maxlength="20" required value="<?=h($bank['bank_id'])?>"></label>
+            <label>Số tài khoản <input name="account_no" maxlength="32" required value="<?=h($bank['account_no'])?>"></label>
+            <label>Tên chủ tài khoản <input name="account_name" maxlength="120" required value="<?=h($bank['account_name'])?>"></label>
+          </div>
+          <label>PAY2S_SECRET mới (để trống để giữ nguyên) <input type="password" name="pay2s_secret" maxlength="255" autocomplete="new-password" placeholder="<?=$bank['has_secret'] ? 'Đã lưu — nhập mới nếu muốn đổi' : 'Đang dùng PAY2S_SECRET từ config.php'?>"></label>
+          <button type="submit">Lưu thay đổi</button>
+        </form>
+      </details>
+    </div>
+    <?php endforeach ?>
+    <details style="margin-top:14px">
+      <summary>＋ Thêm ngân hàng dự phòng</summary>
+      <form method="post" style="margin-top:12px">
+        <?php csrf_field() ?><input type="hidden" name="action" value="save_bank_account"><input type="hidden" name="id" value="0">
+        <div class="speech-grid">
+          <label>Tên gợi nhớ <input name="label" maxlength="80" placeholder="VD: VCB dự phòng"></label>
+          <label>Mã ngân hàng (VietQR) <input name="bank_id" list="vietqrBankCodes" maxlength="20" required placeholder="ACB, VCB, MB..."></label>
+          <label>Số tài khoản <input name="account_no" maxlength="32" required placeholder="18810931"></label>
+          <label>Tên chủ tài khoản <input name="account_name" maxlength="120" required placeholder="LE VAN TUAN"></label>
+        </div>
+        <label>PAY2S_SECRET (để trống nếu dùng chung PAY2S_SECRET trong config.php) <input type="password" name="pay2s_secret" maxlength="255" autocomplete="new-password"></label>
+        <label><input type="checkbox" name="activate" value="1"> Kích hoạt nhận donate ngay sau khi thêm</label>
+        <button type="submit">Thêm ngân hàng</button>
+      </form>
+    </details>
+  <?php endif ?>
+</section>
 <section data-tabs="donate" class="settings-workspace">
   <h2>Cài đặt donate</h2>
   <div class="workspace-tabs" role="tablist" aria-label="Cài đặt donate">

@@ -301,3 +301,4 @@ require_once __DIR__ . '/pk.php';
 require_once __DIR__ . '/donate-sound.php';
 require_once __DIR__ . '/donor-skins.php';
 require_once __DIR__ . '/kpi-data.php';
+require_once __DIR__ . '/bank-accounts.php';

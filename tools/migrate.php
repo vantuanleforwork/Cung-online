@@ -97,6 +97,14 @@ try {
             'task_id' => 'VARCHAR(160) NULL',
             'next_poll_at' => 'DATETIME NULL',
         ],
+        'bank_accounts' => [
+            'label' => "VARCHAR(80) NOT NULL DEFAULT ''",
+            'bank_id' => 'VARCHAR(20) NOT NULL',
+            'account_no' => 'VARCHAR(64) NOT NULL',
+            'account_name' => "VARCHAR(120) NOT NULL DEFAULT ''",
+            'pay2s_secret' => "VARCHAR(255) NOT NULL DEFAULT ''",
+            'is_active' => 'TINYINT NOT NULL DEFAULT 0',
+        ],
     ];
     foreach ($columns as $table => $definitions) {
         if (!$db->query('SHOW TABLES LIKE ' . $db->quote($table))->fetchColumn()) continue;

@@ -38,7 +38,8 @@ try {
             }
         }
     }
-    if (!defined('PAY2S_SECRET') || trim((string)PAY2S_SECRET) === '' || !hash_equals('Bearer ' . PAY2S_SECRET, $h)) {
+    $matchedBank = bank_match_webhook_header($db, $h);
+    if ($matchedBank === null) {
         webhook_result(401, 'unauthorized');
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') webhook_result(405, 'wrong_method');
@@ -89,10 +90,10 @@ try {
     $kpiPaid = 0;
     // Entire batch either commits or is retried. Log success is committed with payments.
     $db->beginTransaction();
+    $activeBank = active_bank_account($db);
     foreach ($transactions as $payment) {
-        $accIncoming = ltrim($payment['account_number'], '0');
-        $accConfig = ltrim(trim(ACCOUNT_NO), '0');
-        $isCorrectAccount = ($payment['account_number'] === trim(ACCOUNT_NO)) || ($accIncoming !== '' && $accIncoming === $accConfig);
+        $isCorrectAccount = bank_account_matches_number($payment['account_number'], $matchedBank['account_no'])
+            || bank_account_matches_number($payment['account_number'], $activeBank['account_no']);
         $decision = $payment['direction'] !== 'IN' ? 'ignored_out' :
             (!$isCorrectAccount ? 'wrong_account' :
             ($payment['paid_amount'] < min((int)donation_settings($db)['message_min'],(int)donation_settings($db)['music_min']) ? 'below_min' : 'unmatched'));

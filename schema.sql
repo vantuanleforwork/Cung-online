@@ -278,6 +278,18 @@ CREATE TABLE IF NOT EXISTS pk_battles (
   INDEX pk_battles_state (status, ends_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS bank_accounts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(80) NOT NULL DEFAULT '',
+  bank_id VARCHAR(20) NOT NULL,
+  account_no VARCHAR(64) NOT NULL,
+  account_name VARCHAR(120) NOT NULL DEFAULT '',
+  pay2s_secret VARCHAR(255) NOT NULL DEFAULT '',
+  is_active TINYINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX bank_accounts_active (is_active, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 ALTER TABLE donations
   ADD COLUMN pk_option_id BIGINT UNSIGNED NULL,
   ADD COLUMN pk_battle_id BIGINT UNSIGNED NULL,

@@ -154,9 +154,13 @@ function admin_action(PDO $db, array $in, string $ip) {
                 if ($payment['donation_id'] !== null || $payment['decision'] !== 'unmatched') {
                     throw new InvalidArgumentException('Giao dịch không còn ở trạng thái chờ đối soát.');
                 }
-                $accIncoming = ltrim((string)$payment['account_number'], '0');
-                $accConfig = ltrim(trim(ACCOUNT_NO), '0');
-                $isCorrectAccount = ((string)$payment['account_number'] === trim(ACCOUNT_NO)) || ($accIncoming !== '' && $accIncoming === $accConfig);
+                $isCorrectAccount = false;
+                foreach (bank_all_configured_accounts($db) as $configuredAcc) {
+                    if (bank_account_matches_number((string)$payment['account_number'], $configuredAcc)) {
+                        $isCorrectAccount = true;
+                        break;
+                    }
+                }
                 if ($payment['direction'] !== 'IN' || !$isCorrectAccount ||
                     (int)$payment['paid_amount'] < min((int)donation_settings($db)['message_min'],(int)donation_settings($db)['music_min'])) {
                     throw new InvalidArgumentException('Giao dịch không đáp ứng tài khoản nhận hoặc số tiền tối thiểu.');

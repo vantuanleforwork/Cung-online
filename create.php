@@ -10,9 +10,10 @@ function fail(int $code, string $msg) {
     exit(json_encode(['error' => $msg], JSON_UNESCAPED_UNICODE));
 }
 
-function send_payment_code(string $code, string $statusToken, int $amount): void {
-    $qr = 'https://img.vietqr.io/image/' . BANK_ID . '-' . ACCOUNT_NO . '-compact2.png'
-        . '?amount=' . $amount . '&addInfo=' . $code . '&accountName=' . rawurlencode(ACCOUNT_NAME);
+function send_payment_code(string $code, string $statusToken, int $amount, ?PDO $db = null): void {
+    $bank = active_bank_account($db);
+    $qr = 'https://img.vietqr.io/image/' . rawurlencode($bank['bank_id']) . '-' . rawurlencode($bank['account_no']) . '-compact2.png'
+        . '?amount=' . $amount . '&addInfo=' . $code . '&accountName=' . rawurlencode($bank['account_name']);
     respond(200, ['code'=>$code, 'qr'=>$qr, 'status_token'=>$statusToken, 'test_paid'=>false]);
 }
 
@@ -250,7 +251,7 @@ try {
                             || $order['selected_voice_id'] !== $selectedVoiceId) continue;
                         if ($spin !== null && (roulette_spin($db, (int)$order['id'])['wheel_id'] ?? null) !== $spin['wheel_id']) continue;
                         $db->commit();
-                        send_payment_code($order['code'], $order['status_token'], $amount);
+                        send_payment_code($order['code'], $order['status_token'], $amount, $db);
                     }
                 }
                 $lastPaidStmt = $db->prepare("SELECT COALESCE(MAX(id), 0) AS last_paid_id,
@@ -329,7 +330,7 @@ try {
             throw $invoiceError;
         }
     }
-    send_payment_code($code, $statusToken, $amount);
+    send_payment_code($code, $statusToken, $amount, $db);
 } catch (Throwable $e) {
     if (isset($db) && $db->inTransaction()) $db->rollBack();
     error_log('Create donation error: ' . $e->getMessage());
