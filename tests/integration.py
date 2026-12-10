@@ -128,7 +128,7 @@ def run():
                 replies = list(pool.map(lambda i: payment('same-id', 10000, i), range(4)))
             assert all(reply == (200, {'success': True}) for reply in replies), replies
             assert sql("SELECT COUNT(*) FROM payment_transactions WHERE tx_id='same-id'") == '1'
-            assert sql("SELECT paid_amount,CHAR_LENGTH(message) FROM donations WHERE code='DNTVTLABCDEF'") == '10000\t100'
+            assert sql("SELECT paid_amount,CHAR_LENGTH(message) FROM donations WHERE code='DNTVTLABCDEF'") == '10000\t225'
             assert payment('second-id', 50000)[0] == 200
             assert sql("SELECT tx_id FROM donations WHERE code='DNTVTLABCDEF'") == 'same-id'
             assert sql('SELECT COUNT(*) FROM donations') == '2'

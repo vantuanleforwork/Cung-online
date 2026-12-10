@@ -363,7 +363,7 @@ function showOrder(value){
 }
 $('newOrder').onclick=()=>{order=null;statusGeneration++;clearTimeout(statusTimer);$('res').style.display='none';$('f').style.display='block';upd();};
 
-const lim=a=>a>=CungDonate.settings.tier2_min?225:100;
+const lim=()=>225;
 const hint=a=>a>=CungDonate.settings.tier3_min?'Đã mở khóa tiên nữ và giọng VIP':a>=CungDonate.settings.tier2_min?'Đã mở khóa rồng và tự chọn giọng đọc':'Từ '+money(CungDonate.settings.tier2_min)+' mở chọn giọng và hiệu ứng rồng';
 const money=a=>Number(a).toLocaleString('vi-VN')+'đ';
 

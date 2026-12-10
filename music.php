@@ -43,7 +43,7 @@ function donation_tier(int $amount): int {
     }
     return $amount >= (int)$thresholds['tier3_min'] ? 3 : ($amount >= (int)$thresholds['tier2_min'] ? 2 : 1);
 }
-function donation_message_limit(int $amount): int { return donation_tier($amount) === 1 ? 100 : 225; }
+function donation_message_limit(int $amount): int { return 225; }
 
 function cleanup_expired_voice_notes(PDO $db, bool $force = false): void {
     $dir = __DIR__ . '/uploads/voice-notes';

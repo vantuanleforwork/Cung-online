@@ -38,7 +38,7 @@ function db() {
     return $p ??= new PDO(DB_DSN, DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 }
 function tier(int $a) { return $a >= 200000 ? 3 : ($a >= 50000 ? 2 : 1); }
-function maxlen(int $a) { return tier($a) === 1 ? 100 : 225; }
+function maxlen(int $a) { return 225; }
 function clean($s, $max) {
     $s = preg_replace('/[\\x00-\\x1F\\x7F]/u', ' ', (string)$s);
     $s = trim(mb_substr($s, 0, $max));
