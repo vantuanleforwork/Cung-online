@@ -5,7 +5,7 @@ require_once __DIR__ . '/voice-catalog.php';
 header('Cache-Control: no-store');
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
-header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
 ini_set('session.use_strict_mode', '1');
 ini_set('session.gc_maxlifetime', '604800');
 session_name('cung_admin');
@@ -412,8 +412,8 @@ $isLiveToolView = in_array($view, ['donate', 'speech', 'roulette', 'pk'], true);
 ?>
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quản trị donate · Van Tuan Le</title>
-<link rel="stylesheet" href="ui-tokens.css?v=32">
-<link rel="stylesheet" href="admin-theme.css?v=45"></head>
+<link rel="stylesheet" href="ui-tokens.css?v=33">
+<link rel="stylesheet" href="admin-theme.css?v=46"></head>
 <body class="admin-site <?=$loggedIn ? 'is-authenticated' : 'is-login'?>">
 <?php if ($loggedIn): ?>
 <aside class="admin-sidebar">

@@ -1,27 +1,161 @@
-.leaderboard { margin-top: 24px; padding: 20px; border: 1px solid var(--border); border-radius: 18px; background: #fffdf9; box-shadow: 0 8px 28px #4d3a2406; }
-.leaderboard h2 { margin: 0 0 15px; font: 700 22px/1.3 Georgia, serif; letter-spacing: -.4px; }
-.leaderboard-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 11px; background: #f1ebe2; }
-.leaderboard-tab { border: 0; border-radius: 8px; padding: 8px; color: var(--muted); background: transparent; font: 650 13px "Segoe UI", sans-serif; cursor: pointer; }
-.leaderboard-tab[aria-selected="true"] { background: #fffdf9; color: var(--lac); box-shadow: 0 2px 6px #4d3a2410; }
-.leaderboard-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.leaderboard-list { list-style: none; margin: 12px 0 0; padding: 0; }
-.leaderboard-row { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 13px 0; border-bottom: 1px solid #ece5db; }
-.leaderboard-row:last-child { border-bottom: 0; padding-bottom: 2px; }
-.leaderboard-rank { flex: 0 0 24px; width: 24px; display: grid; place-items: center; color: #948779; font-size: 12px; font-weight: 750; }
-.leaderboard-crown { width: 24px; height: 24px; fill: currentColor; filter: drop-shadow(0 2px 2px #00000010); }
-.leaderboard-row[data-rank="1"] .leaderboard-rank { color: #d9a321; }
-.leaderboard-row[data-rank="2"] .leaderboard-rank { color: #dc4b45; }
-.leaderboard-row[data-rank="3"] .leaderboard-rank { color: #9299a4; }
-.leaderboard-avatar { flex: 0 0 38px; width: 38px; height: 38px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #f0e6d4; color: var(--lac); font-size: 14px; font-weight: 700; border: 1px solid #e8dbc5; }
-.leaderboard-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.leaderboard-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 650; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.leaderboard-amount { margin-left: auto; color: var(--lac); font-size: 13px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.intro .leaderboard-status { margin: 18px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+/* Leaderboard — Esports Red-Black theme. */
+.leaderboard {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+}
+.leaderboard h2 {
+  margin: 0 0 16px;
+  font: 700 20px/1.25 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text);
+}
+.leaderboard-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.leaderboard-tab {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 10px;
+  color: var(--text);
+  background: var(--field);
+  font: 600 14px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+.leaderboard-tab:hover:not([aria-selected="true"]) {
+  background: var(--field-hover);
+  border-color: var(--accent);
+}
+.leaderboard-tab[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  box-shadow: none;
+}
+.leaderboard-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.leaderboard-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+.leaderboard-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+.leaderboard-rank {
+  flex: 0 0 24px;
+  width: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+.leaderboard-crown {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.leaderboard-row[data-rank="1"] .leaderboard-rank { color: var(--accent); }
+.leaderboard-row[data-rank="2"] .leaderboard-rank { color: var(--text); }
+.leaderboard-row[data-rank="3"] .leaderboard-rank { color: var(--muted); }
+.leaderboard-avatar {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 800;
+  border: 1px solid var(--border);
+}
+.leaderboard-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.leaderboard-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.leaderboard-amount {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.leaderboard-status,
+.intro .leaderboard-status {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
 .leaderboard-status:empty { display: none; }
-@media (max-width: 420px) { .leaderboard { padding: 16px; } .leaderboard-row { gap: 8px; } .leaderboard-amount { font-size: 12px; } }
 
 .intro { position: static; }
 .intro .account { margin: 24px 0 0; }
-.intro .account p { margin: 6px 0 12px; font-size: 12px; }
-.leaderboard-toggle { display: block; width: 100%; margin-top: 14px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; background: #fffdf9; color: var(--lac); font: 650 13px "Segoe UI", sans-serif; cursor: pointer; }
-.leaderboard-toggle:hover { background: #f5eddf; }
+.intro .account p { margin: 6px 0 12px; font-size: 13px; }
+.leaderboard-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--text);
+  font: 600 14px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+.leaderboard-toggle:hover {
+  background: var(--field-hover);
+  border-color: var(--accent);
+}
+@media (max-width: 700px) {
+  .leaderboard-tab,
+  .leaderboard-toggle {
+    min-height: 44px;
+  }
+}
+@media (max-width: 420px) {
+  .leaderboard { padding: 18px; }
+  .leaderboard-row { gap: 8px; }
+  .leaderboard-amount { font-size: 14px; }
+}
