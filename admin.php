@@ -75,7 +75,13 @@ function action_form(string $action, array $fields, string $label) {
     foreach ($fields as $key => $value) echo '<input type="hidden" name="' . h($key) . '" value="' . h($value) . '">';
     echo '<button>' . h($label) . '</button></form>';
 }
-function redirect_admin(string $view = '') { header('Location: admin.php' . ($view !== '' ? '?view='.rawurlencode($view) : ''), true, 303); exit; }
+function redirect_admin(string $view = '', string $tab = '') {
+    $q = [];
+    if ($view !== '') $q['view'] = $view;
+    if ($tab !== '') $q['tab'] = $tab;
+    header('Location: admin.php' . ($q ? '?' . http_build_query($q) : ''), true, 303);
+    exit;
+}
 
 if (!empty($_SESSION['admin'])) {
     try { ensure_speech_schema(db()); }
@@ -164,30 +170,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 if ($action === 'reset_kpi') reset_kpi(db());
                 else save_kpi_settings(db(), $_POST, $_FILES);
                 $_SESSION['flash'] = $action === 'reset_kpi' ? 'Đã đặt tiến độ KPI về 0đ.' : 'Đã lưu cấu hình KPI.';
-                redirect_admin('donate');
+                redirect_admin('donate', 'kpi');
             } elseif ($action === 'save_donor_skin_order') {
                 $order = $_POST['skin_order'] ?? '';
                 save_donor_skin_order(db(), is_string($order) ? $order : '');
                 $_SESSION['flash'] = 'Đã lưu thứ tự skin.';
-                redirect_admin('donate');
+                redirect_admin('donate', 'skins');
             } elseif ($action === 'remove_donor_skin') {
                 $skin = $_POST['skin_key'] ?? '';
                 remove_donor_skin(db(), is_string($skin) ? $skin : '');
                 $_SESSION['flash'] = 'Đã xóa skin khỏi danh sách donate.';
-                redirect_admin('donate');
+                redirect_admin('donate', 'skins');
             } elseif ($action === 'upload_donor_skin') {
                 upload_donor_skin(db(), $_POST['skin_name'] ?? '', $_FILES['skin_gif'] ?? []);
                 $_SESSION['flash'] = 'Đã thêm skin vào hồ sơ donate.';
-                redirect_admin('donate');
+                redirect_admin('donate', 'skins');
             } elseif ($action === 'save_donate_sound_volume') {
                 save_donate_sound_volume($_POST['donate_sound_volume'] ?? '');
                 $_SESSION['flash'] = 'Đã lưu âm lượng tiếng báo donate.';
-                redirect_admin('donate');
+                redirect_admin('donate', 'sound');
             } elseif ($action === 'upload_donate_sound' || $action === 'reset_donate_sound') {
                 if ($action === 'upload_donate_sound') save_donate_sound($_FILES['donate_sound'] ?? []);
                 else reset_donate_sound();
                 $_SESSION['flash'] = $action === 'upload_donate_sound' ? 'Đã lưu âm thanh donate.' : 'Đã đặt lại tiếng báo donate mặc định.';
-                redirect_admin('donate');
+                redirect_admin('donate', 'sound');
             } elseif ($action === 'test_roulette_obs') {
                 roulette_queue_test(db(), $_POST);
                 $_SESSION['flash'] = 'Đã gửi lượt quay thử vào hàng đợi OBS. Nếu đang tạm dừng, bấm Tiếp tục phát.';
@@ -234,18 +240,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 exit;
             } elseif (in_array($action, ['switch_bank_account','save_bank_account','delete_bank_account'], true)) {
                 $_SESSION['flash'] = bank_admin_action(db(), $_POST, $_SERVER['REMOTE_ADDR'] ?? '');
-                redirect_admin('donate');
+                redirect_admin('donate', 'bank');
             } elseif (in_array($action, ['save_donation_settings','save_music_approval','music_pause','music_resume','music_next','music_remove','music_add','music_approve'], true)) {
                 music_admin_action(db(), $_POST);
                 $_SESSION['flash'] = 'Đã cập nhật cài đặt / hàng đợi nhạc.';
-                redirect_admin($action === 'save_donation_settings' ? 'donate' : 'music');
+                $activeTab = is_string($_POST['active_tab'] ?? null) && in_array($_POST['active_tab'], ['message','music','pk'], true) ? $_POST['active_tab'] : '';
+                redirect_admin($action === 'save_donation_settings' ? 'donate' : 'music', $action === 'save_donation_settings' ? $activeTab : '');
             } else {
                 admin_action(db(), $_POST, $_SERVER['REMOTE_ADDR'] ?? '');
                 $_SESSION['flash'] = 'Đã lưu thay đổi.';
                 $targetView = in_array($action, ['save_overlay','save_speech','clear_speech_cache','add_voice_option','delete_voice_option'], true) ? 'speech'
                     : (in_array($action, ['block_user','unblock_identifier'], true) ? 'users'
                     : (in_array($action, ['match','anonymous','ignore','approve_underpaid'], true) ? 'payments' : ''));
-                redirect_admin($targetView);
+                $targetTab = $action === 'save_overlay' ? 'display'
+                    : (in_array($action, ['add_voice_option','delete_voice_option'], true) ? 'voices'
+                    : ($action === 'clear_speech_cache' ? 'test'
+                    : ($action === 'save_speech' && is_string($_POST['active_tab'] ?? null) && in_array($_POST['active_tab'], ['platform','template','voices'], true) ? $_POST['active_tab'] : '')));
+                redirect_admin($targetView, $targetTab);
             }
         } catch (InvalidArgumentException $e) {
             if (http_response_code() === 200) http_response_code(409);
@@ -363,16 +374,101 @@ $stateLabels = ['held' => 'Chờ duyệt', 'queued' => 'Chờ phát', 'skipped' 
 $decisionLabels = ['unmatched' => 'Chờ đối soát', 'underpaid' => 'USDT thanh toán thiếu', 'matched' => 'Đã ghép đơn', 'anonymous' => 'Donate giấu tên',
     'below_min' => 'Dưới 10.000đ', 'wrong_account' => 'Sai tài khoản nhận', 'ignored_out' => 'Tiền ra',
     'ignored_manual' => 'Không thuộc dự án', 'legacy_review' => 'Dữ liệu cũ thiếu thông tin'];
+$navGroups = [
+    'VẬN HÀNH LIVE' => [
+        'queue' => 'Hàng đợi donate',
+        'music' => 'Hàng đợi nhạc',
+    ],
+    'CÔNG CỤ TRÊN LIVE' => [
+        'donate' => 'Cài đặt Donate & OBS',
+        'speech' => 'Giọng đọc & Hiển thị',
+        'roulette' => 'Vòng quay',
+        'pk' => 'Cấu hình PK',
+    ],
+    'THỐNG KÊ & ĐỐI SOÁT' => [
+        'revenue' => 'Doanh thu',
+        'payments' => 'Giao dịch',
+        'users' => 'Người dùng & Chặn',
+        'logs' => 'Webhook',
+        'audit' => 'Nhật ký quản trị',
+    ],
+];
+$viewMeta = [
+    'queue' => ['group' => 'Vận hành live', 'eyebrow' => 'ĐIỀU PHỐI TRỰC TIẾP', 'title' => 'Hàng đợi donate', 'desc' => 'Duyệt, phát lại hoặc tạm giữ các lượt donate đang chờ hiển thị trên OBS.'],
+    'music' => ['group' => 'Vận hành live', 'eyebrow' => 'ĐIỀU PHỐI TRỰC TIẾP', 'title' => 'Hàng đợi nhạc', 'desc' => 'Quản lý danh sách bài hát YouTube người xem yêu cầu và chế độ phê duyệt.'],
+    'donate' => ['group' => 'Công cụ trên live', 'eyebrow' => 'KẾT NỐI VỚI CỘNG ĐỒNG', 'title' => 'Cài đặt Donate & OBS', 'desc' => 'Toàn bộ công cụ tương tác, mức tiền, skin, âm thanh và KPI trong một không gian làm việc.'],
+    'speech' => ['group' => 'Công cụ trên live', 'eyebrow' => 'KẾT NỐI VỚI CỘNG ĐỒNG', 'title' => 'Giọng đọc & Hiển thị OBS', 'desc' => 'Cá nhân hóa mẫu câu đọc AI, nền tảng giọng nói, vị trí khung thông báo và phát thử OBS.'],
+    'roulette' => ['group' => 'Công cụ trên live', 'eyebrow' => 'KẾT NỐI VỚI CỘNG ĐỒNG', 'title' => 'Vòng quay may mắn', 'desc' => 'Tạo vòng quay thử thách, phân bổ tỷ lệ trúng và gửi lượt quay thử lên OBS.'],
+    'pk' => ['group' => 'Công cụ trên live', 'eyebrow' => 'KẾT NỐI VỚI CỘNG ĐỒNG', 'title' => 'Cấu hình PK đối đầu', 'desc' => 'Thiết lập các đội thi đấu PK và căn chỉnh vị trí khung lớn / thu gọn trên OBS.'],
+    'revenue' => ['group' => 'Thống kê & Đối soát', 'eyebrow' => 'BÁO CÁO TÀI CHÍNH', 'title' => 'Thống kê doanh thu', 'desc' => 'Theo dõi tổng nhận theo ngày, khung giờ và xu hướng ủng hộ theo thời gian Việt Nam.'],
+    'payments' => ['group' => 'Thống kê & Đối soát', 'eyebrow' => 'ĐỐI SOÁT THANH TOÁN', 'title' => 'Giao dịch ngân hàng & USDT', 'desc' => 'Kiểm tra lịch sử tiền vào, ghép đơn thủ công hoặc xử lý giao dịch chuyển thiếu.'],
+    'users' => ['group' => 'Thống kê & Đối soát', 'eyebrow' => 'QUẢN LÝ CỘNG ĐỒNG', 'title' => 'Người dùng & Chặn', 'desc' => 'Tra cứu hồ sơ cấp VIP người ủng hộ và quản lý danh sách chặn Gmail, IP, trình duyệt.'],
+    'logs' => ['group' => 'Thống kê & Đối soát', 'eyebrow' => 'HỆ THỐNG & BẢO MẬT', 'title' => 'Nhật ký Webhook', 'desc' => 'Theo dõi phản hồi webhook thanh toán để kiểm tra kết nối cổng nhận tiền.'],
+    'audit' => ['group' => 'Thống kê & Đối soát', 'eyebrow' => 'HỆ THỐNG & BẢO MẬT', 'title' => 'Nhật ký quản trị', 'desc' => 'Lưu vết toàn bộ thao tác thay đổi cấu hình và duyệt đơn trong phiên quản trị.'],
+];
+$currentMeta = $viewMeta[$view] ?? ['group' => 'Quản trị', 'eyebrow' => 'VAN TUAN LE', 'title' => 'Quản trị donate', 'desc' => ''];
+$requestedTab = is_string($_GET['tab'] ?? null) ? $_GET['tab'] : '';
+$isLiveToolView = in_array($view, ['donate', 'speech', 'roulette', 'pk'], true);
 ?>
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quản trị donate · Van Tuan Le</title>
 <link rel="stylesheet" href="ui-tokens.css?v=32">
-<link rel="stylesheet" href="admin-theme.css?v=43"></head>
+<link rel="stylesheet" href="admin-theme.css?v=44"></head>
 <body class="admin-site <?=$loggedIn ? 'is-authenticated' : 'is-login'?>">
-<?php if ($loggedIn): ?><aside class="admin-sidebar"><a class="admin-brand" href="admin.php"><span class="monogram">VT</span><span>VAN TUAN LE<small>CREATOR CONSOLE</small></span></a><p class="nav-caption">KHÔNG GIAN QUẢN TRỊ</p><nav aria-label="Điều hướng quản trị"><?php foreach (['queue'=>'Hàng đợi','payments'=>'Giao dịch','revenue'=>'Doanh thu','donate'=>'Cài đặt donate','music'=>'Hàng đợi nhạc','roulette'=>'Vòng quay','pk'=>'Cấu hình PK','users'=>'Người dùng','speech'=>'Giọng đọc & hiển thị','logs'=>'Webhook','audit'=>'Nhật ký quản trị'] as $key=>$label): ?>
-<a href="?view=<?=h($key)?>" <?=$view===$key ? 'aria-current="page"' : ''?>><?=h($label)?></a><?php endforeach ?></nav><a class="back-to-site" href="./">↗ Mở trang donate</a></aside><?php endif ?>
+<?php if ($loggedIn): ?>
+<aside class="admin-sidebar">
+  <a class="admin-brand" href="admin.php"><span class="monogram">VT</span><span>VAN TUAN LE<small>CREATOR CONSOLE</small></span></a>
+  <nav aria-label="Điều hướng quản trị">
+    <?php foreach ($navGroups as $groupTitle => $items): ?>
+    <div class="nav-group">
+      <p class="nav-caption"><?=h($groupTitle)?></p>
+      <?php foreach ($items as $key => $label): ?>
+      <a href="?view=<?=h($key)?>" <?=$view===$key ? 'aria-current="page"' : ''?>><?=h($label)?></a>
+      <?php endforeach ?>
+    </div>
+    <?php endforeach ?>
+  </nav>
+  <div class="admin-sidebar-footer">
+    <a class="back-to-site" href="./">↗ Mở trang donate</a>
+  </div>
+</aside>
+<header class="admin-topbar" aria-label="Thanh trạng thái quản trị">
+  <div class="topbar-breadcrumb">
+    <span class="crumb-root">Van Tuan Le</span>
+    <span class="crumb-sep" aria-hidden="true">›</span>
+    <span class="crumb-group"><?=h($currentMeta['group'])?></span>
+    <span class="crumb-sep" aria-hidden="true">›</span>
+    <strong class="crumb-current"><?=h($currentMeta['title'])?></strong>
+  </div>
+  <div class="topbar-actions">
+    <span class="queue-status-pill <?=$paused ? 'is-paused' : 'is-running'?>" title="Tạm dừng áp dụng cho lượt tiếp theo; lượt đang phát sẽ hoàn tất.">
+      <span class="status-dot" aria-hidden="true"></span>
+      Hàng đợi: <strong><?=$paused ? 'Tạm dừng' : 'Đang chạy'?></strong>
+    </span>
+    <?php action_form($paused ? 'resume' : 'pause', [], $paused ? '▶ Tiếp tục phát' : '⏸ Tạm dừng'); ?>
+    <a class="topbar-link-btn" href="admin.php?<?=h(http_build_query(['view'=>$view,'filter'=>$filter,'q'=>$search,'page'=>$page]))?>">↻ Làm mới</a>
+    <?php action_form('logout', [], 'Đăng xuất'); ?>
+  </div>
+</header>
+<?php endif ?>
 <main class="admin-main">
-<header class="admin-heading"><div><p class="nav-caption">VAN TUAN LE / QUẢN TRỊ</p><h1><?=h($loggedIn ? (['queue'=>'Hàng đợi donate','payments'=>'Giao dịch','revenue'=>'Doanh thu','donate'=>'Cài đặt donate','music'=>'Hàng đợi nhạc','roulette'=>'Vòng quay','pk'=>'Cấu hình PK','users'=>'Người dùng','speech'=>'Giọng đọc & hiển thị','logs'=>'Webhook','audit'=>'Nhật ký quản trị'][$view] ?? 'Quản trị donate') : 'Creator console')?></h1></div></header>
+<header class="admin-heading">
+  <div>
+    <p class="nav-caption"><?=h($loggedIn ? $currentMeta['eyebrow'] : 'VAN TUAN LE / QUẢN TRỊ')?></p>
+    <h1><?=h($loggedIn ? $currentMeta['title'] : 'Creator console')?></h1>
+    <?php if ($loggedIn && $currentMeta['desc'] !== ''): ?><p class="admin-subtitle"><?=h($currentMeta['desc'])?></p><?php endif ?>
+  </div>
+</header>
+<?php if ($loggedIn && $isLiveToolView): ?>
+<nav class="live-tool-tabs" aria-label="Công cụ tương tác trên live">
+  <a href="admin.php?view=donate" class="live-tool-tab <?=$view==='donate' && !in_array($requestedTab, ['music','kpi'], true) ? 'is-active' : ''?>">Donate</a>
+  <a href="admin.php?view=speech" class="live-tool-tab <?=$view==='speech' ? 'is-active' : ''?>">Giọng đọc &amp; OBS</a>
+  <a href="admin.php?view=donate&amp;tab=music" class="live-tool-tab <?=$view==='donate' && $requestedTab==='music' ? 'is-active' : ''?>" data-jump-tab="<?=$view==='donate' ? 'music' : ''?>">Phát nhạc</a>
+  <a href="admin.php?view=donate&amp;tab=kpi" class="live-tool-tab <?=$view==='donate' && $requestedTab==='kpi' ? 'is-active' : ''?>" data-jump-tab="<?=$view==='donate' ? 'kpi' : ''?>">Mục tiêu KPI</a>
+  <a href="admin.php?view=roulette" class="live-tool-tab <?=$view==='roulette' ? 'is-active' : ''?>">Vòng quay</a>
+  <a href="admin.php?view=pk" class="live-tool-tab <?=$view==='pk' ? 'is-active' : ''?>">PK đối đầu</a>
+</nav>
+<?php endif ?>
 <?php if ($error): ?><p class="notice error" role="alert"><?=h($error)?></p><?php endif ?>
 <?php if ($flash): ?><p class="notice" role="status"><?=h($flash)?></p><?php endif ?>
 <?php if (!$loggedIn): ?>
@@ -382,10 +478,6 @@ $decisionLabels = ['unmatched' => 'Chờ đối soát', 'underpaid' => 'USDT tha
 <label>Mật khẩu <input type="password" name="password" required autocomplete="current-password" maxlength="1024"></label><button>Đăng nhập</button></form>
 <?php endif ?></div>
 <?php else: ?>
-<div class="bar queue-controls"><strong>Hàng đợi: <?=$paused ? 'TẠM DỪNG' : 'ĐANG CHẠY'?></strong>
-<?php action_form($paused ? 'resume' : 'pause', [], $paused ? 'Tiếp tục phát' : 'Tạm dừng'); action_form('logout', [], 'Đăng xuất'); ?>
-<a href="admin.php?<?=h(http_build_query(['view'=>$view,'filter'=>$filter,'q'=>$search,'page'=>$page]))?>">Làm mới</a></div>
-<p class="muted">Tạm dừng áp dụng cho lượt tiếp theo; lượt đang phát sẽ hoàn tất. Mọi thay đổi được lưu vào nhật ký quản trị.</p>
 
 <?php if ($view === 'donate'): ?>
 <?php require __DIR__ . '/donation-admin-form.php'; ?>
@@ -396,8 +488,7 @@ $decisionLabels = ['unmatched' => 'Chờ đối soát', 'underpaid' => 'USDT tha
 <?php elseif ($view === 'music'): ?>
 <?php require __DIR__ . '/music-admin-queue.php'; ?>
 <?php elseif ($view === 'speech' && isset($settings['speech_template'])): ?>
-<section class="speech-panel" data-tabs="speech"><p class="muted">THÔNG BÁO TRÊN LIVESTREAM</p><h2>Thiết lập trải nghiệm trên live.</h2>
-<p>Tự viết câu thông báo theo cách của bạn. Giọng đọc phát cùng hoạt cảnh sau khi lượt donate được duyệt.</p>
+<section class="speech-panel settings-workspace" data-tabs="speech">
 <?php require __DIR__ . '/voice-settings-form.php'; ?></section>
 <?php elseif ($view === 'revenue' && isset($revenueRows)): ?>
 <?php require __DIR__ . '/revenue-view.php'; ?>
@@ -472,8 +563,9 @@ action_form('skip',['id'=>$row['id']],'Bỏ qua'); endif ?>
 <?php if ($offset+30<$total): ?><a href="?<?=h(http_build_query(['view'=>$view,'filter'=>$filter,'q'=>$search,'page'=>$page+1]))?>">Trang sau →</a><?php endif ?></div>
 <?php endif ?>
 <?php endif ?></main>
-<?php if ($loggedIn && $view==='speech'): ?><script src="speech-runtime.js?v=7"></script><script src="admin-voice.js?v=9"></script><script src="admin-layout.js?v=29"></script><?php endif ?>
-<?php if ($loggedIn): ?><script src="ui-tabs.js?v=33"></script><script src="music-admin.js?v=37"></script><?php endif ?>
+<?php if ($loggedIn && in_array($view, ['speech', 'donate'], true)): ?><script src="speech-runtime.js?v=7"></script><script src="admin-voice.js?v=10"></script><?php endif ?>
+<?php if ($loggedIn && $view==='speech'): ?><script src="admin-layout.js?v=29"></script><?php endif ?>
+<?php if ($loggedIn): ?><script src="ui-tabs.js?v=34"></script><script src="music-admin.js?v=37"></script><?php endif ?>
 <?php if ($loggedIn && $view==='donate'): ?><script src="skin-admin.js?v=1"></script><script src="kpi-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='roulette'): ?><script src="roulette-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='revenue'): ?><script src="revenue-chart.js?v=35"></script><?php endif ?>
