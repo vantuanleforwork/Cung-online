@@ -412,8 +412,8 @@ $isLiveToolView = in_array($view, ['donate', 'speech', 'roulette', 'pk'], true);
 ?>
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quản trị donate · Van Tuan Le</title>
-<link rel="stylesheet" href="ui-tokens.css?v=33">
-<link rel="stylesheet" href="admin-theme.css?v=46"></head>
+<link rel="stylesheet" href="ui-tokens.css?v=34">
+<link rel="stylesheet" href="admin-theme.css?v=47"></head>
 <body class="admin-site <?=$loggedIn ? 'is-authenticated' : 'is-login'?>">
 <?php if ($loggedIn): ?>
 <aside class="admin-sidebar">

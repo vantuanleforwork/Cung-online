@@ -1,4 +1,4 @@
-/* Public donation page — Esports Red-Black theme. */
+/* Public donation page — Night Purple + Neon Pink (Gen Z / TikTok live) theme. */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); }
 
@@ -8,12 +8,12 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
   left: 16px;
   z-index: 100;
   padding: 10px 16px;
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 800;
   text-decoration: none;
-  transition: top .15s ease;
+  transition: top .16s ease;
 }
 .skip-link:focus,
 .skip-link:focus-visible {
@@ -38,12 +38,9 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
   gap: 12px;
   color: var(--text);
   text-decoration: none;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-style: italic;
-  text-transform: uppercase;
-  font-size: 18px;
-  letter-spacing: .06em;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: .03em;
 }
 .site-wordmark:hover { color: var(--accent); }
 .site-logo {
@@ -51,27 +48,26 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
   object-fit: contain;
   padding: 4px;
   background: var(--text);
-  border-radius: 6px;
+  border-radius: 10px;
 }
 .header-caption, .brand {
   color: var(--muted);
-  font-family: var(--font-display);
   font-size: 14px;
-  letter-spacing: .08em;
-  font-weight: 700;
-  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-weight: 600;
 }
 .header-caption { text-decoration: none; }
 .header-caption:hover { color: var(--accent); }
 .header-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+
 .header-token-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 5px 10px 5px 7px;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 10px 6px 8px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--field);
   color: var(--text);
   font-size: 14px;
@@ -90,9 +86,9 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
 .header-token-plus {
   display: inline-grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
   background: var(--accent);
   color: var(--on-accent);
   font-size: 14px;
@@ -103,6 +99,7 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
   border-color: var(--accent);
   background: var(--tint);
 }
+
 .header-account {
   display: inline-flex;
   align-items: center;
@@ -119,15 +116,12 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: 8px 18px;
   border: 1px solid var(--accent);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--accent);
   color: var(--on-accent);
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-weight: 800;
 }
 .header-account:hover #headerLogin {
   background: var(--accent-hover);
@@ -161,18 +155,16 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
 }
 .intro { min-width: 0; }
 .intro h1 {
-  font-family: var(--font-display);
-  font-size: 46px;
-  font-weight: 900;
-  font-style: italic;
-  text-transform: uppercase;
-  line-height: 1.05;
-  letter-spacing: .01em;
+  font-family: var(--font-ui);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.02em;
   margin: 0 0 24px;
   color: var(--text);
 }
 .intro h1 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--accent);
 }
 .intro-copy { max-width: 40ch; color: var(--muted); }
@@ -193,10 +185,7 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
 }
 .site-footer h2 {
   color: var(--text);
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-weight: 800;
   font-size: 20px;
   margin: 0 0 8px;
 }
@@ -215,7 +204,7 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
   color: var(--muted);
 }
 
-/* Primary Donation Card */
+/* Primary Donation Card (Soft 20px corners, light shadow, no heavy glow) */
 .donation-column { display: grid; gap: 24px; min-width: 0; }
 .resume-order {
   display: flex;
@@ -226,7 +215,7 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(-
   margin-bottom: 16px;
   padding: 12px 16px;
   border: 1px solid var(--accent);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--tint);
 }
 .resume-order p { margin: 0; }
@@ -244,9 +233,9 @@ main {
   min-width: 0;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 20px;
   padding: 30px;
-  box-shadow: inset 0 3px 0 var(--accent), 0 0 32px rgba(255, 45, 61, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
 }
 .card-header {
   border-bottom: 1px solid var(--border);
@@ -255,7 +244,7 @@ main {
 }
 .sub { margin: 0; color: var(--muted); font-size: 15px; }
 
-/* Section Labels (Saira 700 Uppercase) */
+/* Section Labels (Be Vietnam Pro 800, 15px) */
 label {
   display: block;
   margin: 22px 0 10px;
@@ -269,25 +258,21 @@ label {
 #pkField > label,
 .voice-head label,
 .payment-method > legend {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  font-size: 14px;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 15px;
   color: var(--text);
 }
 .step {
   margin-right: 8px;
   color: var(--accent);
-  font-family: var(--font-display);
   font-size: 14px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-weight: 800;
 }
-input, textarea, select { width: 100%; border-radius: 6px; }
+input, textarea, select { width: 100%; border-radius: 12px; }
 textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16px; }
 
-/* Amount Box & Quick Amount Chips */
+/* Amount Field (~30px weight 800, currency unit in --accent) & Chips (8px) */
 .amount-field {
   display: flex;
   align-items: center;
@@ -297,7 +282,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   padding: 12px 14px 12px 18px;
   background: var(--field);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   cursor: text;
 }
 .amount-field:focus-within {
@@ -322,10 +307,10 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .amount-mirror,
 .amount-field input {
   grid-area: 1 / 1;
-  font-size: 36px;
+  font-size: 30px;
   font-weight: 800;
   letter-spacing: -.02em;
-  line-height: 1.15;
+  line-height: 1.2;
   font-family: var(--font-ui);
   padding: 0;
   margin: 0;
@@ -337,15 +322,15 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--text);
   outline: none;
 }
 .amount-field input:focus { border: 0; outline: none; }
 .amount-unit {
   color: var(--accent);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
-  margin-left: 3px;
+  margin-left: 4px;
   flex: 0 0 auto;
   user-select: none;
 }
@@ -373,7 +358,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--field);
   border: 1px solid var(--border);
   color: var(--text);
@@ -389,7 +374,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   font-weight: 800;
 }
 
-/* Kind Tabs & Mode Tabs (Chips 4px) */
+/* Kind Tabs & Mode Tabs (8px chips) */
 .workspace-tabs {
   display: flex;
   gap: 8px;
@@ -402,7 +387,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   flex: 0 0 auto;
   min-height: 40px;
   padding: 8px 16px;
-  border-radius: 4px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--field);
   color: var(--text);
@@ -421,7 +406,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 
 .message-mode-tabs {
   display: inline-flex;
-  gap: 6px;
+  gap: 8px;
   margin: 4px 0 10px;
   padding: 0;
   border: 0;
@@ -431,7 +416,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   min-height: 38px;
   padding: 7px 14px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--field);
   color: var(--text);
   font-size: 13.5px;
@@ -448,7 +433,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   font-weight: 800;
 }
 
-/* Payment Method Selection */
+/* Payment Method Selection (12px radius; selected = 2px --accent + --tint) */
 .payment-method { border: 0; padding: 0; margin: 22px 0 18px; }
 .payment-method legend { padding: 0; margin-bottom: 10px; }
 .payment-method-options {
@@ -472,7 +457,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   min-height: 66px;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--field);
   color: var(--text);
 }
@@ -505,7 +490,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   width: 36px;
   height: 36px;
   flex: 0 0 36px;
-  border-radius: 6px;
+  border-radius: 50%;
   background: transparent;
   color: var(--accent);
   overflow: hidden;
@@ -520,7 +505,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   margin-top: 10px;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--card);
 }
 .crypto-network-heading {
@@ -539,7 +524,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 }
 .crypto-network-option { cursor: pointer; }
 .crypto-network-option .payment-option-card { min-height: 54px; padding: 9px 11px; }
-.crypto-network-option .payment-option-icon { width: 36px; height: 36px; flex-basis: 36px; border-radius: 6px; }
+.crypto-network-option .payment-option-icon { width: 36px; height: 36px; flex-basis: 36px; border-radius: 50%; }
 .crypto-network-option .payment-option-icon img { width: 36px; height: 36px; }
 .crypto-network-option input:checked + .payment-option-card {
   border: 2px solid var(--accent);
@@ -553,7 +538,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .crypto-network-option .payment-option-copy strong { font-size: 13.5px; }
 .crypto-network-option .payment-option-copy small { font-size: 12px; }
 
-/* Primary CTA & Form Actions */
+/* Primary CTA Button (12px radius, min-height 48px, weight 800) */
 .donate-actions { display: grid; gap: 10px; margin-top: 28px; }
 .go-login {
   display: flex;
@@ -563,7 +548,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   min-height: 46px;
   padding: 12px 16px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--field);
   color: var(--text);
   font-weight: 600;
@@ -579,7 +564,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   background: var(--accent);
   color: var(--on-accent);
   border: 1px solid var(--accent);
-  border-radius: 6px;
+  border-radius: 12px;
   font-weight: 800;
 }
 .go {
@@ -591,8 +576,6 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   margin-top: 0;
   padding: 14px 18px;
   font-size: 16px;
-  text-transform: uppercase;
-  letter-spacing: .06em;
 }
 .go:hover:not(:disabled),
 .account-button:hover {
@@ -622,8 +605,8 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .voice-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
 .voice-head label { margin: 0; }
 .voice-badge {
-  padding: 3px 8px;
-  border-radius: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
   background: var(--tint);
   border: 1px solid var(--accent);
   color: var(--accent);
@@ -646,7 +629,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .voice-recorder-panel {
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--field);
 }
 .voice-recorder-controls {
@@ -666,7 +649,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 800;
-  border-radius: 6px;
+  border-radius: 12px;
 }
 .voice-record-btn:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -677,7 +660,6 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   border-color: var(--accent);
   background: var(--tint);
   color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(255, 45, 61, 0.3);
 }
 .voice-timer { font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 800; color: var(--text); }
 .voice-waveform {
@@ -686,27 +668,24 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   height: 56px;
   margin: 8px 0 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--card);
 }
 .voice-preview-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
 .voice-preview-box audio { flex: 1 1 200px; max-width: 100%; height: 38px; }
-.voice-clear-btn { min-height: 40px; padding: 8px 12px; font-size: 13.5px; color: var(--muted); }
+.voice-clear-btn { min-height: 40px; padding: 8px 12px; font-size: 13.5px; color: var(--muted); border-radius: 12px; }
 
 .roulette-odds {
   margin-top: 16px;
   padding: 12px 16px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--field);
 }
 .roulette-odds h2 {
   margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  font-size: 14px;
+  font-weight: 800;
+  font-size: 15px;
 }
 .roulette-odds dl { margin: 0; }
 .roulette-odds dl > div {
@@ -723,29 +702,26 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .privacy-login { color: var(--accent); font-weight: 800; }
 .privacy-login:hover { color: var(--accent-hover); }
 
-/* Anonymous Confirmation Dialog */
+/* Dialogs (Anonymous & Token Top-up — 20px soft corners) */
 .anonymous-dialog {
   width: min(420px, calc(100% - 32px));
   padding: 26px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 20px;
   background: var(--card);
   color: var(--text);
-  box-shadow: inset 0 3px 0 var(--accent), 0 24px 64px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
 }
-.anonymous-dialog::backdrop { background: rgba(10, 10, 12, 0.8); }
+.anonymous-dialog::backdrop { background: rgba(18, 11, 38, 0.78); }
 .anonymous-dialog h2 {
   margin: 0 0 10px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-weight: 800;
   font-size: 20px;
 }
 .anonymous-dialog p { margin: 0; color: var(--muted); line-height: 1.65; }
 .anonymous-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .anonymous-dialog-actions button,
-.anonymous-dialog-actions .account-button { min-height: 44px; }
+.anonymous-dialog-actions .account-button { min-height: 44px; border-radius: 12px; }
 .anonymous-dialog-actions button {
   background: var(--field);
   border-color: var(--border);
@@ -768,7 +744,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   margin-top: 16px;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--field);
 }
 .profile-token-info {
@@ -787,10 +763,8 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 }
 .profile-token-label {
   display: block;
-  font-family: var(--font-display);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-weight: 600;
   color: var(--muted);
 }
 #profileTokenBalance {
@@ -801,17 +775,14 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   font-variant-numeric: tabular-nums;
 }
 .profile-token-topup {
-  min-height: 40px;
-  padding: 8px 14px;
+  min-height: 42px;
+  padding: 8px 16px;
   border: 1px solid var(--accent);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--accent);
   color: var(--on-accent);
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-size: 14px;
+  font-weight: 800;
   white-space: nowrap;
 }
 .profile-token-topup:hover:not(:disabled) {
@@ -835,28 +806,28 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .token-topup-rate { font-size: 13px; color: var(--muted); margin: 0; }
 .token-topup-close {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: 12px;
   font-size: 20px;
   line-height: 1;
 }
 .token-topup-balance-row { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
-.token-topup-balance-row strong { color: var(--accent); }
+.token-topup-balance-row strong { color: var(--accent); font-weight: 800; }
 .token-quick-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 12px;
 }
 .token-quick-chips button {
   flex: 1 1 auto;
   min-height: 38px;
   padding: 7px 10px;
-  border-radius: 4px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--field);
   color: var(--text);
@@ -870,11 +841,8 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   font-weight: 800;
 }
 .token-topup-label {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .08em;
+  font-size: 15px;
+  font-weight: 800;
   margin: 8px 0 6px;
 }
 .token-topup-receive { margin: 10px 0 14px; font-size: 14.5px; color: var(--muted); }
@@ -888,13 +856,13 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   max-width: 240px;
   margin: 14px auto;
   border: 10px solid #FFFFFF;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #FFFFFF;
 }
 .token-topup-code {
   display: inline-block;
   padding: 8px 14px;
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--field);
   border: 1px dashed var(--border);
   color: var(--accent);
@@ -904,27 +872,27 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .token-topup-status {
   margin: 14px 0 0;
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: 12px;
   border: 1px solid var(--accent);
   background: var(--tint);
   color: var(--text);
   font-size: 14px;
 }
 
-/* Account & Profile Card */
+/* Account & Profile Card (20px soft corners) */
 .donate-site .account {
   margin-top: 0;
   padding: 24px;
   border: 1px solid var(--border);
   background: var(--card);
-  border-radius: 8px;
+  border-radius: 20px;
 }
 .account strong { font-size: 17px; }
 .donate-site .account p { color: var(--muted); margin: 6px 0 16px; font-size: 14px; }
 .account-button {
   display: inline-block;
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: 12px;
   padding: 10px 16px;
   font-size: 15px;
 }
@@ -933,8 +901,8 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .account-head img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
 .level {
   margin-left: auto;
-  padding: 3px 8px;
-  border-radius: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
   background: var(--tint);
   border: 1px solid var(--accent);
   color: var(--accent);
@@ -944,17 +912,14 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 }
 .level-progress { margin-top: 16px; }
 .level-progress-copy { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13.5px; }
-.level-progress-track { height: 6px; background: var(--field); margin: 10px 0; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
-.level-progress-bar { display: block; width: 0; height: 100%; background: var(--accent); }
+.level-progress-track { height: 6px; background: var(--field); margin: 10px 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.level-progress-bar { display: block; width: 0; height: 100%; background: var(--accent); border-radius: 8px; }
 .account details, .account .logout { margin-top: 16px; }
 
 .profile-skins { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .profile-skins h2 {
   margin: 0 0 10px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-weight: 800;
   font-size: 15px;
 }
 .profile-skin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -962,7 +927,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   min-width: 0;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--field);
   color: var(--text);
   text-align: center;
@@ -973,7 +938,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--bg);
 }
 .profile-skin-empty span { display: grid; place-items: center; color: var(--muted); }
@@ -997,7 +962,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   min-height: 44px;
   padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--field);
   color: var(--text);
   cursor: pointer;
@@ -1014,7 +979,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 }
 .profile-editor summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .profile-editor[open] summary span { transform: rotate(90deg); }
-.profile-editor summary span { transition: transform .15s ease; }
+.profile-editor summary span { transition: transform .16s ease; }
 .profile-editor form { padding-top: 10px; }
 .account small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
 .account .logout {
@@ -1023,7 +988,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   color: var(--muted);
   padding: 8px 14px;
   font-size: 14px;
-  border-radius: 6px;
+  border-radius: 12px;
 }
 .account .logout:hover { color: var(--text); border-color: var(--accent); }
 
@@ -1033,21 +998,19 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   padding: 24px;
   border: 1px solid var(--border);
   background: var(--card);
-  border-radius: 8px;
+  border-radius: 20px;
 }
 .donate-site .leaderboard h2 {
-  font: 700 20px/1.25 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font: 800 20px/1.3 var(--font-ui);
   margin-bottom: 16px;
 }
 
-/* History, Music Queue & PK Progress Cards */
+/* History, Music Queue & PK Progress Cards (20px soft corners) */
 .history {
   min-width: 0;
   padding: 24px 28px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 20px;
   background: var(--card);
 }
 .history-head {
@@ -1061,17 +1024,15 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .history-head h2,
 .history-head h3,
 .music-queue h2 {
-  font: 700 20px/1.25 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font: 800 20px/1.3 var(--font-ui);
   margin: 0;
   color: var(--text);
 }
-.history-tabs { display: flex; gap: 6px; }
+.history-tabs { display: flex; gap: 8px; }
 .history-tab {
   min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 4px;
+  padding: 6px 14px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   font-size: 13.5px;
   font-weight: 600;
@@ -1140,7 +1101,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   min-height: 42px;
   margin: 16px auto 0;
   font-size: 14px;
-  border-radius: 6px;
+  border-radius: 12px;
 }
 
 .music-queue { margin-top: 24px; }
@@ -1170,7 +1131,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 .pk-public-row strong { display: block; margin-bottom: 6px; }
 .pk-public-bar {
   height: 10px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--field);
   border: 1px solid var(--border);
   overflow: hidden;
@@ -1186,10 +1147,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 /* QR & Order Status Panel */
 #res { display: none; text-align: center; }
 #res h2 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  font-weight: 800;
   font-size: 24px;
   line-height: 1.3;
 }
@@ -1199,13 +1157,13 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   max-width: 300px;
   margin: 22px auto;
   border: 12px solid #FFFFFF;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #FFFFFF;
 }
 #res code {
   display: inline-block;
   padding: 10px 18px;
-  border-radius: 6px;
+  border-radius: 12px;
   color: var(--accent);
   background: var(--field);
   border: 1px dashed var(--border);
@@ -1217,14 +1175,14 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   background: var(--tint);
   color: var(--text);
   border: 1px solid var(--accent);
-  border-radius: 6px;
+  border-radius: 12px;
 }
-#newOrder { min-height: 44px; margin-top: 20px; }
+#newOrder { min-height: 44px; margin-top: 20px; border-radius: 12px; }
 
 /* Responsive & Mobile Touch Targets >= 44px */
 @media (max-width: 900px) {
   .site-shell { gap: 32px; padding: 0 24px; }
-  .intro h1 { font-size: 42px; }
+  .intro h1 { font-size: 36px; }
   main { padding: 24px; }
 }
 @media (max-width: 700px) {
@@ -1254,7 +1212,10 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   .go-login,
   .account-button,
   .voice-clear-btn,
-  .account .logout {
+  .account .logout,
+  .profile-token-topup,
+  .token-quick-chips button,
+  .token-topup-close {
     min-height: 44px;
   }
   .go { min-height: 48px; }
@@ -1272,7 +1233,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   .donation-column,
   main { width: 100%; }
 
-  .intro h1 { order: 1; margin: 0 0 22px; font-size: 38px; }
+  .intro h1 { order: 1; margin: 0 0 22px; font-size: 34px; }
   .donation-panel { order: 2; margin-bottom: 24px; }
   #history { order: 3; width: 100%; margin: 0 0 24px; }
   .donate-site .leaderboard { order: 4; margin: 0 0 24px; }
@@ -1283,7 +1244,7 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   main, .history { padding: 22px 18px; }
   .donate-site .account, .donate-site .leaderboard { padding: 20px; }
   .amount-field { padding: 12px; gap: 10px; }
-  .amount-mirror, .amount-field input { font-size: 32px; }
+  .amount-mirror, .amount-field input { font-size: 28px; }
   .amount-unit { font-size: 20px; }
   .q { width: 100%; justify-content: flex-end; }
   .payment-method, .payment-method-options, .crypto-network, .crypto-network-options, #donationFields, #f {
@@ -1302,6 +1263,4 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   .crypto-network-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
   .crypto-network-options { grid-template-columns: 1fr; }
   .crypto-network-option .payment-option-card { min-height: 52px; }
-  .token-quick-chips button,
-  .profile-token-topup { min-height: 44px; }
 }

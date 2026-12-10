@@ -1,32 +1,32 @@
-/* Esports Red-Black shared tokens, Google Fonts, and base control states. */
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Saira:ital,wght@0,700;1,900&display=swap');
+/* Night Purple + Neon Pink theme tokens, Be Vietnam Pro font, and base control states. */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap');
 
 :root {
   color-scheme: dark;
-  --bg: #0A0A0C;          /* nền trang */
-  --card: #141418;        /* thẻ chính, thẻ lịch sử donate */
-  --field: #1C1C22;       /* ô nhập, ô số tiền, textarea, nút chưa chọn */
-  --border: #34343E;      /* viền */
-  --text: #F4F4F6;        /* chữ chính */
-  --muted: #A8A8B4;       /* chữ phụ: giờ, mô tả, placeholder */
-  --accent: #FF2D3D;      /* màu nhấn duy nhất */
-  --on-accent: #0A0A0C;   /* chữ nằm trên nền đỏ (đạt tương phản AA) */
-  --tint: #2A0F14;        /* nền nhẹ của mục đang chọn */
+  --bg: #120B26;          /* nền trang */
+  --card: #1E1438;        /* thẻ chính, thẻ lịch sử donate */
+  --field: #291C4A;       /* ô nhập, ô số tiền, textarea, nút/chip chưa chọn */
+  --border: #4B3A7A;      /* viền */
+  --text: #F5F0FF;        /* chữ chính */
+  --muted: #BCAEDD;       /* chữ phụ: giờ, mô tả, placeholder */
+  --accent: #FF5C9D;      /* màu nhấn chính (hồng neon) */
+  --on-accent: #1A0A2E;   /* chữ nằm trên nền hồng (đạt tương phản AA) */
+  --tint: #3A1F55;        /* nền nhẹ của mục đang chọn, nền avatar */
 
   /* Hover (~8% sáng hơn --accent) & tương thích tên biến dùng chung */
-  --accent-hover: #FF4755;
-  --field-hover: #24242C;
+  --accent-hover: #FF78AE;
+  --field-hover: #33235A;
   --surface: var(--card);
   --surface-raised: var(--field);
   --ink: var(--text);
   --danger: var(--accent);
   --warning: var(--muted);
 
-  /* Bo góc sắc nét phong cách gaming */
-  --radius-chip: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 8px;
+  /* Bo góc mềm phong cách Gen Z / TikTok live */
+  --radius-chip: 8px;
+  --radius-sm: 12px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -42,7 +42,7 @@
   --text-lg: 22px;
   --text-xl: 32px;
 
-  --font-display: "Saira", "Be Vietnam Pro", sans-serif;
+  --font-display: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-ui: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -55,7 +55,7 @@ body {
 }
 button, input, textarea, select { font: inherit; }
 button, a, input, select, textarea {
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
 }
 a { color: var(--accent); text-underline-offset: 4px; }
 a:hover { color: var(--accent-hover); }
@@ -90,10 +90,12 @@ input, select, textarea {
   font-size: 16px;
 }
 input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) {
-  border-color: #4A4A58;
+  border-color: var(--accent);
 }
 input:focus, select:focus, textarea:focus {
   border-color: var(--accent);
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
