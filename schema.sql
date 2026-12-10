@@ -8,6 +8,7 @@ CREATE TABLE donor_users (
   custom_avatar_path VARCHAR(255) NULL,
   is_test_account TINYINT NOT NULL DEFAULT 0,
   level_override SMALLINT UNSIGNED NULL DEFAULT NULL,
+  token_balance BIGINT UNSIGNED NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX donor_email (email(191))
@@ -18,6 +19,36 @@ CREATE TABLE IF NOT EXISTS donor_remember_tokens (
   user_id BIGINT UNSIGNED NOT NULL,
   expires_at DATETIME NOT NULL,
   INDEX (expires_at),
+  FOREIGN KEY (user_id) REFERENCES donor_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS token_topups (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(16) NOT NULL UNIQUE,
+  user_id BIGINT UNSIGNED NOT NULL,
+  expected_amount BIGINT UNSIGNED NOT NULL,
+  credited_amount BIGINT UNSIGNED NULL,
+  status ENUM('pending','paid') NOT NULL DEFAULT 'pending',
+  tx_id VARCHAR(64) NULL UNIQUE,
+  status_token CHAR(64) NOT NULL UNIQUE,
+  ip VARCHAR(45) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  paid_at DATETIME NULL,
+  INDEX token_topups_user (user_id, created_at),
+  FOREIGN KEY (user_id) REFERENCES donor_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS token_ledger (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  delta BIGINT NOT NULL,
+  balance_after BIGINT UNSIGNED NOT NULL,
+  kind ENUM('topup','donate','admin_adjust') NOT NULL,
+  ref_id VARCHAR(64) NOT NULL,
+  note VARCHAR(255) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY token_ledger_unique_ref (kind, ref_id),
+  INDEX token_ledger_user (user_id, created_at),
   FOREIGN KEY (user_id) REFERENCES donor_users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

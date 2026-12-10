@@ -103,6 +103,18 @@ try {
             $payment['account_number'], $payment['gateway'], $payment['direction'], $decision]);
         if ($insert->rowCount() === 0) { $duplicates++; continue; }
         if (!in_array($decision, ['unmatched','below_min'], true)) continue;
+        if (token_schema_ready($db)) {
+            $topupCode = token_extract_topup_code($payment['content']);
+            if ($topupCode !== null) {
+                $ts = $db->prepare('SELECT * FROM token_topups WHERE code=? FOR UPDATE');
+                $ts->execute([$topupCode]);
+                $topupRow = $ts->fetch(PDO::FETCH_ASSOC);
+                if ($topupRow && $topupRow['status'] === 'pending' && $payment['paid_amount'] >= 1000) {
+                    credit_token_topup($db, $payment, $topupRow);
+                    continue;
+                }
+            }
+        }
         $row = null;
         $cleanContent = preg_replace('/[\s\-_]+/', '', strtoupper($payment['content']));
         if (preg_match('/' . preg_quote(PREFIX, '/') . '[A-Z0-9]{6}/', strtoupper($payment['content']), $m) ||

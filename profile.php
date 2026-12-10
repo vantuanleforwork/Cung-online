@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD']==='GET') {
         'id'=>(int)$user['id'],'email'=>$user['email'],'name'=>$user['display_name'],
         'avatar'=>$user['custom_avatar_path'] ?: $user['google_avatar_url'],'level'=>$progress['level'],
         'level_progress'=>$progress,'is_test_account'=>(bool)$user['is_test_account'],
+        'token_balance'=>token_balance($db,(int)$user['id']),
         'skins'=>donor_skin_profile($db,(int)$user['id'],$progress['level'])]]);
 }
 if ($_SERVER['REQUEST_METHOD']!=='POST') respond(405,['error'=>'Chỉ hỗ trợ GET/POST.']);
@@ -58,4 +59,4 @@ if (($newPath!==null || $clearAvatar) && is_string($old) && preg_match('~^upload
 $s=$db->prepare('SELECT email,google_avatar_url,custom_avatar_path FROM donor_users WHERE id=?'); $s->execute([$_SESSION['donor_id']]); $u=$s->fetch(PDO::FETCH_ASSOC);
 $progress=donor_progress($db,(int)$_SESSION['donor_id']);
 respond(200,['success'=>true,'user'=>['email'=>$u['email'],'name'=>$name,'avatar'=>$u['custom_avatar_path'] ?: $u['google_avatar_url'],
-    'level'=>$progress['level'],'level_progress'=>$progress]]);
+    'level'=>$progress['level'],'level_progress'=>$progress,'token_balance'=>token_balance($db,(int)$_SESSION['donor_id'])]]);

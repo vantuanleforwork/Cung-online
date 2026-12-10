@@ -50,7 +50,7 @@ try {
     
     $in = input_json(8192);
     $paymentMethod = $in['payment_method'] ?? 'bank';
-    if (!is_string($paymentMethod) || !in_array($paymentMethod, ['bank','nowpayments'], true)) fail(400, 'Phương thức thanh toán không hợp lệ.');
+    if (!is_string($paymentMethod) || !in_array($paymentMethod, ['bank','token','nowpayments'], true)) fail(400, 'Phương thức thanh toán không hợp lệ.');
     if ($paymentMethod === 'nowpayments' && !nowpayments_enabled()) fail(503, 'Cổng USDT chưa được cấu hình.');
     $paymentNetwork = strtolower(trim((string)($in['payment_network'] ?? 'sol')));
     if ($paymentMethod === 'nowpayments' && !in_array($paymentNetwork, ['sol','bsc'], true)) fail(400, 'Mạng USDT không hợp lệ.');
@@ -92,6 +92,12 @@ try {
     }
     if ($paymentMethod === 'nowpayments' && !$user) {
         fail(401, 'Đăng nhập để donate bằng USDT.');
+    }
+    if ($paymentMethod === 'token' && !$user) {
+        fail(401, 'Đăng nhập để donate bằng Tokens.');
+    }
+    if ($paymentMethod === 'token' && !$isTestAccount && !token_schema_ready($db)) {
+        fail(503, 'Tính năng donate bằng Tokens đang chờ hoàn tất nâng cấp database.');
     }
     $emailHash = $user ? donor_hash(mb_strtolower(trim($user['email']))) : '';
     if (($user && !hash_equals($emailHash, $user['email_hash'])) || donor_blocked($db, $emailHash, $ip, $deviceHash)) {
@@ -186,6 +192,7 @@ try {
     $hasPkCol = in_array('pk_option_id', $donationCols, true);
     if ($voiceNotePath !== null && !$hasVoiceNoteCols) fail(503, 'Tính năng ghi âm chưa hoàn tất nâng cấp database.');
 
+    $tokenNewBalance = null;
     $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     $statusToken = $isTestAccount ? null : bin2hex(random_bytes(32));
     if (!$user) {
@@ -230,9 +237,16 @@ try {
             }
             if (!$isTestAccount && $user) {
                 // Serialize requests for the same verified account, including requests from different sessions.
-                $lock = $db->prepare('SELECT id FROM donor_users WHERE id=? FOR UPDATE');
+                $lock = $db->prepare(token_schema_ready($db) ? 'SELECT id, token_balance FROM donor_users WHERE id=? FOR UPDATE' : 'SELECT id FROM donor_users WHERE id=? FOR UPDATE');
                 $lock->execute([$user['id']]);
-                $lock->fetchColumn();
+                $lockedUser = $lock->fetch(PDO::FETCH_ASSOC);
+                if ($paymentMethod === 'token') {
+                    $availableTokens = (int)($lockedUser['token_balance'] ?? 0);
+                    if ($availableTokens < $amount) {
+                        $db->rollBack();
+                        fail(400, 'Số dư Tokens không đủ (hiện có ' . number_format($availableTokens, 0, ',', '.') . ' Tokens). Vui lòng nạp thêm Tokens.');
+                    }
+                }
                 $voiceColumn = $hasVoiceCols ? 'selected_voice_id' : 'NULL AS selected_voice_id';
                 $paymentColumn = $hasPaymentCol ? 'payment_method' : "'bank' AS payment_method";
                 $pkColumn = $hasPkCol ? 'pk_option_id' : 'NULL AS pk_option_id';
@@ -300,6 +314,22 @@ try {
                 $db->prepare('INSERT INTO roulette_spins(donation_id,snapshot) VALUES(?,?)')
                    ->execute([$donationId,json_encode($spin, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
             }
+            if ($paymentMethod === 'token' && !$isTestAccount) {
+                $tokenTx = 'TOKEN_' . $donationId . '_' . strtoupper(bin2hex(random_bytes(4)));
+                $db->prepare("UPDATE donations SET paid_amount=?,status='paid',tx_id=?,queue_state=? WHERE id=?")
+                   ->execute([$amount, $tokenTx, review_state(), $donationId]);
+                $tokenNewBalance = debit_tokens_for_donation($db, (int)$user['id'], $donationId, $amount);
+                $donationRow = [
+                    'id' => $donationId,
+                    'donation_kind' => $kind,
+                    'youtube_id' => $youtubeId,
+                    'pk_option_id' => $pkOptionId,
+                    'required_amount' => $minimum,
+                ];
+                enqueue_paid_music($db, $donationRow, $amount);
+                if (function_exists('pk_assign_paid')) pk_assign_paid($db, $donationRow, $amount);
+                record_kpi_payment($db, $amount);
+            }
             if ($isTestAccount) {
                 $testTx = 'TEST_ACCOUNT_' . $donationId . '_' . strtoupper(bin2hex(random_bytes(4)));
                 $db->prepare("UPDATE donations SET paid_amount=expected_amount,status='paid',tx_id=?,is_test=1,queue_state='queued' WHERE id=?")
@@ -321,6 +351,17 @@ try {
     }
 
     if ($isTestAccount) respond(200, ['test_paid' => true]);
+
+    if ($paymentMethod === 'token') {
+        respond(200, [
+            'token_paid' => true,
+            'code' => $code,
+            'status_token' => $statusToken,
+            'paid_amount' => $amount,
+            'token_balance' => $tokenNewBalance,
+            'payment_method' => 'token',
+        ]);
+    }
 
     if ($paymentMethod === 'nowpayments') {
         try {

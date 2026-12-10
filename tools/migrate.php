@@ -24,6 +24,7 @@ try {
         'donor_users' => [
             'is_test_account' => 'TINYINT NOT NULL DEFAULT 0',
             'level_override' => 'SMALLINT UNSIGNED NULL DEFAULT NULL',
+            'token_balance' => 'BIGINT UNSIGNED NOT NULL DEFAULT 0',
         ],
         'donations' => [
             'claim_token' => 'CHAR(64) NULL',
