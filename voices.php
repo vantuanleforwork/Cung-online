@@ -32,20 +32,20 @@ try {
             'min_amount' => (int)$donateSettings['message_min'],
             'can_choose' => false,
             'default_voice_id' => $settings['tier1_voice_id'] ?? '',
-            'hint' => 'Dưới 50k sử dụng giọng đọc mặc định'
+            'hint' => 'Dưới Mốc 1 sử dụng giọng đọc mặc định'
         ],
         'tier2' => [
             'min_amount' => (int)$donateSettings['tier2_min'],
             'can_choose' => true,
             'default_voice_id' => $settings['tier2_voice_id'] ?? '',
-            'label' => 'Mở khóa mốc 50k',
+            'label' => 'Mở khóa Mốc 1',
             'voices' => $tier2Voices
         ],
         'tier3' => [
             'min_amount' => (int)$donateSettings['tier3_min'],
             'can_choose' => true,
             'default_voice_id' => $settings['tier3_voice_id'] ?? '',
-            'label' => 'Mở khóa VIP 200k',
+            'label' => 'Mở khóa Mốc 2 VIP',
             'voices' => $tier3Voices
         ]
     ]);

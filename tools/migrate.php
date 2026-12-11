@@ -88,6 +88,8 @@ try {
             'voice_enabled' => 'TINYINT NOT NULL DEFAULT 1',
             'voice_min' => 'INT NOT NULL DEFAULT 50000',
             'voice_max_seconds' => 'INT NOT NULL DEFAULT 15',
+            'tier2_effect' => "VARCHAR(40) NOT NULL DEFAULT 'rong'",
+            'tier3_effect' => "VARCHAR(40) NOT NULL DEFAULT 'tien_nu'",
         ],
         'music_requests' => [
             'title_retry_at' => 'DATETIME NULL',

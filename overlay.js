@@ -1,6 +1,6 @@
 'use strict';
 const params=new URLSearchParams(location.search),K=params.get('k')||'',preview=params.get('preview')==='1';
-const controls=params.get('controls')==='1';
+const controls=params.get('controls')==='1',previewEffect=(params.get('effect')||'').trim();
 const $=id=>document.getElementById(id);
 let busy=false,demo=null,selectedPreviewTier=[1,2,3].includes(Number(params.get('tier')))?Number(params.get('tier')):1;
 let pkLastDonation=0,pkPulseUntil=0,pkLoading=false;
@@ -70,9 +70,10 @@ function donationTier(d){return Math.max(1,Math.min(3,Number(d.tier)||1))}
 async function playTierIntro(d,signal){
   const tier=donationTier(d),intro=$('tierIntro');
   intro.hidden=true;intro.className='tier-intro';
-  if(tier<2)return;
-  $('introKicker').textContent=tier===2?'HỎA LONG XUẤT HIỆN':'TIÊN NỮ GIÁNG TRẦN';
-  $('introTitle').textContent=tier===2?'RỒNG LỬA GIÁNG LÂM':'THIÊN NỮ GIÁNG LÂM';
+  if(d?.effect?.disabled||d?.effect?.key==='none'||tier<2)return;
+  const fxTitle=typeof d?.effect?.name==='string'&&d.effect.name.trim()?d.effect.name.trim().toLocaleUpperCase('vi-VN'):(tier===2?'HIỆU ỨNG MỐC 1':'HIỆU ỨNG MỐC 2');
+  $('introKicker').textContent=tier===2?'MỐC 1':'MỐC 2';
+  $('introTitle').textContent=fxTitle;
   void intro.offsetWidth;intro.hidden=false;intro.className='tier-intro tier-'+tier;
   const reduced=!document.body.classList.contains('force-motion')&&typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   try{await sleep(reduced?120:(tier===2?2800:3800),signal)}
@@ -266,14 +267,19 @@ async function getDemo(){
   const customVoice=params.get('voice_id')||params.get('voice')||'';
   if(!K)value={name:'Nguyễn Văn An',paid_amount:10000,tier:1,message:'Chúc kênh livestream phát triển thuận lợi, vạn sự như ý!',speech_text:'Nguyễn Văn An đã donate mười nghìn đồng. Với lời nhắn: Chúc kênh livestream phát triển thuận lợi, vạn sự như ý!',speech:{enabled:true,provider:'browser',rate:1,volume:1,display_seconds:8}};
   else{
-    const reqBody={tier:selectedPreviewTier,amount:{1:10000,2:50000,3:200000}[selectedPreviewTier]||10000,voice_id:customVoice};
+    const reqBody={tier:selectedPreviewTier,amount:{1:10000,2:50000,3:200000}[selectedPreviewTier]||10000,voice_id:customVoice,effect:previewEffect};
     const {response,data}=await request('overlay-settings.php',reqBody);
     if(!response.ok)throw new Error(data.error||'Không đọc được cấu hình.');
     value=data.demo;
   }
   if(preview){
-    value.tier=selectedPreviewTier;
-    if(!K)value.paid_amount={1:10000,2:50000,3:200000}[selectedPreviewTier];
+    value.tier=previewEffect&&selectedPreviewTier<2?2:selectedPreviewTier;
+    if(!K){
+      value.paid_amount={1:10000,2:50000,3:200000}[value.tier];
+      if(previewEffect&&globalThis.CungCinemaCatalog?.[previewEffect]){
+        value.effect={key:previewEffect,...globalThis.CungCinemaCatalog[previewEffect]};
+      }
+    }
     if(customVoice)value.selected_voice_id=customVoice;
     if(params.get('roulette')==='1'){
       value.roulette={name:'Thử thách mẫu',options:['Chọn bài nhạc','Lời chúc trên live','Thêm một thử thách','Gửi lời nhắn'],winner:2};

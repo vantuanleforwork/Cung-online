@@ -198,7 +198,7 @@ function music_admin_action(PDO $db, array $in): void {
             if ($value === false || $value < $min || $value > $max) throw new InvalidArgumentException('Kiểm tra giá trị cài đặt donate: ' . $key);
             $values[$key] = $value;
         }
-        if ($values['tier2_min'] <= $values['message_min'] || $values['tier3_min'] <= $values['tier2_min']) throw new InvalidArgumentException('Mốc rồng phải lớn hơn mức tối thiểu, mốc tiên nữ phải lớn hơn mốc rồng.');
+        if ($values['tier2_min'] <= $values['message_min'] || $values['tier3_min'] <= $values['tier2_min']) throw new InvalidArgumentException('Mốc 1 phải lớn hơn mức donate tối thiểu, và Mốc 2 phải lớn hơn Mốc 1.');
         if ($values['music_x'] + $values['music_width'] > 1920 || $values['music_y'] + $values['music_height'] > 1080) throw new InvalidArgumentException('Trình phát nhạc phải nằm trong khung OBS.');
         $pkX = $values['pk_x'] ?? (int)($current['pk_x'] ?? 510);
         $pkY = $values['pk_y'] ?? (int)($current['pk_y'] ?? 70);
@@ -233,6 +233,9 @@ function music_admin_action(PDO $db, array $in): void {
             ]);
             $db->commit();
         } catch (Throwable $error) { if ($db->inTransaction()) $db->rollBack(); throw $error; }
+        if (array_key_exists('tier2_effect', $in) && array_key_exists('tier3_effect', $in)) {
+            save_tier_effects($db, $in['tier2_effect'], $in['tier3_effect']);
+        }
         return;
     }
     if ($action === 'music_add') {

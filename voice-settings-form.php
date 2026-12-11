@@ -114,22 +114,22 @@ function voice_picker_fields(string $provider, string $label) { ?>
 
       <section class="workspace-card" data-panel="voices" role="tabpanel">
         <header class="card-section-head">
-          <h3>Giọng mặc định theo 3 mốc tiền</h3>
-          <p class="muted">Áp dụng khi người ủng hộ ở mốc cơ bản hoặc để lựa chọn giọng ở trạng thái "Mặc định".</p>
+          <h3>Giọng mặc định theo mức tiền</h3>
+          <p class="muted">Áp dụng khi người ủng hộ ở mức cơ bản hoặc để lựa chọn giọng ở trạng thái "Mặc định".</p>
         </header>
         <div class="speech-grid">
-          <label>Mốc 1: Cơ bản
+          <label>Mức cơ bản (dưới Mốc 1)
             <input name="tier1_voice_id" value="<?=h($settings['tier1_voice_id'] ?? '')?>" placeholder="Để trống dùng Voice ID chung" maxlength="160">
-            <small>Luôn dùng cho đơn dưới mốc Rồng.</small>
+            <small>Luôn dùng cho đơn dưới Mốc 1.</small>
           </label>
-          <label>Mốc 2: Rồng (<?=number_format($previewAmounts[2],0,',','.')?>đ+)
-            <input name="tier2_voice_id" value="<?=h($settings['tier2_voice_id'] ?? '')?>" placeholder="Để trống dùng Mốc 1" maxlength="160">
-            <small>Dùng khi khách mốc Rồng chọn Mặc định.</small>
+          <label>Mốc 1 (<?=number_format($previewAmounts[2],0,',','.')?>đ+)
+            <input name="tier2_voice_id" value="<?=h($settings['tier2_voice_id'] ?? '')?>" placeholder="Để trống dùng giọng cơ bản" maxlength="160">
+            <small>Dùng khi khách đạt Mốc 1 chọn Mặc định.</small>
           </label>
         </div>
-        <label>Mốc 3: Tiên nữ / VIP (<?=number_format($previewAmounts[3],0,',','.')?>đ+)
-          <input name="tier3_voice_id" value="<?=h($settings['tier3_voice_id'] ?? '')?>" placeholder="Để trống dùng Mốc 2" maxlength="160">
-          <small>Dùng khi khách VIP chọn Mặc định.</small>
+        <label>Mốc 2 / VIP (<?=number_format($previewAmounts[3],0,',','.')?>đ+)
+          <input name="tier3_voice_id" value="<?=h($settings['tier3_voice_id'] ?? '')?>" placeholder="Để trống dùng giọng Mốc 1" maxlength="160">
+          <small>Dùng khi khách đạt Mốc 2 chọn Mặc định.</small>
         </label>
       </section>
 
@@ -159,7 +159,7 @@ function voice_picker_fields(string $provider, string $label) { ?>
     <section class="workspace-card" data-panel="voices" role="tabpanel">
       <header class="card-section-head">
         <h3>Danh sách giọng cho người donate tự chọn</h3>
-        <p class="muted">Hiển thị ngoài trang chủ để khách từ mốc 2 hoặc mốc 3 tự chọn giọng yêu thích.</p>
+        <p class="muted">Hiển thị ngoài trang chủ để khách từ Mốc 1 hoặc Mốc 2 tự chọn giọng yêu thích.</p>
       </header>
       <form method="post" class="voice-option-form">
         <?php csrf_field() ?>
@@ -168,8 +168,8 @@ function voice_picker_fields(string $provider, string $label) { ?>
         <label style="margin:0">Voice ID<input name="voice_id" required maxlength="160" placeholder="Dán Voice ID"></label>
         <label style="margin:0">Mở khóa từ
           <select name="tier_min">
-            <option value="2">Mốc 2 · <?=number_format($previewAmounts[2],0,',','.')?>đ</option>
-            <option value="3">Mốc 3 VIP · <?=number_format($previewAmounts[3],0,',','.')?>đ</option>
+            <option value="2">Mốc 1 · <?=number_format($previewAmounts[2],0,',','.')?>đ</option>
+            <option value="3">Mốc 2 VIP · <?=number_format($previewAmounts[3],0,',','.')?>đ</option>
           </select>
         </label>
         <button type="submit">＋ Thêm giọng</button>
@@ -183,7 +183,7 @@ function voice_picker_fields(string $provider, string $label) { ?>
             <tr>
               <td><strong><?=h($opt['name'])?></strong></td>
               <td><code><?=h($opt['voice_id'])?></code></td>
-              <td><?=((int)$opt['tier_min'] === 3) ? '<span style="color:var(--accent);font-weight:700">⭐ Mốc 3 VIP</span>' : '<span style="color:var(--warning);font-weight:600">✦ Mốc 2+</span>'?></td>
+              <td><?=((int)$opt['tier_min'] === 3) ? '<span style="color:var(--accent);font-weight:700">⭐ Mốc 2 VIP</span>' : '<span style="color:var(--warning);font-weight:600">✦ Mốc 1+</span>'?></td>
               <td>
                 <form method="post" class="inline" data-confirm-delete="Bạn có chắc muốn xóa giọng <?=h($opt['name'])?> khỏi danh sách chọn?">
                   <?php csrf_field() ?>
@@ -206,9 +206,9 @@ function voice_picker_fields(string $provider, string $label) { ?>
         <p class="muted">Đẩy hiệu ứng và giọng đọc trực tiếp lên OBS Browser Source. Không cộng vào lịch sử, BXH hay doanh thu.</p>
       </header>
       <div class="bar">
-        <button type="button" class="btn-push-obs" data-test-webhook-amount="<?=$previewAmounts[1]?>">📡 Phát thử <?=number_format($previewAmounts[1],0,',','.')?>đ</button>
-        <button type="button" class="btn-push-obs" data-test-webhook-amount="<?=$previewAmounts[2]?>">🐉 Phát thử <?=number_format($previewAmounts[2],0,',','.')?>đ</button>
-        <button type="button" class="btn-push-obs" data-test-webhook-amount="<?=$previewAmounts[3]?>">✦ Phát thử <?=number_format($previewAmounts[3],0,',','.')?>đ</button>
+        <button type="button" class="btn-push-obs" data-test-webhook-amount="<?=$previewAmounts[1]?>">📡 Phát thử cơ bản (<?=number_format($previewAmounts[1],0,',','.')?>đ)</button>
+        <button type="button" class="btn-push-obs" data-test-webhook-amount="<?=$previewAmounts[2]?>">✦ Phát thử Mốc 1 (<?=number_format($previewAmounts[2],0,',','.')?>đ)</button>
+        <button type="button" class="btn-push-obs" data-test-webhook-amount="<?=$previewAmounts[3]?>">★ Phát thử Mốc 2 (<?=number_format($previewAmounts[3],0,',','.')?>đ)</button>
       </div>
       <div class="card-divider"></div>
       <form id="customWebhookForm" method="post">
@@ -222,16 +222,16 @@ function voice_picker_fields(string $provider, string $label) { ?>
           <select name="custom_voice_id" id="customTestVoiceSelect">
             <option value="">Giọng mặc định theo mốc</option>
             <?php if (!empty($settings['tier1_voice_id'])): ?>
-              <option value="<?=h($settings['tier1_voice_id'])?>">Mặc định Mốc 1 (<?=h(substr($settings['tier1_voice_id'],0,12))?>…)</option>
+              <option value="<?=h($settings['tier1_voice_id'])?>">Mặc định Cơ bản (<?=h(substr($settings['tier1_voice_id'],0,12))?>…)</option>
             <?php endif ?>
             <?php if (!empty($settings['tier2_voice_id'])): ?>
-              <option value="<?=h($settings['tier2_voice_id'])?>">Mặc định Mốc 2 (<?=h(substr($settings['tier2_voice_id'],0,12))?>…)</option>
+              <option value="<?=h($settings['tier2_voice_id'])?>">Mặc định Mốc 1 (<?=h(substr($settings['tier2_voice_id'],0,12))?>…)</option>
             <?php endif ?>
             <?php if (!empty($settings['tier3_voice_id'])): ?>
-              <option value="<?=h($settings['tier3_voice_id'])?>">Mặc định Mốc 3 (<?=h(substr($settings['tier3_voice_id'],0,12))?>…)</option>
+              <option value="<?=h($settings['tier3_voice_id'])?>">Mặc định Mốc 2 (<?=h(substr($settings['tier3_voice_id'],0,12))?>…)</option>
             <?php endif ?>
             <?php foreach ($customVoiceOptions ?? [] as $opt): ?>
-              <option value="<?=h($opt['voice_id'])?>"><?=h($opt['name'])?> (<?=((int)$opt['tier_min']===3)?'VIP':'Mốc 2+'?>)</option>
+              <option value="<?=h($opt['voice_id'])?>"><?=h($opt['name'])?> (<?=((int)$opt['tier_min']===3)?'Mốc 2 VIP':'Mốc 1+'?>)</option>
             <?php endforeach ?>
             <option value="__custom__">✏️ Dán Voice ID khác…</option>
           </select>
@@ -261,9 +261,9 @@ function voice_picker_fields(string $provider, string $label) { ?>
         <iframe id="overlayPreviewIframe" src="overlay.html?preview=1&amp;k=<?=h(rawurlencode(OVERLAY_KEY))?>&amp;tier=1&amp;autoplay=0&amp;motion=1" allow="autoplay" title="Khung xem thử hiệu ứng OBS"></iframe>
       </div>
       <div class="preview-tier-strip">
-        <button type="button" class="preview-tier-btn active" data-preview-tier-btn="1">Mốc 1 · <?=number_format($previewAmounts[1],0,',','.')?>đ</button>
-        <button type="button" class="preview-tier-btn" data-preview-tier-btn="2">🐉 Rồng · <?=number_format($previewAmounts[2],0,',','.')?>đ</button>
-        <button type="button" class="preview-tier-btn" data-preview-tier-btn="3">✦ Tiên nữ · <?=number_format($previewAmounts[3],0,',','.')?>đ</button>
+        <button type="button" class="preview-tier-btn active" data-preview-tier-btn="1">Cơ bản · <?=number_format($previewAmounts[1],0,',','.')?>đ</button>
+        <button type="button" class="preview-tier-btn" data-preview-tier-btn="2">✦ Mốc 1 · <?=number_format($previewAmounts[2],0,',','.')?>đ</button>
+        <button type="button" class="preview-tier-btn" data-preview-tier-btn="3">★ Mốc 2 · <?=number_format($previewAmounts[3],0,',','.')?>đ</button>
       </div>
       <footer class="preview-card-foot">
         <a id="previewOpenTab" href="overlay.html?preview=1&amp;k=<?=h(rawurlencode(OVERLAY_KEY))?>&amp;tier=1&amp;autoplay=1&amp;motion=1" target="_blank" rel="noopener noreferrer" class="btn-ghost-link">Mở tab riêng ↗</a>

@@ -22,9 +22,16 @@ try {
         if (($error->errorInfo[1] ?? null) != 1146) throw $error;
     }
     try { $pkOptions = pk_options($db); } catch (Throwable $error) { $pkOptions = []; }
+    $activeEffects = active_tier_effects($db, $settings);
+    $fxCatalog = $activeEffects['catalog'];
+    $fx1Key = $activeEffects['tier2_effect'];
+    $fx2Key = $activeEffects['tier3_effect'];
     $usdtRate = (float)(defined('NOWPAYMENTS_USDT_VND_RATE') && NOWPAYMENTS_USDT_VND_RATE > 0 ? NOWPAYMENTS_USDT_VND_RATE : 26000);
     $usdtMin = (float)(defined('NOWPAYMENTS_MIN_USDT') && NOWPAYMENTS_MIN_USDT > 0 ? NOWPAYMENTS_MIN_USDT : 7.5);
     respond(200, ['message_min'=>(int)$settings['message_min'], 'tier2_min'=>(int)$settings['tier2_min'], 'tier3_min'=>(int)$settings['tier3_min'],
+        'tier2_effect'=>$fx1Key, 'tier3_effect'=>$fx2Key,
+        'tier2_effect_name'=>$fx1Key === 'none' ? '' : ($fxCatalog[$fx1Key]['name'] ?? ''),
+        'tier3_effect_name'=>$fx2Key === 'none' ? '' : ($fxCatalog[$fx2Key]['name'] ?? ''),
         'music_min'=>(int)$settings['music_min'], 'music_seconds'=>(int)$settings['music_seconds'], 'music_enabled'=>(bool)$settings['music_enabled'],
         'pk_enabled'=>(bool)$settings['pk_enabled'], 'pk_min'=>(int)$settings['pk_min'], 'pk_duration'=>(int)$settings['pk_duration'], 'pk_x'=>(int)$settings['pk_x'], 'pk_y'=>(int)$settings['pk_y'], 'pk_width'=>(int)$settings['pk_width'], 'pk_height'=>(int)$settings['pk_height'], 'pk_options'=>$pkOptions, 'wheels'=>$wheels,
         'voice_enabled'=>(bool)($settings['voice_enabled'] ?? 1), 'voice_min'=>(int)($settings['voice_min'] ?? 50000), 'voice_max_seconds'=>(int)($settings['voice_max_seconds'] ?? 15),

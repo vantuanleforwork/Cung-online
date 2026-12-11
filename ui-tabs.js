@@ -114,7 +114,7 @@
       ['message_min', 'tier2_min', 'tier3_min'].forEach((name, idx) => {
         const inp = form.elements.namedItem(name);
         inp?.addEventListener('input', () => {
-          const labels = ['Mốc 1 · Cơ bản', 'Mốc 2 · Rồng', 'Mốc 3 · Tiên nữ VIP'];
+          const labels = ['Mức tối thiểu · Cơ bản', 'Hiệu ứng Mốc 1', 'Hiệu ứng Mốc 2 · VIP'];
           updateMockAmount(name, labels[idx]);
         });
       });
@@ -152,4 +152,46 @@
       if (!confirm(msg)) event.preventDefault();
     });
   });
+
+  // Effect library live preview & synced effect selects on Cài đặt Donate workspace
+  const fxContainer = document.getElementById('effectPreviewContainer');
+  const fxIframe = document.getElementById('effectPreviewIframe');
+  const fxBadge = document.getElementById('effectPreviewBadge');
+  const fxOpenTab = document.getElementById('effectPreviewOpenTab');
+  ['tier2_effect', 'tier3_effect'].forEach(fieldName => {
+    const selects = [...document.querySelectorAll(`select[name="${fieldName}"]`)];
+    selects.forEach(sel => {
+      sel.addEventListener('change', () => {
+        selects.forEach(other => { if (other !== sel) other.value = sel.value; });
+      });
+    });
+  });
+  if (fxContainer && fxIframe) {
+    const fxKey = fxContainer.dataset.overlayKey || '';
+    const slotBtns = [...fxContainer.querySelectorAll('[data-preview-effect-slot]')];
+    const playFxPreview = (tierNum, effectCode, label) => {
+      const effectParam = effectCode ? `&effect=${encodeURIComponent(effectCode)}` : '';
+      const url = `overlay.html?preview=1&k=${fxKey}&tier=${tierNum}${effectParam}&autoplay=1&motion=1`;
+      fxIframe.src = `${url}&_t=${Date.now()}`;
+      if (fxOpenTab) fxOpenTab.href = url;
+      if (fxBadge && label) fxBadge.textContent = label;
+    };
+    slotBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        slotBtns.forEach(b => b.classList.toggle('active', b === btn));
+        const slot = btn.dataset.previewEffectSlot === '2' ? 2 : 1;
+        const sel = document.getElementById(slot === 2 ? 'effectSelectTier2' : 'effectSelectTier1');
+        const chosen = sel?.value || '';
+        playFxPreview(slot === 2 ? 3 : 2, chosen, `Đang thử Mốc ${slot}`);
+      });
+    });
+    document.querySelectorAll('[data-preview-effect]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.dataset.previewEffect || '';
+        const name = btn.dataset.previewEffectName || code;
+        slotBtns.forEach(b => b.classList.remove('active'));
+        playFxPreview(2, code, `Đang thử: ${name}`);
+      });
+    });
+  }
 })();

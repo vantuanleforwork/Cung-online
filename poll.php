@@ -54,6 +54,7 @@ try {
     unset($row['user_id']);
     $row['claim_token'] = $token;
     $row['tier'] = donation_tier((int)$row['paid_amount']);
+    $row['effect'] = resolve_tier_effect($db, (int)$row['tier']);
     $row['lease_seconds'] = $seconds;
     $row['donate_sound_url'] = donate_sound_url();
     $row['donate_sound_volume'] = donate_sound_volume($db);

@@ -5,25 +5,40 @@ const entries=new Map(),params=new URLSearchParams(global.location?.search||'');
 const audible=params.get('sfx')!=='0',volume=Math.max(0,Math.min(1,Number(params.get('sfxvol')||.7)));
 let active=null;
 const aborted=()=>new DOMException('Playback cancelled','AbortError');
+function normalizeKey(raw){
+  if(raw===2||raw===3||raw==='2'||raw==='3')return Number(raw);
+  if(typeof raw==='string'&&/^[a-z][a-z0-9_-]{1,39}$/i.test(raw))return raw.toLowerCase();
+  return null;
+}
+function normalizeChroma(blueScreen){
+  if(blueScreen==='slate')return 'slate';
+  if(blueScreen===true||blueScreen==='classic')return 'classic';
+  return 'none';
+}
 function configure(manifest){
-  for(const [key,spec]of Object.entries(manifest||{})){
-    const tier=Number(key);if(![2,3].includes(tier)||!spec?.src)continue;
+  for(const [rawKey,spec]of Object.entries(manifest||{})){
+    const key=normalizeKey(rawKey);if(key===null||!spec?.src)continue;
     const url=new URL(spec.src,location.href);
     if(url.origin!==location.origin)throw new Error('Cinematic media must be hosted with the overlay.');
-    const previous=entries.get(tier);if(previous?.src===url.href)continue;
+    const chroma=normalizeChroma(spec.blueScreen);
+    const seconds=Math.max(.1,Number(spec.seconds)||8);
+    const embeddedAudio=spec.audio==='embedded';
+    const previous=entries.get(key);
+    if(previous?.src===url.href&&previous?.chroma===chroma&&previous?.seconds===seconds&&previous?.embeddedAudio===embeddedAudio)continue;
     if(previous?.objectURL)URL.revokeObjectURL(previous.objectURL);
-    entries.set(tier,{src:url.href,seconds:Math.max(.1,Number(spec.seconds)||8),blueScreen:spec.blueScreen===true,embeddedAudio:spec.audio==='embedded',video:null,loading:null,objectURL:null});
+    entries.set(key,{src:url.href,seconds,chroma,blueScreen:chroma!=='none',embeddedAudio,video:null,loading:null,objectURL:null});
   }
 }
-async function prepare(tier){
-  const entry=entries.get(Number(tier));if(!entry)return null;
+async function prepare(rawKey){
+  const key=normalizeKey(rawKey);if(key===null)return null;
+  const entry=entries.get(key);if(!entry)return null;
   if(entry.video)return entry;
   if(entry.loading)return entry.loading;
   entry.loading=(async()=>{
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
     try{
       // Download the entire short shot before starting its clock, so network buffering
-      // cannot separate the dragon's mouth and the scheduled fire sound.
+      // cannot separate the visual action and the scheduled or embedded sound.
       const response=await fetch(entry.src,{cache:'no-cache',signal:controller.signal});
       if(!response.ok)throw new Error('Cannot load cinematic clip ('+response.status+').');
       const blob=await response.blob();if(!blob.size)throw new Error('Cinematic clip is empty.');
@@ -43,7 +58,7 @@ async function prepare(tier){
   })().catch(error=>{entry.loading=null;throw error});
   return entry.loading;
 }
-function removeBlueScreen(context, width, height) {
+function removeClassicBlueScreen(context, width, height) {
   const frame = context.getImageData(0, 0, width, height);
   const pixels = frame.data;
   for (let offset = 0; offset < pixels.length; offset += 4) {
@@ -62,6 +77,35 @@ function removeBlueScreen(context, width, height) {
   }
   context.putImageData(frame, 0, 0);
 }
+function removeSlateBlueScreen(context, width, height) {
+  const frame = context.getImageData(0, 0, width, height);
+  const pixels = frame.data;
+  for (let offset = 0; offset < pixels.length; offset += 4) {
+    const red = pixels[offset];
+    const green = pixels[offset + 1];
+    const blue = pixels[offset + 2];
+    const br = blue - red;
+    const bg = blue - green;
+    if (br <= 36 || bg <= 16) continue;
+    // Preserve high-luminance cyan/white chakra ribbons and bursts (e.g. Rasengan).
+    const glowMax = green - 152 > blue - 196 ? green - 152 : blue - 196;
+    if (glowMax >= 36) continue;
+    const glowProtect = glowMax > 0 ? glowMax / 36 : 0;
+    const satKey = (br - 36) / 48;
+    const hueKey = (bg - 16) / 24;
+    const rawKey = satKey < hueKey ? satKey : hueKey;
+    const removal = (rawKey > 1 ? 1 : rawKey) * (1 - glowProtect);
+    const softened = removal * removal * (3 - 2 * removal);
+    pixels[offset + 3] = Math.round(255 * (1 - softened));
+    if (removal > 0.01) {
+      pixels[offset + 2] = Math.round(blue - br * removal * 0.75);
+      if (green > red) {
+        pixels[offset + 1] = Math.round(green - (green - red) * removal * 0.5);
+      }
+    }
+  }
+  context.putImageData(frame, 0, 0);
+}
 function waitFor(entry,signal){
   if(signal?.aborted)return Promise.reject(aborted());
   if(!signal)return entry;
@@ -70,8 +114,9 @@ function waitFor(entry,signal){
     entry.then(resolve,reject).finally(()=>signal.removeEventListener('abort',cancel));
   });
 }
-async function run(tier,canvas,signal){
-  const entry=await waitFor(prepare(tier),signal);if(!entry)return false;
+async function run(rawKey,canvas,signal){
+  const key=normalizeKey(rawKey);
+  const entry=await waitFor(prepare(key),signal);if(!entry)return false;
   if(signal?.aborted)throw aborted();
   active?.cancel();
   const video=entry.video,ctx=canvas.getContext('2d',{willReadFrequently:entry.blueScreen});if(!ctx)throw new Error('OBS canvas unavailable.');
@@ -93,11 +138,12 @@ async function run(tier,canvas,signal){
       if(done)return;
       const t=video.currentTime;if(t>=limit){finish();return}
       if(video.readyState>=2){
-        if(!started){started=true;if(!entry.embeddedAudio&&audible){if(Number(tier)===2)global.CungSFX?.dragon({signal});else global.CungSFX?.celestial()}}
+        if(!started){started=true;if(!entry.embeddedAudio&&audible){if(key===2||key==='rong')global.CungSFX?.dragon({signal});else global.CungSFX?.celestial()}}
         // Preserve 16:9 framing. A differently sized source is letterboxed, never stretched.
         const scale=Math.min(1920/video.videoWidth,1080/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;
         ctx.clearRect(0,0,1920,1080);ctx.drawImage(video,(1920-w)/2,(1080-h)/2,w,h);
-        if (entry.blueScreen) removeBlueScreen(ctx, 1920, 1080);
+        if (entry.chroma === 'slate') removeSlateBlueScreen(ctx, 1920, 1080);
+        else if (entry.chroma === 'classic') removeClassicBlueScreen(ctx, 1920, 1080);
         canvas.style.opacity=String(Math.min(1,t/.12,(limit-t)/.18));
       }
       if(video.requestVideoFrameCallback)frameRequest=video.requestVideoFrameCallback(draw);else raf=requestAnimationFrame(draw);
@@ -109,6 +155,6 @@ async function run(tier,canvas,signal){
   });
 }
 function stop(){active?.cancel()}
-global.CungCinema={configure,prepare,run,stop,has:tier=>entries.has(Number(tier))};
+global.CungCinema={configure,prepare,run,stop,has:rawKey=>{const k=normalizeKey(rawKey);return k!==null&&entries.has(k)}};
 global.addEventListener('pagehide',stop);
 })(globalThis);

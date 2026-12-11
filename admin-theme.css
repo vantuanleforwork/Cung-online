@@ -830,6 +830,55 @@ button[type=submit]:not(.inline button):not(.roulette-secondary):not(.btn-mini):
 .admin-skin-list [data-skin-handle] { cursor: grab; padding: 4px 8px; color: var(--muted); }
 .admin-skin-list [data-skin-handle]:active { cursor: grabbing; }
 
+.effect-library-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.effect-library-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+.effect-library-item.is-assigned {
+  border-color: var(--accent);
+}
+.effect-thumb-video {
+  flex: none;
+  width: 96px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #0b0d14;
+  border: 1px solid var(--border);
+}
+.effect-item-copy {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.effect-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.effect-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.effect-item-actions form { margin: 0; }
+
 .kpi-admin-stages { display: grid; gap: 8px; padding: 0; list-style: none; margin: 10px 0; }
 .kpi-admin-stage {
   display: flex;

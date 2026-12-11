@@ -185,6 +185,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 upload_donor_skin(db(), $_POST['skin_name'] ?? '', $_FILES['skin_gif'] ?? []);
                 $_SESSION['flash'] = 'Đã thêm skin vào hồ sơ donate.';
                 redirect_admin('donate', 'skins');
+            } elseif ($action === 'save_tier_effects') {
+                save_tier_effects(db(), $_POST['tier2_effect'] ?? '', $_POST['tier3_effect'] ?? '');
+                $_SESSION['flash'] = 'Đã lưu hiệu ứng cho Mốc 1 và Mốc 2.';
+                redirect_admin('donate', 'effects');
+            } elseif ($action === 'upload_effect_video') {
+                upload_effect_video(db(), $_POST['effect_name'] ?? '', $_FILES['effect_mp4'] ?? [], $_POST['chroma_mode'] ?? 'none');
+                $_SESSION['flash'] = 'Đã thêm video mới vào kho hiệu ứng.';
+                redirect_admin('donate', 'effects');
+            } elseif ($action === 'remove_effect_video') {
+                $fxKey = $_POST['effect_key'] ?? '';
+                remove_effect_video(db(), is_string($fxKey) ? $fxKey : '');
+                $_SESSION['flash'] = 'Đã xóa video khỏi kho hiệu ứng.';
+                redirect_admin('donate', 'effects');
             } elseif ($action === 'save_donate_sound_volume') {
                 save_donate_sound_volume($_POST['donate_sound_volume'] ?? '');
                 $_SESSION['flash'] = 'Đã lưu âm lượng tiếng báo donate.';
@@ -413,7 +426,7 @@ $isLiveToolView = in_array($view, ['donate', 'speech', 'roulette', 'pk'], true);
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quản trị donate · Van Tuan Le</title>
 <link rel="stylesheet" href="ui-tokens.css?v=34">
-<link rel="stylesheet" href="admin-theme.css?v=47"></head>
+<link rel="stylesheet" href="admin-theme.css?v=48"></head>
 <body class="admin-site <?=$loggedIn ? 'is-authenticated' : 'is-login'?>">
 <?php if ($loggedIn): ?>
 <aside class="admin-sidebar">
@@ -563,9 +576,9 @@ action_form('skip',['id'=>$row['id']],'Bỏ qua'); endif ?>
 <?php if ($offset+30<$total): ?><a href="?<?=h(http_build_query(['view'=>$view,'filter'=>$filter,'q'=>$search,'page'=>$page+1]))?>">Trang sau →</a><?php endif ?></div>
 <?php endif ?>
 <?php endif ?></main>
-<?php if ($loggedIn && in_array($view, ['speech', 'donate'], true)): ?><script src="speech-runtime.js?v=7"></script><script src="admin-voice.js?v=10"></script><?php endif ?>
+<?php if ($loggedIn && in_array($view, ['speech', 'donate'], true)): ?><script src="speech-runtime.js?v=7"></script><script src="admin-voice.js?v=11"></script><?php endif ?>
 <?php if ($loggedIn && $view==='speech'): ?><script src="admin-layout.js?v=29"></script><?php endif ?>
-<?php if ($loggedIn): ?><script src="ui-tabs.js?v=34"></script><script src="music-admin.js?v=37"></script><?php endif ?>
+<?php if ($loggedIn): ?><script src="ui-tabs.js?v=35"></script><script src="music-admin.js?v=37"></script><?php endif ?>
 <?php if ($loggedIn && $view==='donate'): ?><script src="skin-admin.js?v=1"></script><script src="kpi-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='roulette'): ?><script src="roulette-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='revenue'): ?><script src="revenue-chart.js?v=35"></script><?php endif ?>

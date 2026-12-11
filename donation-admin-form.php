@@ -10,10 +10,15 @@ $bankAccounts = $bankReady ? bank_accounts_list($db) : [];
 $skinCatalog = donor_skin_catalog($db);
 $firstSkin = $skinCatalog ? reset($skinCatalog) : null;
 $kpiCurrentImage = !empty($kpi['image']) ? $kpi['image'] : $kpi['base_image'];
+$effectState = active_tier_effects($db, $donate);
+$effectCatalog = $effectState['catalog'];
+$tier1Fx = $effectState['tier2_effect'];
+$tier2Fx = $effectState['tier3_effect'];
 ?>
 <section data-tabs="donate" class="settings-workspace">
   <div class="workspace-tabs is-pills" role="tablist" aria-label="Cài đặt donate">
     <button type="button" role="tab" data-tab="message">Nội dung &amp; Mức tiền</button>
+    <button type="button" role="tab" data-tab="effects">Kho hiệu ứng</button>
     <button type="button" role="tab" data-tab="skins">Hình ảnh / Skin</button>
     <button type="button" role="tab" data-tab="sound">Âm thanh</button>
     <button type="button" role="tab" data-tab="music">Phát nhạc</button>
@@ -35,11 +40,29 @@ $kpiCurrentImage = !empty($kpi['image']) ? $kpi['image'] : $kpi['base_image'];
             <p class="muted">Cá nhân hóa các ngưỡng kích hoạt hiệu ứng, giọng chọn và tin nhắn ghi âm trên buổi live.</p>
           </header>
           <div class="speech-grid">
-            <?php foreach (['message_min'=>'Donate tối thiểu (đ)','tier2_min'=>'Mốc Rồng / mở chọn giọng (đ)','tier3_min'=>'Mốc Tiên nữ / giọng VIP (đ)'] as $key=>$label): ?>
+            <?php foreach (['message_min'=>'Donate tối thiểu (đ)','tier2_min'=>'Mốc 1 · Hiệu ứng & chọn giọng (đ)','tier3_min'=>'Mốc 2 · Hiệu ứng & giọng VIP (đ)'] as $key=>$label): ?>
               <label><?=h($label)?><input type="number" name="<?=h($key)?>" min="1000" max="50000000" step="1" required value="<?=h($donate[$key])?>"></label>
             <?php endforeach ?>
           </div>
-          <p class="muted">Ba mức tăng dần. Thay đổi áp dụng cho đơn mới; mốc hiệu ứng được tính theo số tiền thực nhận.</p>
+          <div class="speech-grid" style="margin-top:12px">
+            <label>Video hiệu ứng Mốc 1
+              <select name="tier2_effect">
+                <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
+                  <option value="<?=h($fxKey)?>" <?=$tier1Fx===$fxKey?'selected':''?>><?=h($fxItem['name'])?> (<?=number_format((float)$fxItem['seconds'], 1)?>s)</option>
+                <?php endforeach ?>
+                <option value="none" <?=$tier1Fx==='none'?'selected':''?>>Không phát video hiệu ứng</option>
+              </select>
+            </label>
+            <label>Video hiệu ứng Mốc 2
+              <select name="tier3_effect">
+                <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
+                  <option value="<?=h($fxKey)?>" <?=$tier2Fx===$fxKey?'selected':''?>><?=h($fxItem['name'])?> (<?=number_format((float)$fxItem['seconds'], 1)?>s)</option>
+                <?php endforeach ?>
+                <option value="none" <?=$tier2Fx==='none'?'selected':''?>>Không phát video hiệu ứng</option>
+              </select>
+            </label>
+          </div>
+          <p class="muted">Ba mức tăng dần (Tối thiểu &lt; Mốc 1 &lt; Mốc 2). Quản lý thêm video trong tab <strong>Kho hiệu ứng</strong>.</p>
 
           <div class="card-divider"></div>
           <header class="card-section-head">
@@ -118,6 +141,94 @@ $kpiCurrentImage = !empty($kpi['image']) ? $kpi['image'] : $kpi['base_image'];
           </footer>
         </section>
       </form>
+
+      <section class="workspace-card" data-panel="effects" role="tabpanel" aria-labelledby="effectLibraryTitle">
+        <header class="card-section-head">
+          <h3 id="effectLibraryTitle">Kho hiệu ứng video OBS</h3>
+          <p class="muted">Chọn hiệu ứng từ kho để phát toàn màn hình 1920 × 1080 khi người xem donate đạt Mốc 1 hoặc Mốc 2.</p>
+        </header>
+        <form method="post" class="subcard-form" id="tierEffectsForm">
+          <?php csrf_field() ?>
+          <input type="hidden" name="action" value="save_tier_effects">
+          <div class="speech-grid">
+            <label>Hiệu ứng Mốc 1 (<?=number_format((int)$donate['tier2_min'], 0, ',', '.')?>đ+)
+              <select name="tier2_effect" id="effectSelectTier1">
+                <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
+                  <option value="<?=h($fxKey)?>" <?=$tier1Fx===$fxKey?'selected':''?>><?=h($fxItem['name'])?> · <?=number_format((float)$fxItem['seconds'], 1)?>s</option>
+                <?php endforeach ?>
+                <option value="none" <?=$tier1Fx==='none'?'selected':''?>>Không phát video hiệu ứng</option>
+              </select>
+            </label>
+            <label>Hiệu ứng Mốc 2 (<?=number_format((int)$donate['tier3_min'], 0, ',', '.')?>đ+)
+              <select name="tier3_effect" id="effectSelectTier2">
+                <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
+                  <option value="<?=h($fxKey)?>" <?=$tier2Fx===$fxKey?'selected':''?>><?=h($fxItem['name'])?> · <?=number_format((float)$fxItem['seconds'], 1)?>s</option>
+                <?php endforeach ?>
+                <option value="none" <?=$tier2Fx==='none'?'selected':''?>>Không phát video hiệu ứng</option>
+              </select>
+            </label>
+          </div>
+          <div class="card-footer is-compact">
+            <span class="muted">OBS tự cập nhật hiệu ứng mới cho lượt donate kế tiếp mà không cần tải lại nguồn.</span>
+            <button type="submit">Lưu hiệu ứng 2 mốc</button>
+          </div>
+        </form>
+
+        <div class="card-divider"></div>
+        <h4>Danh sách video trong kho (<?=count($effectCatalog)?>)</h4>
+        <ul class="effect-library-list">
+          <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
+            <li class="effect-library-item <?=($tier1Fx===$fxKey || $tier2Fx===$fxKey) ? 'is-assigned' : ''?>">
+              <video class="effect-thumb-video" src="<?=h($fxItem['preview_src'])?>" muted playsinline preload="metadata" width="96" height="54"></video>
+              <div class="effect-item-copy">
+                <div class="effect-item-head">
+                  <strong><?=h($fxItem['name'])?></strong>
+                  <?php if ($tier1Fx === $fxKey): ?><span class="active-pill">MỐC 1</span><?php endif ?>
+                  <?php if ($tier2Fx === $fxKey): ?><span class="active-pill">MỐC 2</span><?php endif ?>
+                </div>
+                <span class="muted"><?=number_format((float)$fxItem['seconds'], 1)?> giây · <?=h($fxItem['desc'])?></span>
+              </div>
+              <div class="effect-item-actions">
+                <button type="button" class="btn-mini" data-preview-effect="<?=h($fxKey)?>" data-preview-effect-name="<?=h($fxItem['name'])?>">▶ Xem thử</button>
+                <?php if (empty($fxItem['builtin'])): ?>
+                  <form method="post" class="inline" data-confirm-delete="Bạn có chắc muốn xóa hiệu ứng <?=h($fxItem['name'])?> khỏi kho?">
+                    <?php csrf_field() ?>
+                    <input type="hidden" name="action" value="remove_effect_video">
+                    <input type="hidden" name="effect_key" value="<?=h($fxKey)?>">
+                    <button type="submit" class="btn-mini is-danger">Xóa</button>
+                  </form>
+                <?php endif ?>
+              </div>
+            </li>
+          <?php endforeach ?>
+        </ul>
+
+        <div class="card-divider"></div>
+        <details class="bank-add-box">
+          <summary>＋ Tải thêm video MP4 vào kho hiệu ứng</summary>
+          <form method="post" enctype="multipart/form-data" style="margin-top:12px">
+            <?php csrf_field() ?>
+            <input type="hidden" name="action" value="upload_effect_video">
+            <div class="speech-grid">
+              <label>Tên hiệu ứng <input name="effect_name" maxlength="80" required placeholder="VD: Chidori, Pháo hoa..."></label>
+              <label>Chế độ tách nền OBS
+                <select name="chroma_mode">
+                  <option value="classic">Tách nền xanh dương chuẩn</option>
+                  <option value="slate">Tách nền xanh studio (bảo vệ tia sáng cyan)</option>
+                  <option value="none">Không tách nền (giữ nguyên video)</option>
+                </select>
+              </label>
+            </div>
+            <label>Tệp video MP4 (H.264/AAC · 0.5–30 giây · tối đa 25 MB)
+              <input type="file" name="effect_mp4" accept=".mp4,video/mp4" required>
+            </label>
+            <div class="card-footer is-compact">
+              <span class="muted">Khuyên dùng khung ngang 1920 × 1080 để khớp khung OBS.</span>
+              <button type="submit">＋ Thêm vào kho</button>
+            </div>
+          </form>
+        </details>
+      </section>
 
       <section class="workspace-card" data-panel="skins" role="tabpanel" aria-labelledby="donorSkinTitle">
         <header class="card-section-head">
@@ -349,9 +460,9 @@ $kpiCurrentImage = !empty($kpi['image']) ? $kpi['image'] : $kpi['base_image'];
           <p class="donate-mock-msg">Chúc buổi livestream bùng nổ!</p>
         </div>
         <div class="preview-tier-strip" aria-label="Chọn mốc xem trước">
-          <button type="button" class="preview-tier-btn" data-mock-tier="1" data-mock-field="message_min" data-mock-label="Mốc 1 · Cơ bản">Mốc 1</button>
-          <button type="button" class="preview-tier-btn active" data-mock-tier="2" data-mock-field="tier2_min" data-mock-label="Mốc 2 · Rồng">🐉 Mốc 2</button>
-          <button type="button" class="preview-tier-btn" data-mock-tier="3" data-mock-field="tier3_min" data-mock-label="Mốc 3 · Tiên nữ VIP">✦ Mốc 3</button>
+          <button type="button" class="preview-tier-btn" data-mock-tier="1" data-mock-field="message_min" data-mock-label="Mức tối thiểu · Cơ bản">Cơ bản</button>
+          <button type="button" class="preview-tier-btn active" data-mock-tier="2" data-mock-field="tier2_min" data-mock-label="Hiệu ứng Mốc 1">✦ Mốc 1</button>
+          <button type="button" class="preview-tier-btn" data-mock-tier="3" data-mock-field="tier3_min" data-mock-label="Hiệu ứng Mốc 2 · VIP">★ Mốc 2</button>
         </div>
         <?php if ($donateSound): ?>
           <div class="preview-audio-bar">
@@ -366,6 +477,24 @@ $kpiCurrentImage = !empty($kpi['image']) ? $kpi['image'] : $kpi['base_image'];
           </div>
         </footer>
         <div id="obsWebhookFeedback" class="test-feedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="preview-card" id="effectPreviewContainer" data-overlay-key="<?=h(rawurlencode(OVERLAY_KEY))?>" data-panel="effects" hidden>
+        <header class="preview-card-head">
+          <span class="preview-title"><span class="preview-dot" aria-hidden="true"></span>Xem trước hiệu ứng · 1920 × 1080</span>
+          <span class="preview-status-badge" id="effectPreviewBadge">Sẵn sàng</span>
+        </header>
+        <div class="preview-iframe-wrapper">
+          <iframe id="effectPreviewIframe" src="overlay.html?preview=1&amp;k=<?=h(rawurlencode(OVERLAY_KEY))?>&amp;tier=2&amp;autoplay=0&amp;motion=1" allow="autoplay" title="Xem trước kho hiệu ứng trên khung OBS"></iframe>
+        </div>
+        <div class="preview-tier-strip" aria-label="Xem thử hiệu ứng theo mốc">
+          <button type="button" class="preview-tier-btn active" data-preview-effect-slot="1">✦ Thử Mốc 1</button>
+          <button type="button" class="preview-tier-btn" data-preview-effect-slot="2">★ Thử Mốc 2</button>
+        </div>
+        <footer class="preview-card-foot">
+          <span class="muted">Bấm <strong>▶ Xem thử</strong> ở từng video trong kho để xem tách nền trực tiếp</span>
+          <a id="effectPreviewOpenTab" href="overlay.html?preview=1&amp;k=<?=h(rawurlencode(OVERLAY_KEY))?>&amp;tier=2&amp;autoplay=1&amp;motion=1" target="_blank" rel="noopener noreferrer" class="btn-ghost-link">Mở tab riêng ↗</a>
+        </footer>
       </div>
 
       <div class="preview-card" data-panel="music" hidden>

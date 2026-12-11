@@ -140,7 +140,7 @@ if (location.pathname.endsWith('/index.html')) {
       </div>
       <div id="textMessagePanel" role="tabpanel" aria-labelledby="message-mode-text">
         <textarea id="msg" maxlength="225" placeholder="Viết lời nhắn gửi đến Van Tuan Le trên livestream…" aria-describedby="hint cnt"></textarea>
-        <div class="row"><span id="hint">Từ 50k: Mở khóa Hỏa Long &amp; tự chọn giọng đọc</span><span id="cnt">0/225</span></div>
+        <div class="row"><span id="hint">Từ 50k: Mở khóa hiệu ứng Mốc 1 &amp; tự chọn giọng đọc</span><span id="cnt">0/225</span></div>
       </div>
       <div id="voiceMessagePanel" class="voice-recorder-panel" role="tabpanel" aria-labelledby="message-mode-voice" hidden>
         <p id="voiceNoteRule" class="voice-hint">Tối thiểu 50.000đ · Ghi âm tối đa 15 giây.</p>
@@ -425,7 +425,7 @@ function showOrder(value){
 $('newOrder').onclick=()=>{order=null;statusGeneration++;clearTimeout(statusTimer);$('res').style.display='none';$('f').style.display='block';upd();};
 
 const lim=()=>225;
-const hint=a=>a>=CungDonate.settings.tier3_min?'Đã mở khóa tiên nữ và giọng VIP':a>=CungDonate.settings.tier2_min?'Đã mở khóa rồng và tự chọn giọng đọc':'Từ '+money(CungDonate.settings.tier2_min)+' mở chọn giọng và hiệu ứng rồng';
+const hint=a=>a>=CungDonate.settings.tier3_min?'Đã mở khóa hiệu ứng Mốc 2 và giọng VIP':a>=CungDonate.settings.tier2_min?'Đã mở khóa hiệu ứng Mốc 1 và tự chọn giọng đọc':'Từ '+money(CungDonate.settings.tier2_min)+' mở chọn giọng và hiệu ứng Mốc 1';
 const money=a=>Number(a).toLocaleString('vi-VN')+'đ';
 
 let availableVoices=null;
@@ -442,11 +442,11 @@ function syncVoiceOptions(a){
   }
   sel.disabled=false;
   badge.className='voice-badge '+(tier===3?'vip':'unlocked');
-  badge.textContent='Mốc '+money(tier===3?CungDonate.settings.tier3_min:CungDonate.settings.tier2_min);
+  badge.textContent=(tier===3?'Mốc 2 · ':'Mốc 1 · ')+money(tier===3?CungDonate.settings.tier3_min:CungDonate.settings.tier2_min);
   h.textContent=tier===3?'👑 Đã mở khóa toàn bộ giọng đọc VIP đặc biệt!':'✨ Bạn có thể chọn 1 trong các giọng đọc dưới đây hoặc để mặc định.';
   const list=tier===3?(availableVoices?.tier3?.voices||[]):(availableVoices?.tier2?.voices||[]);
   const current=sel.value;
-  sel.replaceChildren(new Option('Giọng đọc mặc định của mốc '+money(tier===3?CungDonate.settings.tier3_min:CungDonate.settings.tier2_min),''));
+  sel.replaceChildren(new Option('Giọng đọc mặc định '+(tier===3?'Mốc 2':'Mốc 1')+' ('+money(tier===3?CungDonate.settings.tier3_min:CungDonate.settings.tier2_min)+')',''));
   for(const v of list){
     const prefix=(tier===3&&v.tier_min===3)?'⭐ ':'';
     sel.append(new Option(prefix+v.name,v.id));

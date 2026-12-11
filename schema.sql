@@ -86,6 +86,14 @@ CREATE TABLE IF NOT EXISTS donor_skin_order (
   skin_keys TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS uploaded_effects (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  duration_seconds DECIMAL(6,3) NOT NULL DEFAULT 8.000,
+  chroma_mode VARCHAR(16) NOT NULL DEFAULT 'none',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS donation_kpi_state (
   id TINYINT PRIMARY KEY,
   target_amount INT UNSIGNED NOT NULL DEFAULT 0,
@@ -256,7 +264,9 @@ CREATE TABLE IF NOT EXISTS donation_settings (
         pk_compact_width INT NOT NULL DEFAULT 520,
         voice_enabled TINYINT NOT NULL DEFAULT 1,
         voice_min INT NOT NULL DEFAULT 50000,
-        voice_max_seconds INT NOT NULL DEFAULT 15
+        voice_max_seconds INT NOT NULL DEFAULT 15,
+        tier2_effect VARCHAR(40) NOT NULL DEFAULT 'rong',
+        tier3_effect VARCHAR(40) NOT NULL DEFAULT 'tien_nu'
     ) ENGINE=InnoDB CHARACTER SET utf8mb4;
 
 CREATE TABLE IF NOT EXISTS music_requests (
