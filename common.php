@@ -14,6 +14,72 @@ function has_valid_overlay_key(?string $candidate): bool {
         && is_string($candidate) && hash_equals(OVERLAY_KEY, $candidate);
 }
 
+function normalize_overlay_client_id($raw): string {
+    if (is_string($raw)) {
+        $trimmed = trim($raw);
+        if (preg_match('/^[A-Za-z0-9_-]{8,64}$/D', $trimmed)) return $trimmed;
+    }
+    return 'default';
+}
+
+// Call outside any open transaction so CREATE TABLE never triggers an implicit commit.
+function ensure_overlay_broadcast_schema(PDO $db): bool {
+    static $ready = [];
+    $connId = spl_object_id($db);
+    if (isset($ready[$connId])) return $ready[$connId];
+    try {
+        $hasClients = (bool)$db->query("SHOW TABLES LIKE 'overlay_clients'")->fetchColumn();
+        $hasClaims = (bool)$db->query("SHOW TABLES LIKE 'overlay_claims'")->fetchColumn();
+        if (!$hasClients || !$hasClaims) {
+            try {
+                $db->exec("CREATE TABLE IF NOT EXISTS overlay_clients (
+                    client_id VARCHAR(64) PRIMARY KEY,
+                    last_seen_at DATETIME NOT NULL,
+                    INDEX (last_seen_at)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+                $db->exec("CREATE TABLE IF NOT EXISTS overlay_claims (
+                    donation_id INT NOT NULL,
+                    claim_token CHAR(64) NOT NULL,
+                    client_id VARCHAR(64) NOT NULL,
+                    delivered_at DATETIME NOT NULL,
+                    renewed_at DATETIME NOT NULL,
+                    acked_at DATETIME NULL,
+                    PRIMARY KEY (donation_id, claim_token, client_id),
+                    INDEX (donation_id, claim_token)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            } catch (Throwable $ignore) {}
+            $hasClients = (bool)$db->query("SHOW TABLES LIKE 'overlay_clients'")->fetchColumn();
+            $hasClaims = (bool)$db->query("SHOW TABLES LIKE 'overlay_claims'")->fetchColumn();
+        }
+        $ready[$connId] = $hasClients && $hasClaims;
+    } catch (Throwable $ignore) {
+        $ready[$connId] = false;
+    }
+    return $ready[$connId];
+}
+
+function overlay_touch_client(PDO $db, string $clientId): void {
+    $db->prepare('INSERT INTO overlay_clients(client_id, last_seen_at) VALUES(?, NOW())
+        ON DUPLICATE KEY UPDATE last_seen_at=NOW()')->execute([$clientId]);
+}
+
+function overlay_has_pending_clients(PDO $db, int $donationId, string $claimToken): bool {
+    $unacked = $db->prepare('SELECT 1 FROM overlay_claims
+        WHERE donation_id=? AND claim_token=? AND acked_at IS NULL
+          AND renewed_at > NOW() - INTERVAL 35 SECOND LIMIT 1');
+    $unacked->execute([$donationId, $claimToken]);
+    if ($unacked->fetchColumn()) return true;
+
+    $undelivered = $db->prepare('SELECT 1 FROM overlay_clients c
+        WHERE c.last_seen_at > NOW() - INTERVAL 10 SECOND
+          AND NOT EXISTS (
+              SELECT 1 FROM overlay_claims m
+              WHERE m.donation_id=? AND m.claim_token=? AND m.client_id=c.client_id
+          ) LIMIT 1');
+    $undelivered->execute([$donationId, $claimToken]);
+    return (bool)$undelivered->fetchColumn();
+}
+
 function nowpayments_enabled(): bool {
     return defined('NOWPAYMENTS_API_KEY') && trim((string)NOWPAYMENTS_API_KEY) !== ''
         && defined('NOWPAYMENTS_IPN_SECRET') && trim((string)NOWPAYMENTS_IPN_SECRET) !== '';

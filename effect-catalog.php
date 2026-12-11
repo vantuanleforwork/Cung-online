@@ -196,7 +196,7 @@ function public_effect_payload(array $spec): array {
     ];
 }
 
-function resolve_tier_effect(?PDO $db, int $tier, ?array $donateSettings = null, ?string $overrideKey = null, ?string $donorChoice = null): ?array {
+function resolve_tier_effect(?PDO $db, int $tier, ?array $donateSettings = null, ?string $overrideKey = null, ?string $donorChoice = null, ?string $seed = null): ?array {
     $override = is_string($overrideKey) ? trim($overrideKey) : '';
     if ($override !== '') {
         $active = active_tier_effects($db, $donateSettings);
@@ -211,7 +211,12 @@ function resolve_tier_effect(?PDO $db, int $tier, ?array $donateSettings = null,
     if ($picked !== '' && in_array($picked, $pool, true) && isset($active['catalog'][$picked])) {
         return public_effect_payload($active['catalog'][$picked]);
     }
-    $choice = $pool[random_int(0, count($pool) - 1)];
+    if (is_string($seed) && $seed !== '') {
+        $idx = (int)(hexdec(substr(hash('sha256', $seed . ':effect'), 0, 8)) % count($pool));
+        $choice = $pool[$idx];
+    } else {
+        $choice = $pool[random_int(0, count($pool) - 1)];
+    }
     return isset($active['catalog'][$choice]) ? public_effect_payload($active['catalog'][$choice]) : null;
 }
 

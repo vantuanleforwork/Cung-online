@@ -58,6 +58,23 @@ CREATE TABLE IF NOT EXISTS admin_remember_tokens (
   INDEX (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS overlay_clients (
+  client_id VARCHAR(64) PRIMARY KEY,
+  last_seen_at DATETIME NOT NULL,
+  INDEX (last_seen_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS overlay_claims (
+  donation_id INT NOT NULL,
+  claim_token CHAR(64) NOT NULL,
+  client_id VARCHAR(64) NOT NULL,
+  delivered_at DATETIME NOT NULL,
+  renewed_at DATETIME NOT NULL,
+  acked_at DATETIME NULL,
+  PRIMARY KEY (donation_id, claim_token, client_id),
+  INDEX (donation_id, claim_token)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS anonymous_qr_limits (
   ip_hash CHAR(64) PRIMARY KEY,
   first_id INT NULL,

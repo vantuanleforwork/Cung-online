@@ -2,6 +2,12 @@
 const params=new URLSearchParams(location.search),K=params.get('k')||'',preview=params.get('preview')==='1';
 const controls=params.get('controls')==='1',previewEffect=(params.get('effect')||'').trim();
 const $=id=>document.getElementById(id);
+const overlayClientId=(()=>{
+  const bytes=new Uint8Array(16);
+  if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(bytes);
+  else for(let i=0;i<16;i++)bytes[i]=Math.floor(Math.random()*256);
+  return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+})();
 let busy=false,demo=null,selectedPreviewTier=[1,2,3].includes(Number(params.get('tier')))?Number(params.get('tier')):1;
 let pkLastDonation=0,pkPulseUntil=0,pkLoading=false;
 function formatPkClock(sec){sec=Math.max(0,Math.floor(Number(sec)||0));const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60,pad=n=>String(n).padStart(2,'0');return h>0?`${pad(h)}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`}
@@ -57,7 +63,7 @@ function startLease(d){
     if(closed||controller.signal.aborted)return;
     let delay=Math.min(15000,ttl/3);
     try{
-      const {response,data,elapsed}=await request('renew.php',{id:d.id,claim_token:d.claim_token},controller.signal);
+      const {response,data,elapsed}=await request('renew.php',{id:d.id,claim_token:d.claim_token,client_id:overlayClientId},controller.signal);
       if(response.status===409||response.status===403){expire();return}
       if(response.ok&&data.success)resetExpiry(ttl-elapsed);else delay=2000;
     }catch(error){delay=2000}
@@ -248,7 +254,7 @@ async function acknowledge(d,signal){
   for(;;){
     let result;
     try{
-      result=await request('ack.php',{id:d.id,claim_token:d.claim_token},signal);
+      result=await request('ack.php',{id:d.id,claim_token:d.claim_token,client_id:overlayClientId},signal);
     }catch(error){if(signal?.aborted)throw error}
     if(result){
       const {response,data}=result;
@@ -328,7 +334,7 @@ async function loop(){
       // Recover a completed alert after an OBS reload before claiming any item.
       const completed=pendingCompletion();
       if(completed)await acknowledge(completed);
-      const {response,data,elapsed}=await request('poll.php');
+      const {response,data,elapsed}=await request('poll.php',{client_id:overlayClientId});
       if(response.status===403){notice('Khóa overlay không đúng. Kiểm tra OVERLAY_KEY trong đường dẫn.');return}
       if(!response.ok)throw new Error('Chưa kết nối được hàng đợi. Kiểm tra cấu hình và migration 003.');
       clearNotice('queue');
