@@ -186,8 +186,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 $_SESSION['flash'] = 'Đã thêm skin vào hồ sơ donate.';
                 redirect_admin('donate', 'skins');
             } elseif ($action === 'save_tier_effects') {
-                save_tier_effects(db(), $_POST['tier2_effect'] ?? '', $_POST['tier3_effect'] ?? '');
-                $_SESSION['flash'] = 'Đã lưu hiệu ứng cho Mốc 1 và Mốc 2.';
+                $t2In = !empty($_POST['tier_effects_submitted']) ? ($_POST['tier2_effects'] ?? []) : ($_POST['tier2_effect'] ?? []);
+                $t3In = !empty($_POST['tier_effects_submitted']) ? ($_POST['tier3_effects'] ?? []) : ($_POST['tier3_effect'] ?? []);
+                save_tier_effects(db(), $t2In, $t3In);
+                $_SESSION['flash'] = 'Đã lưu danh sách hiệu ứng cho Mốc 1 và Mốc 2.';
                 redirect_admin('donate', 'effects');
             } elseif ($action === 'upload_effect_video') {
                 upload_effect_video(db(), $_POST['effect_name'] ?? '', $_FILES['effect_mp4'] ?? [], $_POST['chroma_mode'] ?? 'none');
@@ -426,7 +428,7 @@ $isLiveToolView = in_array($view, ['donate', 'speech', 'roulette', 'pk'], true);
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quản trị donate · Van Tuan Le</title>
 <link rel="stylesheet" href="ui-tokens.css?v=34">
-<link rel="stylesheet" href="admin-theme.css?v=48"></head>
+<link rel="stylesheet" href="admin-theme.css?v=49"></head>
 <body class="admin-site <?=$loggedIn ? 'is-authenticated' : 'is-login'?>">
 <?php if ($loggedIn): ?>
 <aside class="admin-sidebar">
@@ -520,7 +522,7 @@ foreach ($options as $key=>$label): ?><option value="<?=h($key)?>" <?=$filter===
 <?php foreach ($rows as $row): ?>
 <tr><td>#<?=h($row['id'])?> · <code><?=h($row['code'] ?: 'Giấu tên')?></code><br><span class="muted"><?=h($row['created_at'])?></span></td>
 <td>Đăng ký: <?=number_format((int)$row['expected_amount'])?>đ<br>Nhận: <?=number_format((int)$row['paid_amount'])?>đ<br><code><?=h($row['tx_id'])?></code></td>
-<td class="message"><strong><?=h($row['name'])?></strong><?php if(!empty($row['voice_name'])): ?><span class="muted" style="color:var(--accent);font-weight:600"> · 🎙 <?=h($row['voice_name'])?></span><?php endif ?><?php if(!empty($row['voice_note_path'])): ?><p class="muted" style="color:var(--accent);font-weight:600;margin:6px 0">🎙 Tin nhắn ghi âm (<?=h((int)($row['voice_note_seconds'] ?? 0))?>s)</p><audio controls preload="none" src="voice-note.php?id=<?=h($row['id'])?>" style="max-width:100%;height:36px"></audio><?php elseif((int)($row['voice_note_seconds'] ?? 0) > 0): ?><p class="muted" style="margin:6px 0">🎙 Tin nhắn ghi âm (<?=h((int)$row['voice_note_seconds'])?>s · đã xóa tệp sau 8 giờ)</p><?php else: ?><p><?=nl2br(h($row['message']))?></p><?php endif ?>
+<td class="message"><strong><?=h($row['name'])?></strong><?php if(!empty($row['effect_name'])): ?><span class="muted" style="color:var(--accent);font-weight:600"> · 🎬 <?=h($row['effect_name'])?></span><?php endif ?><?php if(!empty($row['voice_name'])): ?><span class="muted" style="color:var(--accent);font-weight:600"> · 🎙 <?=h($row['voice_name'])?></span><?php endif ?><?php if(!empty($row['voice_note_path'])): ?><p class="muted" style="color:var(--accent);font-weight:600;margin:6px 0">🎙 Tin nhắn ghi âm (<?=h((int)($row['voice_note_seconds'] ?? 0))?>s)</p><audio controls preload="none" src="voice-note.php?id=<?=h($row['id'])?>" style="max-width:100%;height:36px"></audio><?php elseif((int)($row['voice_note_seconds'] ?? 0) > 0): ?><p class="muted" style="margin:6px 0">🎙 Tin nhắn ghi âm (<?=h((int)$row['voice_note_seconds'])?>s · đã xóa tệp sau 8 giờ)</p><?php else: ?><p><?=nl2br(h($row['message']))?></p><?php endif ?>
 <?php if ($row['status']==='paid' && !$row['shown'] && !$row['playing'] && $row['queue_state']!=='skipped'): ?>
 <details><summary>Sửa tên / lời nhắn</summary><form method="post"><?php csrf_field() ?><input type="hidden" name="action" value="edit"><input type="hidden" name="id" value="<?=h($row['id'])?>">
 <label>Tên <input name="name" value="<?=h($row['name'])?>" maxlength="40"></label>
@@ -578,7 +580,7 @@ action_form('skip',['id'=>$row['id']],'Bỏ qua'); endif ?>
 <?php endif ?></main>
 <?php if ($loggedIn && in_array($view, ['speech', 'donate'], true)): ?><script src="speech-runtime.js?v=7"></script><script src="admin-voice.js?v=11"></script><?php endif ?>
 <?php if ($loggedIn && $view==='speech'): ?><script src="admin-layout.js?v=29"></script><?php endif ?>
-<?php if ($loggedIn): ?><script src="ui-tabs.js?v=35"></script><script src="music-admin.js?v=37"></script><?php endif ?>
+<?php if ($loggedIn): ?><script src="ui-tabs.js?v=36"></script><script src="music-admin.js?v=37"></script><?php endif ?>
 <?php if ($loggedIn && $view==='donate'): ?><script src="skin-admin.js?v=1"></script><script src="kpi-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='roulette'): ?><script src="roulette-admin.js?v=1"></script><?php endif ?>
 <?php if ($loggedIn && $view==='revenue'): ?><script src="revenue-chart.js?v=35"></script><?php endif ?>

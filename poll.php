@@ -18,10 +18,12 @@ try {
     if ($active !== false) { $db->commit(); exit('[]'); }
     $cols = array_column($db->query('SHOW COLUMNS FROM donations')->fetchAll(PDO::FETCH_ASSOC), 'Field');
     $hasVoiceCols = in_array('selected_voice_id', $cols, true) && in_array('voice_name', $cols, true);
+    $hasEffectCol = in_array('selected_effect', $cols, true);
     $hasVoiceNoteCols = in_array('voice_note_path', $cols, true) && in_array('voice_note_seconds', $cols, true);
     $voiceSelect = $hasVoiceCols ? "d.selected_voice_id,d.voice_name," : "NULL AS selected_voice_id,NULL AS voice_name,";
+    $effectSelect = $hasEffectCol ? "d.selected_effect," : "NULL AS selected_effect,";
     $voiceNoteSelect = $hasVoiceNoteCols ? "d.voice_note_path,d.voice_note_seconds," : "NULL AS voice_note_path,NULL AS voice_note_seconds,";
-    $row = $db->query("SELECT d.id,d.name,d.message,d.paid_amount,d.donation_kind,d.youtube_id,d.user_id,d.pk_option_id,d.pk_battle_id,{$voiceSelect}{$voiceNoteSelect}
+    $row = $db->query("SELECT d.id,d.name,d.message,d.paid_amount,d.donation_kind,d.youtube_id,d.user_id,d.pk_option_id,d.pk_battle_id,{$voiceSelect}{$effectSelect}{$voiceNoteSelect}
         (d.paid_amount >= d.required_amount) AS spin_eligible,
         (SELECT q.id FROM music_requests q WHERE q.donation_id=d.id LIMIT 1) AS music_request_id,
         (SELECT q.title FROM music_requests q WHERE q.donation_id=d.id LIMIT 1) AS music_title,
@@ -54,7 +56,8 @@ try {
     unset($row['user_id']);
     $row['claim_token'] = $token;
     $row['tier'] = donation_tier((int)$row['paid_amount']);
-    $row['effect'] = resolve_tier_effect($db, (int)$row['tier']);
+    $row['effect'] = resolve_tier_effect($db, (int)$row['tier'], null, null, isset($row['selected_effect']) ? (string)$row['selected_effect'] : null);
+    unset($row['selected_effect']);
     $row['lease_seconds'] = $seconds;
     $row['donate_sound_url'] = donate_sound_url();
     $row['donate_sound_volume'] = donate_sound_volume($db);

@@ -879,6 +879,83 @@ button[type=submit]:not(.inline button):not(.roulette-secondary):not(.btn-mini):
 }
 .effect-item-actions form { margin: 0; }
 
+.tier-effect-group {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.tier-effect-group legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0 4px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+.tier-effect-count {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tier-effect-checklist {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+.tier-effect-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-height: 42px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tier-effect-check:hover {
+  border-color: var(--accent);
+  background: var(--field-hover);
+}
+.tier-effect-check:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.tier-effect-check input[type=checkbox] {
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+.tier-effect-check-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tier-effect-check-meta {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
 .kpi-admin-stages { display: grid; gap: 8px; padding: 0; list-style: none; margin: 10px 0; }
 .kpi-admin-stage {
   display: flex;

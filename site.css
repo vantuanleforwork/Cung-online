@@ -257,6 +257,7 @@ label {
 #rouletteField > label,
 #pkField > label,
 .voice-head label,
+.donate-effect-heading,
 .payment-method > legend {
   font-family: var(--font-ui);
   font-weight: 800;
@@ -601,10 +602,24 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
 }
 #cnt { white-space: nowrap; }
 
-/* Voice & Roulette Panels */
+/* Donate Effect & Voice Split Panel */
 .voice-select-box { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border); }
-.voice-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
-.voice-head label { margin: 0; }
+.voice-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.voice-head label,
+.donate-effect-heading { margin: 0; }
+.donate-effect-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.donate-effect-half { min-width: 0; }
+.donate-half-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
 .voice-badge {
   padding: 4px 10px;
   border-radius: 8px;
@@ -1264,4 +1279,5 @@ textarea { min-height: 132px; resize: vertical; line-height: 1.65; font-size: 16
   .crypto-network-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
   .crypto-network-options { grid-template-columns: 1fr; }
   .crypto-network-option .payment-option-card { min-height: 52px; }
+  .donate-effect-split { grid-template-columns: 1fr; }
 }

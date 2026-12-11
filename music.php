@@ -233,7 +233,9 @@ function music_admin_action(PDO $db, array $in): void {
             ]);
             $db->commit();
         } catch (Throwable $error) { if ($db->inTransaction()) $db->rollBack(); throw $error; }
-        if (array_key_exists('tier2_effect', $in) && array_key_exists('tier3_effect', $in)) {
+        if (!empty($in['tier_effects_submitted'])) {
+            save_tier_effects($db, $in['tier2_effects'] ?? [], $in['tier3_effects'] ?? []);
+        } elseif (array_key_exists('tier2_effect', $in) && array_key_exists('tier3_effect', $in)) {
             save_tier_effects($db, $in['tier2_effect'], $in['tier3_effect']);
         }
         return;

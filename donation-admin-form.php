@@ -12,8 +12,25 @@ $firstSkin = $skinCatalog ? reset($skinCatalog) : null;
 $kpiCurrentImage = !empty($kpi['image']) ? $kpi['image'] : $kpi['base_image'];
 $effectState = active_tier_effects($db, $donate);
 $effectCatalog = $effectState['catalog'];
-$tier1Fx = $effectState['tier2_effect'];
-$tier2Fx = $effectState['tier3_effect'];
+$tier1FxList = $effectState['tier2_effects'];
+$tier2FxList = $effectState['tier3_effects'];
+$renderTierEffectChecklist = static function (string $fieldName, string $title, array $selectedKeys, array $catalog): void { ?>
+  <fieldset class="tier-effect-group" data-tier-effect-field="<?=h($fieldName)?>">
+    <legend>
+      <span><?=h($title)?></span>
+      <small class="tier-effect-count" data-tier-effect-count><?=$selectedKeys ? ('Đã chọn ' . count($selectedKeys)) : 'Tắt hiệu ứng'?></small>
+    </legend>
+    <div class="tier-effect-checklist">
+      <?php foreach ($catalog as $fxKey => $fxItem): $checked = in_array($fxKey, $selectedKeys, true); ?>
+        <label class="tier-effect-check">
+          <input type="checkbox" name="<?=h($fieldName)?>[]" value="<?=h($fxKey)?>" data-effect-name="<?=h($fxItem['name'])?>" <?=$checked ? 'checked' : ''?>>
+          <span class="tier-effect-check-name"><?=h($fxItem['name'])?></span>
+          <small class="tier-effect-check-meta"><?=number_format((float)$fxItem['seconds'], 1)?>s</small>
+        </label>
+      <?php endforeach ?>
+    </div>
+  </fieldset>
+<?php };
 ?>
 <section data-tabs="donate" class="settings-workspace">
   <div class="workspace-tabs is-pills" role="tablist" aria-label="Cài đặt donate">
@@ -44,25 +61,12 @@ $tier2Fx = $effectState['tier3_effect'];
               <label><?=h($label)?><input type="number" name="<?=h($key)?>" min="1000" max="50000000" step="1" required value="<?=h($donate[$key])?>"></label>
             <?php endforeach ?>
           </div>
+          <input type="hidden" name="tier_effects_submitted" value="1">
           <div class="speech-grid" style="margin-top:12px">
-            <label>Video hiệu ứng Mốc 1
-              <select name="tier2_effect">
-                <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
-                  <option value="<?=h($fxKey)?>" <?=$tier1Fx===$fxKey?'selected':''?>><?=h($fxItem['name'])?> (<?=number_format((float)$fxItem['seconds'], 1)?>s)</option>
-                <?php endforeach ?>
-                <option value="none" <?=$tier1Fx==='none'?'selected':''?>>Không phát video hiệu ứng</option>
-              </select>
-            </label>
-            <label>Video hiệu ứng Mốc 2
-              <select name="tier3_effect">
-                <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
-                  <option value="<?=h($fxKey)?>" <?=$tier2Fx===$fxKey?'selected':''?>><?=h($fxItem['name'])?> (<?=number_format((float)$fxItem['seconds'], 1)?>s)</option>
-                <?php endforeach ?>
-                <option value="none" <?=$tier2Fx==='none'?'selected':''?>>Không phát video hiệu ứng</option>
-              </select>
-            </label>
+            <?php $renderTierEffectChecklist('tier2_effects', 'Hiệu ứng có thể xuất hiện · Mốc 1', $tier1FxList, $effectCatalog); ?>
+            <?php $renderTierEffectChecklist('tier3_effects', 'Hiệu ứng có thể xuất hiện · Mốc 2', $tier2FxList, $effectCatalog); ?>
           </div>
-          <p class="muted">Ba mức tăng dần (Tối thiểu &lt; Mốc 1 &lt; Mốc 2). Quản lý thêm video trong tab <strong>Kho hiệu ứng</strong>.</p>
+          <p class="muted">Chọn các hiệu ứng có thể xuất hiện ở từng mốc (bỏ chọn tất cả nếu muốn tắt video hiệu ứng ở mốc đó). Quản lý thêm video trong tab <strong>Kho hiệu ứng</strong>.</p>
 
           <div class="card-divider"></div>
           <header class="card-section-head">
@@ -145,31 +149,18 @@ $tier2Fx = $effectState['tier3_effect'];
       <section class="workspace-card" data-panel="effects" role="tabpanel" aria-labelledby="effectLibraryTitle">
         <header class="card-section-head">
           <h3 id="effectLibraryTitle">Kho hiệu ứng video OBS</h3>
-          <p class="muted">Chọn hiệu ứng từ kho để phát toàn màn hình 1920 × 1080 khi người xem donate đạt Mốc 1 hoặc Mốc 2.</p>
+          <p class="muted">Chọn các hiệu ứng có thể xuất hiện toàn màn hình 1920 × 1080 khi người xem donate đạt Mốc 1 hoặc Mốc 2.</p>
         </header>
         <form method="post" class="subcard-form" id="tierEffectsForm">
           <?php csrf_field() ?>
           <input type="hidden" name="action" value="save_tier_effects">
+          <input type="hidden" name="tier_effects_submitted" value="1">
           <div class="speech-grid">
-            <label>Hiệu ứng Mốc 1 (<?=number_format((int)$donate['tier2_min'], 0, ',', '.')?>đ+)
-              <select name="tier2_effect" id="effectSelectTier1">
-                <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
-                  <option value="<?=h($fxKey)?>" <?=$tier1Fx===$fxKey?'selected':''?>><?=h($fxItem['name'])?> · <?=number_format((float)$fxItem['seconds'], 1)?>s</option>
-                <?php endforeach ?>
-                <option value="none" <?=$tier1Fx==='none'?'selected':''?>>Không phát video hiệu ứng</option>
-              </select>
-            </label>
-            <label>Hiệu ứng Mốc 2 (<?=number_format((int)$donate['tier3_min'], 0, ',', '.')?>đ+)
-              <select name="tier3_effect" id="effectSelectTier2">
-                <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
-                  <option value="<?=h($fxKey)?>" <?=$tier2Fx===$fxKey?'selected':''?>><?=h($fxItem['name'])?> · <?=number_format((float)$fxItem['seconds'], 1)?>s</option>
-                <?php endforeach ?>
-                <option value="none" <?=$tier2Fx==='none'?'selected':''?>>Không phát video hiệu ứng</option>
-              </select>
-            </label>
+            <?php $renderTierEffectChecklist('tier2_effects', 'Mốc 1 (' . number_format((int)$donate['tier2_min'], 0, ',', '.') . 'đ+)', $tier1FxList, $effectCatalog); ?>
+            <?php $renderTierEffectChecklist('tier3_effects', 'Mốc 2 (' . number_format((int)$donate['tier3_min'], 0, ',', '.') . 'đ+)', $tier2FxList, $effectCatalog); ?>
           </div>
           <div class="card-footer is-compact">
-            <span class="muted">OBS tự cập nhật hiệu ứng mới cho lượt donate kế tiếp mà không cần tải lại nguồn.</span>
+            <span class="muted">Khách đạt mốc có thể chọn hiệu ứng trong danh sách đã bật hoặc để phát ngẫu nhiên. Bỏ chọn hết để tắt hiệu ứng.</span>
             <button type="submit">Lưu hiệu ứng 2 mốc</button>
           </div>
         </form>
@@ -177,14 +168,17 @@ $tier2Fx = $effectState['tier3_effect'];
         <div class="card-divider"></div>
         <h4>Danh sách video trong kho (<?=count($effectCatalog)?>)</h4>
         <ul class="effect-library-list">
-          <?php foreach ($effectCatalog as $fxKey => $fxItem): ?>
-            <li class="effect-library-item <?=($tier1Fx===$fxKey || $tier2Fx===$fxKey) ? 'is-assigned' : ''?>">
+          <?php foreach ($effectCatalog as $fxKey => $fxItem):
+            $inTier1 = in_array($fxKey, $tier1FxList, true);
+            $inTier2 = in_array($fxKey, $tier2FxList, true);
+          ?>
+            <li class="effect-library-item <?=($inTier1 || $inTier2) ? 'is-assigned' : ''?>" data-library-effect="<?=h($fxKey)?>">
               <video class="effect-thumb-video" src="<?=h($fxItem['preview_src'])?>" muted playsinline preload="metadata" width="96" height="54"></video>
               <div class="effect-item-copy">
                 <div class="effect-item-head">
                   <strong><?=h($fxItem['name'])?></strong>
-                  <?php if ($tier1Fx === $fxKey): ?><span class="active-pill">MỐC 1</span><?php endif ?>
-                  <?php if ($tier2Fx === $fxKey): ?><span class="active-pill">MỐC 2</span><?php endif ?>
+                  <span class="active-pill" data-tier-pill="1" <?=$inTier1 ? '' : 'hidden'?>>MỐC 1</span>
+                  <span class="active-pill" data-tier-pill="2" <?=$inTier2 ? '' : 'hidden'?>>MỐC 2</span>
                 </div>
                 <span class="muted"><?=number_format((float)$fxItem['seconds'], 1)?> giây · <?=h($fxItem['desc'])?></span>
               </div>

@@ -182,11 +182,27 @@ try {
         } catch (Throwable $e) {}
     }
 
+    $selectedEffect = null;
+    $effectName = null;
+    $requestedEffect = trim((string)($in['effect_key'] ?? ''));
+    if ($kind === 'message' && $requestedEffect !== '' && donation_tier($amount) >= 2) {
+        try {
+            $currentTier = donation_tier($amount);
+            $activeFx = active_tier_effects($db, $donateSettings);
+            $allowedFx = $currentTier === 3 ? $activeFx['tier3_effects'] : $activeFx['tier2_effects'];
+            if (in_array($requestedEffect, $allowedFx, true) && isset($activeFx['catalog'][$requestedEffect])) {
+                $selectedEffect = $requestedEffect;
+                $effectName = (string)$activeFx['catalog'][$requestedEffect]['name'];
+            }
+        } catch (Throwable $e) {}
+    }
+
     $donationCols = [];
     try {
         $donationCols = array_column($db->query('SHOW COLUMNS FROM donations')->fetchAll(PDO::FETCH_ASSOC), 'Field');
     } catch (Throwable $e) {}
     $hasVoiceCols = in_array('selected_voice_id', $donationCols, true) && in_array('voice_name', $donationCols, true);
+    $hasEffectCols = in_array('selected_effect', $donationCols, true) && in_array('effect_name', $donationCols, true);
     $hasVoiceNoteCols = in_array('voice_note_path', $donationCols, true) && in_array('voice_note_seconds', $donationCols, true);
     $hasPaymentCol = in_array('payment_method', $donationCols, true);
     $hasPkCol = in_array('pk_option_id', $donationCols, true);
@@ -248,9 +264,10 @@ try {
                     }
                 }
                 $voiceColumn = $hasVoiceCols ? 'selected_voice_id' : 'NULL AS selected_voice_id';
+                $effectColumn = $hasEffectCols ? 'selected_effect' : 'NULL AS selected_effect';
                 $paymentColumn = $hasPaymentCol ? 'payment_method' : "'bank' AS payment_method";
                 $pkColumn = $hasPkCol ? 'pk_option_id' : 'NULL AS pk_option_id';
-                $pending = $db->prepare("SELECT id,code,status_token,expected_amount,required_amount,message,donation_kind,youtube_id,$voiceColumn,$paymentColumn,$pkColumn
+                $pending = $db->prepare("SELECT id,code,status_token,expected_amount,required_amount,message,donation_kind,youtube_id,$voiceColumn,$effectColumn,$paymentColumn,$pkColumn
                     FROM donations WHERE user_id=? AND status='pending' AND created_at > NOW() - INTERVAL 10 MINUTE
                     ORDER BY id DESC FOR UPDATE");
                 $pending->execute([$user['id']]);
@@ -262,7 +279,8 @@ try {
                             || (int)$order['required_amount'] !== $minimum || $order['message'] !== $msg
                             || $order['donation_kind'] !== $kind || $order['youtube_id'] !== $youtubeId
                             || (int)($order['pk_option_id'] ?? 0) !== (int)($pkOptionId ?? 0)
-                            || $order['selected_voice_id'] !== $selectedVoiceId) continue;
+                            || $order['selected_voice_id'] !== $selectedVoiceId
+                            || ($order['selected_effect'] ?? null) !== $selectedEffect) continue;
                         if ($spin !== null && (roulette_spin($db, (int)$order['id'])['wheel_id'] ?? null) !== $spin['wheel_id']) continue;
                         $db->commit();
                         send_payment_code($order['code'], $order['status_token'], $amount, $db);
@@ -307,6 +325,9 @@ try {
                 }
             }
             $db->prepare('UPDATE donations SET donation_kind=?,youtube_id=?,music_min_amount=?,required_amount=?,payment_method=?,pk_option_id=? WHERE id=?')->execute([$kind,$youtubeId,$kind === 'music' ? $minimum : null,$minimum,$paymentMethod,$pkOptionId,$donationId]);
+            if ($selectedEffect !== null && $hasEffectCols) {
+                $db->prepare('UPDATE donations SET selected_effect=?,effect_name=? WHERE id=?')->execute([$selectedEffect,$effectName,$donationId]);
+            }
             if ($voiceNotePath !== null && $hasVoiceNoteCols) {
                 $db->prepare('UPDATE donations SET voice_note_path=?,voice_note_seconds=? WHERE id=?')->execute([$voiceNotePath,$voiceNoteSeconds,$donationId]);
             }

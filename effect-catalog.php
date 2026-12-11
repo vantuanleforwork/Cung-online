@@ -81,20 +81,27 @@ function effect_catalog(?PDO $db = null): array {
 function read_fallback_tier_effects(): array {
     $path = __DIR__ . '/' . EFFECT_SELECTION_FALLBACK_FILE;
     if (!is_file($path)) return [];
-    $raw = @file_get_contents($path, false, null, 0, 512);
+    $raw = @file_get_contents($path, false, null, 0, 8192);
     $decoded = is_string($raw) ? json_decode($raw, true) : null;
     return is_array($decoded) ? $decoded : [];
 }
 
-function write_fallback_tier_effects(string $tier2Effect, string $tier3Effect): void {
+function write_fallback_tier_effects(array $tier2Effects, array $tier3Effects): void {
     $destination = __DIR__ . '/' . EFFECT_SELECTION_FALLBACK_FILE;
     $directory = dirname($destination);
     if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) return;
     if (!is_writable($directory)) return;
     $temporary = @tempnam($directory, 'tier-fx-');
     if ($temporary === false) return;
+    $t2 = array_values($tier2Effects);
+    $t3 = array_values($tier3Effects);
     try {
-        $contents = json_encode(['tier2_effect' => $tier2Effect, 'tier3_effect' => $tier3Effect], JSON_UNESCAPED_UNICODE);
+        $contents = json_encode([
+            'tier2_effects' => $t2,
+            'tier3_effects' => $t3,
+            'tier2_effect' => $t2[0] ?? 'none',
+            'tier3_effect' => $t3[0] ?? 'none',
+        ], JSON_UNESCAPED_UNICODE);
         if (is_string($contents) && @file_put_contents($temporary, $contents) === strlen($contents)) {
             @chmod($temporary, 0644);
             @rename($temporary, $destination);
@@ -111,6 +118,40 @@ function normalize_effect_choice($choice, array $catalog, string $fallback): str
     return isset($catalog[$fallback]) ? $fallback : 'rong';
 }
 
+function normalize_effect_list($raw, array $catalog, string $fallback): array {
+    if (is_string($raw)) {
+        $trimmed = trim($raw);
+        if ($trimmed === '') {
+            return isset($catalog[$fallback]) ? [$fallback] : [];
+        }
+        if ($trimmed === 'none') return [];
+        if ($trimmed[0] === '[') {
+            $decoded = json_decode($trimmed, true);
+            if (is_array($decoded)) $raw = $decoded;
+        } else {
+            return isset($catalog[$trimmed]) ? [$trimmed] : (isset($catalog[$fallback]) ? [$fallback] : []);
+        }
+    }
+    if (is_array($raw)) {
+        if ($raw === []) return [];
+        $hadNonNone = false;
+        $valid = [];
+        foreach ($raw as $item) {
+            if (!is_string($item)) continue;
+            $key = trim($item);
+            if ($key === '' || $key === 'none') continue;
+            $hadNonNone = true;
+            if (isset($catalog[$key]) && !in_array($key, $valid, true)) {
+                $valid[] = $key;
+            }
+        }
+        if ($valid) return $valid;
+        if (!$hadNonNone) return [];
+        return isset($catalog[$fallback]) ? [$fallback] : [];
+    }
+    return isset($catalog[$fallback]) ? [$fallback] : [];
+}
+
 function active_tier_effects(?PDO $db = null, ?array $donateSettings = null): array {
     $pdo = $db;
     if ($pdo === null) {
@@ -119,11 +160,27 @@ function active_tier_effects(?PDO $db = null, ?array $donateSettings = null): ar
     $catalog = effect_catalog($pdo);
     $settings = $donateSettings ?? ($pdo ? donation_settings($pdo) : []);
     $fallbackFile = read_fallback_tier_effects();
-    $raw2 = $settings['tier2_effect'] ?? $fallbackFile['tier2_effect'] ?? 'rong';
-    $raw3 = $settings['tier3_effect'] ?? $fallbackFile['tier3_effect'] ?? 'tien_nu';
+
+    $hasDbList2 = isset($settings['tier2_effects']) && is_string($settings['tier2_effects']) && trim($settings['tier2_effects']) !== '';
+    $hasDbList3 = isset($settings['tier3_effects']) && is_string($settings['tier3_effects']) && trim($settings['tier3_effects']) !== '';
+
+    $raw2 = $hasDbList2 ? $settings['tier2_effects']
+        : (isset($fallbackFile['tier2_effects']) && is_array($fallbackFile['tier2_effects'])
+            ? $fallbackFile['tier2_effects']
+            : ($settings['tier2_effect'] ?? $fallbackFile['tier2_effect'] ?? 'rong'));
+    $raw3 = $hasDbList3 ? $settings['tier3_effects']
+        : (isset($fallbackFile['tier3_effects']) && is_array($fallbackFile['tier3_effects'])
+            ? $fallbackFile['tier3_effects']
+            : ($settings['tier3_effect'] ?? $fallbackFile['tier3_effect'] ?? 'tien_nu'));
+
+    $list2 = normalize_effect_list($raw2, $catalog, 'rong');
+    $list3 = normalize_effect_list($raw3, $catalog, 'tien_nu');
+
     return [
-        'tier2_effect' => normalize_effect_choice($raw2, $catalog, 'rong'),
-        'tier3_effect' => normalize_effect_choice($raw3, $catalog, 'tien_nu'),
+        'tier2_effects' => $list2,
+        'tier3_effects' => $list3,
+        'tier2_effect' => $list2[0] ?? 'none',
+        'tier3_effect' => $list3[0] ?? 'none',
         'catalog' => $catalog,
     ];
 }
@@ -139,7 +196,7 @@ function public_effect_payload(array $spec): array {
     ];
 }
 
-function resolve_tier_effect(?PDO $db, int $tier, ?array $donateSettings = null, ?string $overrideKey = null): ?array {
+function resolve_tier_effect(?PDO $db, int $tier, ?array $donateSettings = null, ?string $overrideKey = null, ?string $donorChoice = null): ?array {
     $override = is_string($overrideKey) ? trim($overrideKey) : '';
     if ($override !== '') {
         $active = active_tier_effects($db, $donateSettings);
@@ -148,26 +205,72 @@ function resolve_tier_effect(?PDO $db, int $tier, ?array $donateSettings = null,
     }
     if ($tier < 2) return null;
     $active = active_tier_effects($db, $donateSettings);
-    $choice = $tier === 3 ? $active['tier3_effect'] : $active['tier2_effect'];
-    if ($choice === 'none') return ['key' => 'none', 'name' => 'Tắt hiệu ứng', 'disabled' => true];
+    $pool = $tier === 3 ? $active['tier3_effects'] : $active['tier2_effects'];
+    if (!$pool) return ['key' => 'none', 'name' => 'Tắt hiệu ứng', 'disabled' => true];
+    $picked = is_string($donorChoice) ? trim($donorChoice) : '';
+    if ($picked !== '' && in_array($picked, $pool, true) && isset($active['catalog'][$picked])) {
+        return public_effect_payload($active['catalog'][$picked]);
+    }
+    $choice = $pool[random_int(0, count($pool) - 1)];
     return isset($active['catalog'][$choice]) ? public_effect_payload($active['catalog'][$choice]) : null;
+}
+
+function validate_tier_effect_submission($input, array $catalog, string $tierLabel): array {
+    if ($input === null || $input === '' || $input === 'none') return [];
+    if (is_string($input)) {
+        $trimmed = trim($input);
+        if ($trimmed === '' || $trimmed === 'none') return [];
+        if ($trimmed[0] === '[') {
+            $decoded = json_decode($trimmed, true);
+            if (!is_array($decoded)) throw new InvalidArgumentException("Danh sách hiệu ứng {$tierLabel} không hợp lệ.");
+            $input = $decoded;
+        } else {
+            $input = [$trimmed];
+        }
+    }
+    if (!is_array($input)) throw new InvalidArgumentException("Danh sách hiệu ứng {$tierLabel} không hợp lệ.");
+    $valid = [];
+    foreach ($input as $item) {
+        if (!is_string($item)) throw new InvalidArgumentException("Hiệu ứng {$tierLabel} không hợp lệ.");
+        $key = trim($item);
+        if ($key === '' || $key === 'none') continue;
+        if (!isset($catalog[$key])) throw new InvalidArgumentException("Hiệu ứng {$tierLabel} không tồn tại trong kho.");
+        if (!in_array($key, $valid, true)) $valid[] = $key;
+    }
+    return $valid;
 }
 
 function save_tier_effects(PDO $db, $tier2Input, $tier3Input): void {
     $catalog = effect_catalog($db);
-    $t2 = is_string($tier2Input) ? trim($tier2Input) : '';
-    $t3 = is_string($tier3Input) ? trim($tier3Input) : '';
-    if ($t2 !== 'none' && !isset($catalog[$t2])) throw new InvalidArgumentException('Hiệu ứng Mốc 1 không tồn tại trong kho.');
-    if ($t3 !== 'none' && !isset($catalog[$t3])) throw new InvalidArgumentException('Hiệu ứng Mốc 2 không tồn tại trong kho.');
+    $t2List = validate_tier_effect_submission($tier2Input, $catalog, 'Mốc 1');
+    $t3List = validate_tier_effect_submission($tier3Input, $catalog, 'Mốc 2');
+    $t2Primary = $t2List[0] ?? 'none';
+    $t3Primary = $t3List[0] ?? 'none';
+    $t2Json = json_encode($t2List, JSON_UNESCAPED_UNICODE);
+    $t3Json = json_encode($t3List, JSON_UNESCAPED_UNICODE);
 
     $cols = array_column($db->query('SHOW COLUMNS FROM donation_settings')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+    $updates = [];
+    $params = [];
     if (in_array('tier2_effect', $cols, true) && in_array('tier3_effect', $cols, true)) {
-        $db->prepare('UPDATE donation_settings SET tier2_effect=?, tier3_effect=? WHERE id=1')->execute([$t2, $t3]);
+        $updates[] = 'tier2_effect=?';
+        $updates[] = 'tier3_effect=?';
+        $params[] = $t2Primary;
+        $params[] = $t3Primary;
     }
-    write_fallback_tier_effects($t2, $t3);
+    if (in_array('tier2_effects', $cols, true) && in_array('tier3_effects', $cols, true)) {
+        $updates[] = 'tier2_effects=?';
+        $updates[] = 'tier3_effects=?';
+        $params[] = $t2Json;
+        $params[] = $t3Json;
+    }
+    if ($updates) {
+        $db->prepare('UPDATE donation_settings SET ' . implode(', ', $updates) . ' WHERE id=1')->execute($params);
+    }
+    write_fallback_tier_effects($t2List, $t3List);
     $db->prepare('INSERT INTO admin_audit(action,detail,ip) VALUES(?,?,?)')->execute([
         'save_tier_effects',
-        json_encode(['tier2_effect' => $t2, 'tier3_effect' => $t3], JSON_UNESCAPED_UNICODE),
+        json_encode(['tier2_effects' => $t2List, 'tier3_effects' => $t3List], JSON_UNESCAPED_UNICODE),
         $_SERVER['REMOTE_ADDR'] ?? '',
     ]);
 }
@@ -303,7 +406,11 @@ function remove_effect_video(PDO $db, string $key): void {
     if (is_file($file)) @unlink($file);
 
     $active = active_tier_effects($db);
-    $t2 = $active['tier2_effect'] === $key ? 'rong' : $active['tier2_effect'];
-    $t3 = $active['tier3_effect'] === $key ? 'tien_nu' : $active['tier3_effect'];
+    $had2 = in_array($key, $active['tier2_effects'], true);
+    $had3 = in_array($key, $active['tier3_effects'], true);
+    $t2 = array_values(array_filter($active['tier2_effects'], static fn(string $k): bool => $k !== $key));
+    $t3 = array_values(array_filter($active['tier3_effects'], static fn(string $k): bool => $k !== $key));
+    if ($had2 && !$t2) $t2 = ['rong'];
+    if ($had3 && !$t3) $t3 = ['tien_nu'];
     save_tier_effects($db, $t2, $t3);
 }

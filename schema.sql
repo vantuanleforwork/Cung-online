@@ -144,6 +144,8 @@ CREATE TABLE donations (
   donor_avatar VARCHAR(2048) NULL,
   selected_voice_id VARCHAR(160) NULL DEFAULT NULL,
   voice_name VARCHAR(80) NULL DEFAULT NULL,
+  selected_effect VARCHAR(40) NULL DEFAULT NULL,
+  effect_name VARCHAR(80) NULL DEFAULT NULL,
   voice_note_path VARCHAR(255) NULL,
   voice_note_seconds SMALLINT UNSIGNED NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -266,7 +268,9 @@ CREATE TABLE IF NOT EXISTS donation_settings (
         voice_min INT NOT NULL DEFAULT 50000,
         voice_max_seconds INT NOT NULL DEFAULT 15,
         tier2_effect VARCHAR(40) NOT NULL DEFAULT 'rong',
-        tier3_effect VARCHAR(40) NOT NULL DEFAULT 'tien_nu'
+        tier3_effect VARCHAR(40) NOT NULL DEFAULT 'tien_nu',
+        tier2_effects TEXT NULL,
+        tier3_effects TEXT NULL
     ) ENGINE=InnoDB CHARACTER SET utf8mb4;
 
 CREATE TABLE IF NOT EXISTS music_requests (

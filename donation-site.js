@@ -81,7 +81,8 @@
       return row;
     }));
     field.hidden = !music;
-    document.querySelector('.voice-select-box').hidden = !messageKind || voiceMode;
+    const effectBox = document.querySelector('.voice-select-box');
+    if (effectBox) effectBox.hidden = !messageKind;
     const rouletteField = document.getElementById('rouletteField');
     if (rouletteField) rouletteField.hidden = !roulette;
     const pkField = document.getElementById('pkField');

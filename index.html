@@ -38,7 +38,7 @@
 
 <link rel="stylesheet" href="ui-tokens.css?v=34">
 <link rel="stylesheet" href="leaderboard.css?v=31">
-<link rel="stylesheet" href="site.css?v=58">
+<link rel="stylesheet" href="site.css?v=59">
 <link rel="stylesheet" href="kpi.css?v=2">
 <script src="kpi.js?v=4" defer></script>
 <script>
@@ -171,15 +171,26 @@ if (location.pathname.endsWith('/index.html')) {
         <select id="pkOption" aria-describedby="pkRule"></select>
         <p id="pkRule" class="voice-hint"></p>
       </div>
-      <div class="voice-select-box">
+      <div class="voice-select-box" id="donateEffectBox">
         <div class="voice-head">
-          <label for="voiceSelect"><span class="step">04</span>Chọn giọng đọc AI</label>
+          <div class="donate-effect-heading"><span class="step">04</span>Hiệu ứng Donate</div>
           <span id="voiceBadge" class="voice-badge unlocked">✦ Mở khóa 50k</span>
         </div>
-        <select id="voiceSelect" class="voice-select">
-          <option value="">Giọng đọc mặc định của mốc 50,000đ</option>
-        </select>
-        <p id="voiceHint" class="voice-hint">✨ Bạn có thể chọn 1 trong các giọng đọc dưới đây hoặc để mặc định.</p>
+        <div class="donate-effect-split">
+          <div class="donate-effect-half">
+            <label for="effectSelect" class="donate-half-label">Hiệu ứng</label>
+            <select id="effectSelect" class="voice-select" aria-describedby="voiceHint">
+              <option value="">Ngẫu nhiên Mốc 1</option>
+            </select>
+          </div>
+          <div class="donate-effect-half">
+            <label for="voiceSelect" class="donate-half-label">Giọng đọc</label>
+            <select id="voiceSelect" class="voice-select" aria-describedby="voiceHint">
+              <option value="">Giọng mặc định Mốc 1</option>
+            </select>
+          </div>
+        </div>
+        <p id="voiceHint" class="voice-hint">✨ Chọn hiệu ứng xuất hiện và giọng đọc AI hoặc để mặc định.</p>
       </div>
 
       <section id="rouletteOdds" class="roulette-odds" hidden aria-labelledby="rouletteOddsTitle">
@@ -365,7 +376,7 @@ if (location.pathname.endsWith('/index.html')) {
   <div class="site-footer-bottom"><small>© Van Tuan Le</small><a href="#donate">Về phần donate ↑</a></div>
 </footer>
 
-<script src="donation-site.js?v=48"></script>
+<script src="donation-site.js?v=49"></script>
 <script src="voice-recorder.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i);
@@ -429,29 +440,69 @@ const hint=a=>a>=CungDonate.settings.tier3_min?'Đã mở khóa hiệu ứng M�
 const money=a=>Number(a).toLocaleString('vi-VN')+'đ';
 
 let availableVoices=null;
+function tierEffectsFor(tier){
+  const s=CungDonate.settings||{};
+  const list=tier===3?s.tier3_effects:s.tier2_effects;
+  if(Array.isArray(list))return list.filter(x=>x&&typeof x.key==='string'&&x.key!=='none');
+  const legacyKey=tier===3?s.tier3_effect:s.tier2_effect;
+  const legacyName=tier===3?s.tier3_effect_name:s.tier2_effect_name;
+  if(typeof legacyKey==='string'&&legacyKey&&legacyKey!=='none')return [{key:legacyKey,name:legacyName||legacyKey}];
+  return [];
+}
 function syncVoiceOptions(a){
-  const sel=$('voiceSelect'),badge=$('voiceBadge'),h=$('voiceHint');
+  const sel=$('voiceSelect'),fxSel=$('effectSelect'),badge=$('voiceBadge'),h=$('voiceHint');
   if(!sel||!badge||!h)return;
   const tier=a>=CungDonate.settings.tier3_min?3:(a>=CungDonate.settings.tier2_min?2:1);
+  const voiceMode=CungDonate.kind==='message'&&CungDonate.messageMode==='voice';
   if(tier===1){
+    if(fxSel){
+      fxSel.disabled=true;
+      fxSel.replaceChildren(new Option('Chưa mở khóa hiệu ứng',''));
+    }
     sel.disabled=true;
-    sel.replaceChildren(new Option('Giọng đọc mặc định của kênh',''));
+    sel.replaceChildren(new Option(voiceMode?'Dùng ghi âm trực tiếp':'Giọng mặc định của kênh',''));
     badge.className='voice-badge locked';badge.textContent='Mặc định';
-    h.textContent='Donate từ '+money(CungDonate.settings.tier2_min)+' để tự chọn giọng đọc.';
+    h.textContent='Donate từ '+money(CungDonate.settings.tier2_min)+' để chọn hiệu ứng và giọng đọc.';
+    return;
+  }
+  badge.className='voice-badge '+(tier===3?'vip':'unlocked');
+  badge.textContent=(tier===3?'Mốc 2 · ':'Mốc 1 · ')+money(tier===3?CungDonate.settings.tier3_min:CungDonate.settings.tier2_min);
+  if(fxSel){
+    const fxList=tierEffectsFor(tier);
+    const tier2Keys=new Set(tierEffectsFor(2).map(x=>x.key));
+    if(!fxList.length){
+      fxSel.disabled=true;
+      fxSel.replaceChildren(new Option('Tắt hiệu ứng ở mốc này',''));
+    }else{
+      fxSel.disabled=false;
+      const prevFx=fxSel.value;
+      const defaultFxLabel=fxList.length>1?('Ngẫu nhiên '+(tier===3?'Mốc 2':'Mốc 1')):('Mặc định · '+fxList[0].name);
+      fxSel.replaceChildren(new Option(defaultFxLabel,''));
+      for(const fx of fxList){
+        const prefix=(tier===3&&fxList.length>1&&!tier2Keys.has(fx.key))?'⭐ ':'';
+        fxSel.append(new Option(prefix+fx.name,fx.key));
+      }
+      const fxOpts=Array.from(fxSel.options||fxSel.children||[]);
+      if(prevFx&&fxOpts.some(o=>o.value===prevFx))fxSel.value=prevFx;
+    }
+  }
+  if(voiceMode){
+    sel.disabled=true;
+    sel.replaceChildren(new Option('Dùng ghi âm trực tiếp',''));
+    h.textContent='✨ Bạn có thể chọn hiệu ứng xuất hiện trên livestream cho lời nhắn ghi âm.';
     return;
   }
   sel.disabled=false;
-  badge.className='voice-badge '+(tier===3?'vip':'unlocked');
-  badge.textContent=(tier===3?'Mốc 2 · ':'Mốc 1 · ')+money(tier===3?CungDonate.settings.tier3_min:CungDonate.settings.tier2_min);
-  h.textContent=tier===3?'👑 Đã mở khóa toàn bộ giọng đọc VIP đặc biệt!':'✨ Bạn có thể chọn 1 trong các giọng đọc dưới đây hoặc để mặc định.';
+  h.textContent=tier===3?'👑 Đã mở khóa hiệu ứng Mốc 2 và toàn bộ giọng đọc VIP!':'✨ Chọn hiệu ứng xuất hiện và giọng đọc AI hoặc để mặc định.';
   const list=tier===3?(availableVoices?.tier3?.voices||[]):(availableVoices?.tier2?.voices||[]);
   const current=sel.value;
-  sel.replaceChildren(new Option('Giọng đọc mặc định '+(tier===3?'Mốc 2':'Mốc 1')+' ('+money(tier===3?CungDonate.settings.tier3_min:CungDonate.settings.tier2_min)+')',''));
+  sel.replaceChildren(new Option('Giọng mặc định '+(tier===3?'Mốc 2':'Mốc 1'),''));
   for(const v of list){
     const prefix=(tier===3&&v.tier_min===3)?'⭐ ':'';
     sel.append(new Option(prefix+v.name,v.id));
   }
-  if(current&&Array.from(sel.options).some(o=>o.value===current))sel.value=current;
+  const voiceOpts=Array.from(sel.options||sel.children||[]);
+  if(current&&voiceOpts.some(o=>o.value===current))sel.value=current;
 }
 
 async function loadVoices(){
@@ -912,7 +963,7 @@ $('go').onclick=async()=>{
       const uploaded=await window.CungVoiceRecorder.upload(csrfToken);
       voiceToken=uploaded.voice_token||'';
     }
-    const r=await fetch('create.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify({amount:cryptoMode?rawAmount:amount,message:voiceMode?'':$('msg').value,message_mode:voiceMode?'voice':'text',voice_token:voiceToken,kind:CungDonate.kind,payment_method:paymentMethod,payment_network:paymentNetwork,music_url:$('musicUrl').value,wheel_id:$('rouletteWheel').value,pk_option_id:$('pkOption')?.value||'',voice_id:(CungDonate.kind==='message'&&!voiceMode)?($('voiceSelect')?.value||''):''})});
+    const r=await fetch('create.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify({amount:cryptoMode?rawAmount:amount,message:voiceMode?'':$('msg').value,message_mode:voiceMode?'voice':'text',voice_token:voiceToken,kind:CungDonate.kind,payment_method:paymentMethod,payment_network:paymentNetwork,music_url:$('musicUrl').value,wheel_id:$('rouletteWheel').value,pk_option_id:$('pkOption')?.value||'',effect_key:CungDonate.kind==='message'?($('effectSelect')?.value||''):'',voice_id:(CungDonate.kind==='message'&&!voiceMode)?($('voiceSelect')?.value||''):''})});
     const text=await r.text();
     let d;
     try{

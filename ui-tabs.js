@@ -153,22 +153,46 @@
     });
   });
 
-  // Effect library live preview & synced effect selects on Cài đặt Donate workspace
+  // Effect library live preview & synced multi-effect checklists on Cài đặt Donate workspace
   const fxContainer = document.getElementById('effectPreviewContainer');
   const fxIframe = document.getElementById('effectPreviewIframe');
   const fxBadge = document.getElementById('effectPreviewBadge');
   const fxOpenTab = document.getElementById('effectPreviewOpenTab');
-  ['tier2_effect', 'tier3_effect'].forEach(fieldName => {
-    const selects = [...document.querySelectorAll(`select[name="${fieldName}"]`)];
-    selects.forEach(sel => {
-      sel.addEventListener('change', () => {
-        selects.forEach(other => { if (other !== sel) other.value = sel.value; });
+  const syncTierEffectUI = () => {
+    document.querySelectorAll('[data-tier-effect-field]').forEach(group => {
+      const count = group.querySelectorAll('input[type="checkbox"]:checked').length;
+      const badge = group.querySelector('[data-tier-effect-count]');
+      if (badge) badge.textContent = count > 0 ? `Đã chọn ${count}` : 'Tắt hiệu ứng';
+    });
+    const scope = document.getElementById('tierEffectsForm') || document;
+    const active1 = new Set([...scope.querySelectorAll('input[name="tier2_effects[]"]:checked')].map(el => el.value));
+    const active2 = new Set([...scope.querySelectorAll('input[name="tier3_effects[]"]:checked')].map(el => el.value));
+    document.querySelectorAll('[data-library-effect]').forEach(item => {
+      const key = item.dataset.libraryEffect || '';
+      const in1 = active1.has(key);
+      const in2 = active2.has(key);
+      item.classList.toggle('is-assigned', in1 || in2);
+      const pill1 = item.querySelector('[data-tier-pill="1"]');
+      const pill2 = item.querySelector('[data-tier-pill="2"]');
+      if (pill1) pill1.hidden = !in1;
+      if (pill2) pill2.hidden = !in2;
+    });
+  };
+  ['tier2_effects[]', 'tier3_effects[]'].forEach(fieldName => {
+    const boxes = [...document.querySelectorAll(`input[name="${fieldName}"]`)];
+    boxes.forEach(box => {
+      box.addEventListener('change', () => {
+        boxes.forEach(other => {
+          if (other !== box && other.value === box.value) other.checked = box.checked;
+        });
+        syncTierEffectUI();
       });
     });
   });
   if (fxContainer && fxIframe) {
     const fxKey = fxContainer.dataset.overlayKey || '';
     const slotBtns = [...fxContainer.querySelectorAll('[data-preview-effect-slot]')];
+    const slotCursor = {1: 0, 2: 0};
     const playFxPreview = (tierNum, effectCode, label) => {
       const effectParam = effectCode ? `&effect=${encodeURIComponent(effectCode)}` : '';
       const url = `overlay.html?preview=1&k=${fxKey}&tier=${tierNum}${effectParam}&autoplay=1&motion=1`;
@@ -180,9 +204,17 @@
       btn.addEventListener('click', () => {
         slotBtns.forEach(b => b.classList.toggle('active', b === btn));
         const slot = btn.dataset.previewEffectSlot === '2' ? 2 : 1;
-        const sel = document.getElementById(slot === 2 ? 'effectSelectTier2' : 'effectSelectTier1');
-        const chosen = sel?.value || '';
-        playFxPreview(slot === 2 ? 3 : 2, chosen, `Đang thử Mốc ${slot}`);
+        const fieldName = slot === 2 ? 'tier3_effects[]' : 'tier2_effects[]';
+        const scope = document.getElementById('tierEffectsForm') || document;
+        const checked = [...scope.querySelectorAll(`input[name="${fieldName}"]:checked`)];
+        if (!checked.length) {
+          playFxPreview(slot === 2 ? 3 : 2, 'none', `Mốc ${slot}: Tắt hiệu ứng`);
+          return;
+        }
+        const pick = checked[slotCursor[slot] % checked.length];
+        slotCursor[slot] = (slotCursor[slot] + 1) % checked.length;
+        const fxName = pick.dataset.effectName || pick.value;
+        playFxPreview(slot === 2 ? 3 : 2, pick.value, `Mốc ${slot}: ${fxName}`);
       });
     });
     document.querySelectorAll('[data-preview-effect]').forEach(btn => {
